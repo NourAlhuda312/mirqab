@@ -1,0 +1,84 @@
+{
+  "search_assets": {
+    "dataset_version": "schema-test-only",
+    "aoi_id": "unconfigured",
+    "include_historical": false,
+    "limit": 50
+  },
+  "find_nearby_issues": {
+    "dataset_version": "schema-test-only",
+    "aoi_id": "unconfigured",
+    "observation_id": "test-unlocated",
+    "radius_m": 100,
+    "include_historical": false
+  },
+  "rank_maintenance": {
+    "dataset_version": "schema-test-only",
+    "aoi_id": "unconfigured",
+    "cohort": "verified_current",
+    "weights": {
+      "condition": 0.5,
+      "exposure": 0.25,
+      "accessibility": 0.25
+    },
+    "method_version": "proposed-test-only",
+    "limit": 10
+  },
+  "compute_route": {
+    "dataset_version": "schema-test-only",
+    "network_version": "unconfigured",
+    "start_vertex_id": 1,
+    "end_vertex_id": 2,
+    "mode": "pedestrian",
+    "cost_profile": "distance_m"
+  },
+  "retrieve_evidence": {
+    "question": "What evidence is available?",
+    "corpus_version": "unconfigured",
+    "top_k": 4,
+    "language": "en"
+  },
+  "query_chat": {
+    "question": "ما البيانات المتاحة؟",
+    "dataset_version": "schema-test-only",
+    "aoi_id": "unconfigured",
+    "language": "ar",
+    "include_historical": false
+  },
+  "create_observation": {
+    "observation_id": "test-unlocated",
+    "dataset_id": "schema-test-only",
+    "source_id": "test-source",
+    "source_locator": "schema fixture; no factual data",
+    "source_row_order": null,
+    "source_record_id": null,
+    "asset_id": null,
+    "road_name_raw": null,
+    "source_direction_raw": null,
+    "source_station_raw": null,
+    "chainage_start_m": null,
+    "chainage_end_m": null,
+    "direction_reference": null,
+    "category_raw": null,
+    "severity": null,
+    "observation_date": null,
+    "observed_period_start": null,
+    "observed_period_end": null,
+    "date_precision": "unknown",
+    "source_date_raw": null,
+    "report_year": null,
+    "publication_year": null,
+    "latitude": null,
+    "longitude": null,
+    "source_x": null,
+    "source_y": null,
+    "source_crs_raw": null,
+    "georeference_status": "unlocated",
+    "verification_status": "synthetic_test_only",
+    "gps_accuracy_m": null,
+    "photo_reference": null,
+    "reviewer": null,
+    "reviewed_at": null,
+    "raw_payload": {}
+  }
+}

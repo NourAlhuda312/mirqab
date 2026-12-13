@@ -1,0 +1,21 @@
+# Interface behavior and checks
+
+The landing page opens first. Its schematic scene supports three process stages, independently toggled road/sidewalk/evidence layers, selectable scene points and a movable reveal line. These controls explain the proposed workflow; they do not perform GIS analysis. The workspace and assistant can be opened directly from the landing page.
+
+The language control switches the entire interface between Arabic and English and remembers the choice in local browser storage. Arabic is the initial language when no choice is stored. Arabic uses RTL and Cairo Variable; English uses LTR and Montserrat Variable. Fonts are bundled through Fontsource; no Google Fonts request is needed. The font license notices are in `frontend/public/licenses/`.
+
+Interface labels, sample record labels, help text, placeholders and service errors use the selected language. User questions, notes and original source/citation content retain their original text. Record IDs, color codes and numerical values are identifiers rather than translated prose. Machine values in selects and API requests stay stable when display labels change. Add future interface copy to `frontend/src/locales/ar.json` and use the locale context in `frontend/src/i18n.tsx`.
+
+The assistant sends the selected interface language to `/v1/chat/query`. Its dataset and AOI remain `unconfigured` until real dataset selection is implemented. HTTP 501 is an explicit unavailable state, not an answer. Opening the dialog locks background scrolling; Escape closes it and restores focus. Keyboard submission supports Enter, Shift+Enter and composition input.
+
+Manual regression checklist:
+
+1. Change language on the landing page, reload and verify the selected language, font and direction remain correct.
+2. Use each process tab with pointer and keyboard; toggle all three layers and move the reveal control. Open the workspace and return to the landing page.
+3. Visit every navigation screen in both languages. Check filters, notifications, issue details, plan controls, style guide and chat. No duplicated bilingual interface labels should appear.
+4. Select a translated area filter and search a translated road/category. Display translation must not change filter machine values.
+5. Send a question to a running backend. Verify the request language, loading state and honest 501 response. Stop the backend and verify the localized connection error. Do not treat this as a successful analytical answer.
+6. At desktop and mobile widths, check overflow, dialog bounds, background scroll locking, Escape and focus restoration. Test reduced motion and keyboard access.
+7. Keep preview notices visible. Schematic screen positions, sample scores, relative sample days and session-only plans are not verified campus observations, geographic coordinates or computed routes.
+
+Real Leaflet data, saved observations, server-generated priorities, routes and grounded answers remain pending. See STATUS.md and CHECKS.md.

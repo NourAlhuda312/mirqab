@@ -1,0 +1,175 @@
+<mxfile host="app.diagrams.net" type="device" compressed="false">
+  <diagram id="erd" name="ERD — logical database design">
+    <mxGraphModel dx="1600" dy="1000" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1980" pageHeight="1730" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="provenance" value="Provenance and lossless ingestion" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#b8892f;dashed=1;align=left;verticalAlign=top;spacingTop=7;spacingLeft=10;fontSize=15;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="20" y="125" width="1940" height="310" as="geometry" />
+        </mxCell>
+        <mxCell id="assets" value="Assets, route references and evidence" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#3e8c70;dashed=1;align=left;verticalAlign=top;spacingTop=7;spacingLeft=10;fontSize=15;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="20" y="470" width="1940" height="375" as="geometry" />
+        </mxCell>
+        <mxCell id="derived" value="Survey coverage, directed graph and documentary retrieval" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#8b71b7;dashed=1;align=left;verticalAlign=top;spacingTop=7;spacingLeft=10;fontSize=15;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="20" y="880" width="1940" height="365" as="geometry" />
+        </mxCell>
+        <mxCell id="results" value="Versioned results and repeated-question storage" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#527db5;dashed=1;align=left;verticalAlign=top;spacingTop=7;spacingLeft=10;fontSize=15;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="20" y="1280" width="1940" height="330" as="geometry" />
+        </mxCell>
+        <mxCell id="source_document" value="source_document&lt;br&gt;PK source_id&lt;br&gt;title / URL / SHA-256&lt;br&gt;source_kind / license_status&lt;br&gt;publication_year / date_metadata" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#fff2d8;strokeColor=#b8892f;strokeWidth=1.5;fontFamily=Arial;fontSize=16;spacing=10;" vertex="1" parent="1">
+          <mxGeometry x="60" y="175" width="400" height="210" as="geometry" />
+        </mxCell>
+        <mxCell id="dataset" value="dataset&lt;br&gt;PK dataset_id&lt;br&gt;version / state / manifest hash&lt;br&gt;record_count / accepted_by&lt;br&gt;Snapshot ID is immutable per version" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#fff2d8;strokeColor=#b8892f;strokeWidth=1.5;fontFamily=Arial;fontSize=16;spacing=10;" vertex="1" parent="1">
+          <mxGeometry x="550" y="175" width="400" height="210" as="geometry" />
+        </mxCell>
+        <mxCell id="staging_record" value="staging_record&lt;br&gt;PK staging_id&lt;br&gt;FK dataset_id / source_id&lt;br&gt;source locator / row order&lt;br&gt;raw_payload / validation state" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#fff2d8;strokeColor=#b8892f;strokeWidth=1.5;fontFamily=Arial;fontSize=16;spacing=10;" vertex="1" parent="1">
+          <mxGeometry x="1040" y="175" width="400" height="210" as="geometry" />
+        </mxCell>
+        <mxCell id="study_area" value="study_area&lt;br&gt;PK aoi_id; FK dataset_id&lt;br&gt;version / state / parameters&lt;br&gt;geom MultiPolygon 4326" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#e8f0fb;strokeColor=#527db5;strokeWidth=1.5;fontFamily=Arial;fontSize=16;spacing=10;" vertex="1" parent="1">
+          <mxGeometry x="1530" y="175" width="370" height="210" as="geometry" />
+        </mxCell>
+        <mxCell id="asset" value="asset&lt;br&gt;PK asset_id&lt;br&gt;FK dataset_id / source_id&lt;br&gt;asset_type; OSM type + ID&lt;br&gt;geom Geometry 4326&lt;br&gt;raw_payload / geometry_state" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#e4f4ed;strokeColor=#3e8c70;strokeWidth=1.5;fontFamily=Arial;fontSize=16;spacing=10;" vertex="1" parent="1">
+          <mxGeometry x="60" y="530" width="400" height="245" as="geometry" />
+        </mxCell>
+        <mxCell id="route_reference" value="route_reference&lt;br&gt;PK route_reference_id&lt;br&gt;FK source_id / asset_id (nullable)&lt;br&gt;source route ID; origin / orientation&lt;br&gt;raw direction dictionary&lt;br&gt;crosswalk state / review" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#e4f4ed;strokeColor=#3e8c70;strokeWidth=1.5;fontFamily=Arial;fontSize=16;spacing=10;" vertex="1" parent="1">
+          <mxGeometry x="550" y="530" width="400" height="245" as="geometry" />
+        </mxCell>
+        <mxCell id="historical_assessment" value="historical_assessment&lt;br&gt;PK assessment_id&lt;br&gt;FK dataset_id / source_id / route ref?&lt;br&gt;raw station / direction / row order&lt;br&gt;grain / PCI / PI / rank / method&lt;br&gt;date precision / raw_payload" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#fff2d8;strokeColor=#b8892f;strokeWidth=1.5;fontFamily=Arial;fontSize=16;spacing=10;" vertex="1" parent="1">
+          <mxGeometry x="1040" y="530" width="400" height="245" as="geometry" />
+        </mxCell>
+        <mxCell id="observation" value="observation&lt;br&gt;PK observation_id&lt;br&gt;FK dataset/source/asset?/route ref?&lt;br&gt;native XY / CRS / station / direction&lt;br&gt;candidate vs verified geometry&lt;br&gt;dates / reviewer / raw_payload" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#e4f4ed;strokeColor=#3e8c70;strokeWidth=1.5;fontFamily=Arial;fontSize=16;spacing=10;" vertex="1" parent="1">
+          <mxGeometry x="1530" y="530" width="370" height="245" as="geometry" />
+        </mxCell>
+        <mxCell id="survey_coverage" value="survey_coverage&lt;br&gt;PK survey_id&lt;br&gt;FK dataset_id / asset_id&lt;br&gt;observed_start / end; team&lt;br&gt;complete / issue_count / limitations&lt;br&gt;Coverage is distinct from defect rows" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#e4f4ed;strokeColor=#3e8c70;strokeWidth=1.5;fontFamily=Arial;fontSize=16;spacing=10;" vertex="1" parent="1">
+          <mxGeometry x="60" y="940" width="400" height="235" as="geometry" />
+        </mxCell>
+        <mxCell id="network_vertex" value="network_vertex&lt;br&gt;PK (network_version, vertex_id)&lt;br&gt;FK dataset_id&lt;br&gt;geom Point 4326&lt;br&gt;Reviewed network snapshot" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#e8f0fb;strokeColor=#527db5;strokeWidth=1.5;fontFamily=Arial;fontSize=16;spacing=10;" vertex="1" parent="1">
+          <mxGeometry x="550" y="940" width="400" height="235" as="geometry" />
+        </mxCell>
+        <mxCell id="network_edge" value="network_edge&lt;br&gt;PK (network_version, edge_id)&lt;br&gt;FK asset_id; source/target vertices&lt;br&gt;mode / cost_m / reverse_cost_m&lt;br&gt;geom LineString 4326&lt;br&gt;access_evidence" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#e8f0fb;strokeColor=#527db5;strokeWidth=1.5;fontFamily=Arial;fontSize=16;spacing=10;" vertex="1" parent="1">
+          <mxGeometry x="1040" y="940" width="400" height="235" as="geometry" />
+        </mxCell>
+        <mxCell id="knowledge_chunk" value="knowledge_chunk&lt;br&gt;PK chunk_id&lt;br&gt;FK source_id / dataset_id&lt;br&gt;corpus_version / source_locator&lt;br&gt;text / model / revision / dimension&lt;br&gt;embedding vector" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f0eafd;strokeColor=#8b71b7;strokeWidth=1.5;fontFamily=Arial;fontSize=16;spacing=10;" vertex="1" parent="1">
+          <mxGeometry x="1530" y="940" width="370" height="235" as="geometry" />
+        </mxCell>
+        <mxCell id="analysis_run" value="analysis_run&lt;br&gt;PK analysis_run_id&lt;br&gt;FK dataset_id / aoi_id?&lt;br&gt;version_context / validated parameters&lt;br&gt;result JSON / state / expiry" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#e8f0fb;strokeColor=#527db5;strokeWidth=1.5;fontFamily=Arial;fontSize=16;spacing=10;" vertex="1" parent="1">
+          <mxGeometry x="550" y="1340" width="400" height="210" as="geometry" />
+        </mxCell>
+        <mxCell id="answer_cache" value="answer_cache&lt;br&gt;PK cache_key (SHA-256)&lt;br&gt;FK analysis_run_id&lt;br&gt;canonical context / access scope&lt;br&gt;result JSON / created / expiry" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#e8f0fb;strokeColor=#527db5;strokeWidth=1.5;fontFamily=Arial;fontSize=16;spacing=10;" vertex="1" parent="1">
+          <mxGeometry x="1040" y="1340" width="400" height="210" as="geometry" />
+        </mxCell>
+        <mxCell id="er1" style="edgeStyle=none;rounded=0;html=1;strokeColor=#567080;strokeWidth=1.5;endArrow=block;endFill=1;dashed=0;" edge="1" parent="1" source="source_document" target="staging_record">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="260" y="175" as="sourcePoint" />
+            <mxPoint x="1240" y="175" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="260" y="148" />
+              <mxPoint x="1240" y="148" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="er2" style="edgeStyle=none;rounded=0;html=1;strokeColor=#567080;strokeWidth=1.5;endArrow=block;endFill=1;dashed=0;" edge="1" parent="1" source="dataset" target="staging_record">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="950" y="280" as="sourcePoint" />
+            <mxPoint x="1040" y="280" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="er3" style="edgeStyle=none;rounded=0;html=1;strokeColor=#567080;strokeWidth=1.5;endArrow=block;endFill=1;dashed=0;" edge="1" parent="1" source="dataset" target="study_area">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="750" y="385" as="sourcePoint" />
+            <mxPoint x="1715" y="385" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="750" y="415" />
+              <mxPoint x="1715" y="415" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="er4" style="edgeStyle=none;rounded=0;html=1;strokeColor=#567080;strokeWidth=1.5;endArrow=block;endFill=1;dashed=0;" edge="1" parent="1" source="asset" target="route_reference">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="460" y="630" as="sourcePoint" />
+            <mxPoint x="550" y="630" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="er5" style="edgeStyle=none;rounded=0;html=1;strokeColor=#567080;strokeWidth=1.5;endArrow=block;endFill=1;dashed=0;" edge="1" parent="1" source="route_reference" target="historical_assessment">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="950" y="630" as="sourcePoint" />
+            <mxPoint x="1040" y="630" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="er6" style="edgeStyle=none;rounded=0;html=1;strokeColor=#567080;strokeWidth=1.5;endArrow=block;endFill=1;dashed=0;" edge="1" parent="1" source="route_reference" target="observation">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="750" y="775" as="sourcePoint" />
+            <mxPoint x="1715" y="775" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="750" y="815" />
+              <mxPoint x="1715" y="815" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="er7" style="edgeStyle=none;rounded=0;html=1;strokeColor=#567080;strokeWidth=1.5;endArrow=block;endFill=1;dashed=0;" edge="1" parent="1" source="asset" target="survey_coverage">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="260" y="775" as="sourcePoint" />
+            <mxPoint x="260" y="940" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="er8" style="edgeStyle=none;rounded=0;html=1;strokeColor=#567080;strokeWidth=1.5;endArrow=block;endFill=1;dashed=0;" edge="1" parent="1" source="network_vertex" target="network_edge">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="950" y="1030" as="sourcePoint" />
+            <mxPoint x="1040" y="1030" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="er9" style="edgeStyle=none;rounded=0;html=1;strokeColor=#567080;strokeWidth=1.5;endArrow=block;endFill=1;dashed=0;" edge="1" parent="1" source="network_vertex" target="network_edge">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="950" y="1120" as="sourcePoint" />
+            <mxPoint x="1040" y="1120" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="er10" style="edgeStyle=none;rounded=0;html=1;strokeColor=#567080;strokeWidth=1.5;endArrow=block;endFill=1;dashed=0;" edge="1" parent="1" source="analysis_run" target="answer_cache">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="950" y="1445" as="sourcePoint" />
+            <mxPoint x="1040" y="1445" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="title" value="Mirqab | Logical ERD — review-only schema" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=Arial;fontSize=30;fontColor=#263b4b;" vertex="1" parent="1">
+          <mxGeometry x="20" y="10" width="1940" height="45" as="geometry" />
+        </mxCell>
+        <mxCell id="state" value="14 proposed tables. PK/FK and selected fields shown; full candidate columns are in database/design/001_schema.sql." style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=Arial;fontSize=16;fontColor=#9b5c15;" vertex="1" parent="1">
+          <mxGeometry x="20" y="60" width="1940" height="35" as="geometry" />
+        </mxCell>
+        <mxCell id="er1l" value="1 source → 0..N staged rows" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=Arial;fontSize=13;fontColor=#263b4b;" vertex="1" parent="1">
+          <mxGeometry x="670" y="125" width="270" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="er2l" value="1 : N" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=Arial;fontSize=14;fontColor=#263b4b;" vertex="1" parent="1">
+          <mxGeometry x="948" y="230" width="95" height="35" as="geometry" />
+        </mxCell>
+        <mxCell id="er3l" value="1 dataset → 0..N AOIs" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=Arial;fontSize=13;fontColor=#263b4b;" vertex="1" parent="1">
+          <mxGeometry x="1120" y="395" width="250" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="er4l" value="0..1 : N" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=Arial;fontSize=12;fontColor=#263b4b;" vertex="1" parent="1">
+          <mxGeometry x="462" y="580" width="85" height="35" as="geometry" />
+        </mxCell>
+        <mxCell id="er5l" value="0..1 : N" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=Arial;fontSize=12;fontColor=#263b4b;" vertex="1" parent="1">
+          <mxGeometry x="952" y="580" width="85" height="35" as="geometry" />
+        </mxCell>
+        <mxCell id="er6l" value="0..1 reviewed route reference → 0..N observations" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=Arial;fontSize=13;fontColor=#263b4b;" vertex="1" parent="1">
+          <mxGeometry x="1000" y="790" width="480" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="er7l" value="1 asset → 0..N coverage records" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=Arial;fontSize=13;fontColor=#263b4b;" vertex="1" parent="1">
+          <mxGeometry x="65" y="850" width="350" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="er8l" value="1 : N&lt;br&gt;source" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=Arial;fontSize=12;fontColor=#263b4b;" vertex="1" parent="1">
+          <mxGeometry x="955" y="980" width="80" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="er9l" value="1 : N&lt;br&gt;target" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=Arial;fontSize=12;fontColor=#263b4b;" vertex="1" parent="1">
+          <mxGeometry x="955" y="1133" width="80" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="er10l" value="1 : N" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=Arial;fontSize=14;fontColor=#263b4b;" vertex="1" parent="1">
+          <mxGeometry x="952" y="1395" width="85" height="35" as="geometry" />
+        </mxCell>
+        <mxCell id="fk-note" value="Secondary provenance FKs listed inside entities also reference source_document/dataset (1 → 0..N); nullable asset/route/AOI links preserve unmatched evidence.&lt;br&gt;No application tables are auto-created. Missing geometry stays missing; vector index and factual data remain unimplemented." style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=Arial;fontSize=15;fontColor=#263b4b;" vertex="1" parent="1">
+          <mxGeometry x="40" y="1620" width="1900" height="75" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

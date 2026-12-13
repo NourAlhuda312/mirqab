@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1580" height="990" viewBox="0 0 1580 990" role="img" aria-label="Architecture — planned system"><defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#567080"/></marker></defs><rect width="100%" height="100%" fill="white"/>
+<polyline points="220,185 300,185" fill="none" stroke="#567080" stroke-width="1.5" marker-end="url(#arrow)"/>
+<polyline points="580,185 700,185" fill="none" stroke="#567080" stroke-width="1.5" marker-end="url(#arrow)"/>
+<polyline points="850,245 850,335" fill="none" stroke="#567080" stroke-width="1.5" marker-end="url(#arrow)"/>
+<polyline points="1000,370 1090,370 1090,190 1170,190" fill="none" stroke="#567080" stroke-width="1.5" marker-end="url(#arrow)"/>
+<polyline points="1000,425 1170,425" fill="none" stroke="#567080" stroke-width="1.5" marker-end="url(#arrow)"/>
+<polyline points="1335,465 1335,575" fill="none" stroke="#567080" stroke-width="1.5" marker-end="url(#arrow)"/>
+<polyline points="850,465 850,575" fill="none" stroke="#567080" stroke-width="1.5" marker-end="url(#arrow)"/>
+<polyline points="500,420 570,420 570,640 700,640" fill="none" stroke="#567080" stroke-width="1.5" marker-end="url(#arrow)"/>
+<polyline points="1100,710 1100,800" fill="none" stroke="#567080" stroke-width="1.5" marker-end="url(#arrow)"/>
+<polyline points="700,865 470,865" fill="none" stroke="#567080" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="40" y="135" width="180" height="100" rx="10" fill="#f1f4f7" stroke="#7d8b99" stroke-width="1.5"/>
+<text x="130.0" y="178.6" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" fill="#263b4b" font-weight="bold">Reviewer / surveyor</text>
+<text x="130.0" y="201.0" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" fill="#263b4b" font-weight="normal">Arabic or English</text>
+<rect x="300" y="130" width="280" height="115" rx="10" fill="#e8f0fb" stroke="#527db5" stroke-width="1.5"/>
+<text x="440.0" y="169.9" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" fill="#263b4b" font-weight="bold">React + Vite</text>
+<text x="440.0" y="192.3" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" fill="#263b4b" font-weight="normal">React Leaflet</text>
+<text x="440.0" y="214.7" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" fill="#263b4b" font-weight="normal">Map / table / evidence</text>
+<rect x="700" y="130" width="300" height="115" rx="10" fill="#e8f0fb" stroke="#527db5" stroke-width="1.5"/>
+<text x="850.0" y="169.9" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" fill="#263b4b" font-weight="bold">FastAPI</text>
+<text x="850.0" y="192.3" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" fill="#263b4b" font-weight="normal">Schema + domain gates</text>
+<text x="850.0" y="214.7" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" fill="#263b4b" font-weight="normal">API / service adapters</text>
+<rect x="1170" y="130" width="330" height="115" rx="10" fill="#f0eafd" stroke="#8b71b7" stroke-width="1.5"/>
+<text x="1335.0" y="169.9" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" fill="#263b4b" font-weight="bold">Groq generation</text>
+<text x="1335.0" y="192.3" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" fill="#263b4b" font-weight="normal">Model selected later</text>
+<text x="1335.0" y="214.7" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" fill="#263b4b" font-weight="normal">No browser credentials</text>
+<rect x="700" y="335" width="300" height="130" rx="10" fill="#f0eafd" stroke="#8b71b7" stroke-width="1.5"/>
+<text x="850.0" y="371.2" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" fill="#263b4b" font-weight="bold">Backend orchestrator</text>
+<text x="850.0" y="393.59999999999997" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" fill="#263b4b" font-weight="normal">Local MCP client</text>
+<text x="850.0" y="416.0" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" fill="#263b4b" font-weight="normal">Allowlist + budget</text>
+<text x="850.0" y="438.4" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" fill="#263b4b" font-weight="normal">Versioned cache policy</text>
+<rect x="1170" y="335" width="330" height="130" rx="10" fill="#f0eafd" stroke="#8b71b7" stroke-width="1.5"/>
+<text x="1335.0" y="371.2" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" fill="#263b4b" font-weight="bold">Python MCP SDK</text>
+<text x="1335.0" y="393.59999999999997" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" fill="#263b4b" font-weight="normal">Local stdio server</text>
+<text x="1335.0" y="416.0" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" fill="#263b4b" font-weight="normal">Five read-only tools</text>
+<text x="1335.0" y="438.4" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" fill="#263b4b" font-weight="normal">Shared service boundary</text>
+<rect x="40" y="335" width="460" height="170" rx="10" fill="#fff2d8" stroke="#b8892f" stroke-width="1.5"/>
+<text x="270.0" y="380.0" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" fill="#263b4b" font-weight="bold">Evidence sources — readiness gated</text>
+<text x="270.0" y="402.4" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" fill="#263b4b" font-weight="normal">OSM snapshot / real field surveys</text>
+<text x="270.0" y="424.8" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" fill="#263b4b" font-weight="normal">Historical studies with dates + locators</text>
+<text x="270.0" y="447.2" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" fill="#263b4b" font-weight="normal">PCBS locality projections</text>
+<text x="270.0" y="469.6" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" fill="#263b4b" font-weight="normal">GeoMOLG: restricted / optional</text>
+<rect x="700" y="575" width="800" height="135" rx="10" fill="#e4f4ed" stroke="#3e8c70" stroke-width="1.5"/>
+<text x="1100.0" y="613.7" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" fill="#263b4b" font-weight="bold">Deterministic Python services — unimplemented</text>
+<text x="1100.0" y="636.1" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" fill="#263b4b" font-weight="normal">GIS filtering + distance / cohort-specific screening</text>
+<text x="1100.0" y="658.5" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" fill="#263b4b" font-weight="normal">pgRouting graph / custom RAG retrieval</text>
+<text x="1100.0" y="680.9000000000001" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" fill="#263b4b" font-weight="normal">Source/version validation before response</text>
+<rect x="700" y="800" width="800" height="130" rx="10" fill="#e4f4ed" stroke="#3e8c70" stroke-width="1.5"/>
+<text x="1100.0" y="847.4" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" fill="#263b4b" font-weight="bold">PostgreSQL 16: PostGIS + pgvector + pgRouting</text>
+<text x="1100.0" y="869.8" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" fill="#263b4b" font-weight="normal">Sources / lossless staging / assets / observations</text>
+<text x="1100.0" y="892.1999999999999" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" fill="#263b4b" font-weight="normal">Versioned graph / cited chunks / analysis runs / answer cache</text>
+<rect x="70" y="800" width="400" height="130" rx="10" fill="#f1f4f7" stroke="#7d8b99" stroke-width="1.5"/>
+<text x="270.0" y="847.4" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" fill="#263b4b" font-weight="bold">QGIS independent validation</text>
+<text x="270.0" y="869.8" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" fill="#263b4b" font-weight="normal">CRS / counts / direction / geometry</text>
+<text x="270.0" y="892.1999999999999" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" fill="#263b4b" font-weight="normal">Distance and network checks</text>
+<text x="790.0" y="46.5" text-anchor="middle" font-family="Arial, sans-serif" font-size="30" fill="#263b4b" font-weight="normal">Mirqab | Planned architecture</text>
+<text x="790.0" y="87.6" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" fill="#9b5c15" font-weight="normal">DESIGN ONLY: the delivered shell has no GIS, routing, AI, RAG or cache implementation.</text>
+<text x="640.0" y="166.7" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" fill="#263b4b" font-weight="normal">REST / JSON</text>
+<text x="1077.5" y="286.9" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" fill="#263b4b" font-weight="normal">Backend executes</text>
+<text x="1077.5" y="306.5" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" fill="#263b4b" font-weight="normal">local proposals</text>
+<text x="1085.0" y="406.2" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" fill="#263b4b" font-weight="normal">MCP stdio</text>
+<text x="600.0" y="536.9" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" fill="#263b4b" font-weight="normal">Reviewed ingestion</text>
+<text x="600.0" y="556.5" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" fill="#263b4b" font-weight="normal">and evidence gates</text>
+<text x="1285.0" y="756.7" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" fill="#263b4b" font-weight="normal">Parameterized SQL + versioned results</text>
+<text x="790.0" y="964.5" text-anchor="middle" font-family="Arial, sans-serif" font-size="15" fill="#263b4b" font-weight="normal">No direct browser→DB/Groq/MCP. Raw sources stay immutable; historical and candidate evidence never become current by display.</text>
+</svg>

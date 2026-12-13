@@ -1,0 +1,33 @@
+{
+  "original_archive_sha256": "67344a8b2dd0200cb4027ee333c071b42d46ce71e3ef36e24e6f484dab1995ef",
+  "historical_assessments": 130,
+  "historical_point_observations": 16,
+  "current_verified_observations": 0,
+  "osm_road_features_acquired": 0,
+  "campus_boundary_features_acquired": 0,
+  "historical_2024_report_survey_period_raw": "November 2023 to December 2023",
+  "status": "Historical evidence available; network, AOI and current survey not ready",
+  "sources": [
+    {
+      "id": "R01",
+      "title": "Evaluation of Existing Pavement Distress for Part of Nablus City Road Network by Utilizing ArcMap-GIS",
+      "url": "https://repository.najah.edu/items/68204e25-0b17-4183-acec-2efdb822a384",
+      "locator": "ppt.pptx slide 9",
+      "evidence": "historical; native XY and raw date preserved; CRS unconfirmed"
+    },
+    {
+      "id": "R02",
+      "title": "Assessment of Pavement Conditions for Part of Nablus Network, Fall 2024",
+      "url": "https://repository.najah.edu/items/e62573d8-0958-4f55-8129-0ee2145c92e9",
+      "locator": "PDF p26 survey interval; pp32-39 directional assessment tables",
+      "evidence": "historical; survey November-December 2023; exact row dates unknown"
+    },
+    {
+      "id": "R03",
+      "title": "Rabee Hussam Rabaya, Design of an Integrated Pavement Management Systems with Geographic Information Systems, 2018",
+      "url": "https://repository.najah.edu/items/c82e9eac-61a2-420c-9549-18daaec6831b",
+      "locator": "PDF 111 / printed 97, Table 4.4; PDF 114-116 route reference",
+      "evidence": "historical directional network assessments; unmatched study IDs"
+    }
+  ]
+}

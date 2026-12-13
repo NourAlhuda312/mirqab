@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1590" height="1690" viewBox="0 0 1590 1690" role="img" aria-label="GIS workflow — evidence and readiness"><defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#567080"/></marker></defs><rect width="100%" height="100%" fill="white"/>
+<polyline points="795,200 795,250" fill="none" stroke="#567080" stroke-width="1.5" marker-end="url(#arrow)"/>
+<polyline points="550,300 285,300 285,430" fill="none" stroke="#567080" stroke-width="1.5" marker-end="url(#arrow)"/>
+<polyline points="795,350 795,430" fill="none" stroke="#567080" stroke-width="1.5" marker-end="url(#arrow)"/>
+<polyline points="1040,300 1305,300 1305,430" fill="none" stroke="#567080" stroke-width="1.5" marker-end="url(#arrow)"/>
+<polyline points="285,550 285,620" fill="none" stroke="#567080" stroke-width="1.5" marker-end="url(#arrow)"/>
+<polyline points="70,690 30,690 30,925 45,925" fill="none" stroke="#567080" stroke-width="1.5" marker-end="url(#arrow)"/>
+<polyline points="500,690 525,690 525,920 550,920" fill="none" stroke="#567080" stroke-width="1.5" marker-end="url(#arrow)"/>
+<polyline points="795,550 795,640" fill="none" stroke="#567080" stroke-width="1.5" marker-end="url(#arrow)"/>
+<polyline points="795,745 795,870" fill="none" stroke="#567080" stroke-width="1.5" marker-end="url(#arrow)"/>
+<polyline points="1305,550 1305,640" fill="none" stroke="#567080" stroke-width="1.5" marker-end="url(#arrow)"/>
+<polyline points="1305,745 1305,925 1040,925" fill="none" stroke="#567080" stroke-width="1.5" marker-end="url(#arrow)"/>
+<polyline points="795,985 795,1060" fill="none" stroke="#567080" stroke-width="1.5" marker-end="url(#arrow)"/>
+<polyline points="550,1110 285,1110 285,1230" fill="none" stroke="#567080" stroke-width="1.5" marker-end="url(#arrow)"/>
+<polyline points="795,1160 795,1230" fill="none" stroke="#567080" stroke-width="1.5" marker-end="url(#arrow)"/>
+<polyline points="1040,1110 1305,1110 1305,1230" fill="none" stroke="#567080" stroke-width="1.5" marker-end="url(#arrow)"/>
+<polyline points="285,1340 285,1470 550,1470" fill="none" stroke="#567080" stroke-width="1.5" marker-end="url(#arrow)"/>
+<polyline points="795,1340 795,1420" fill="none" stroke="#567080" stroke-width="1.5" marker-end="url(#arrow)"/>
+<polyline points="1305,1340 1305,1470 1040,1470" fill="none" stroke="#567080" stroke-width="1.5" marker-end="url(#arrow)"/>
+<polyline points="795,1520 795,1570" fill="none" stroke="#567080" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="550" y="120" width="490" height="80" rx="10" fill="#e8f0fb" stroke="#527db5" stroke-width="1.5"/>
+<text x="795.0" y="153.6" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" fill="#263b4b" font-weight="bold">Frame the question + evidence scope</text>
+<text x="795.0" y="176.0" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" fill="#263b4b" font-weight="normal">Road / sidewalk; historical or current</text>
+<rect x="550" y="250" width="490" height="100" rx="10" fill="#fff2d8" stroke="#b8892f" stroke-width="1.5"/>
+<text x="795.0" y="293.6" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" fill="#263b4b" font-weight="bold">Audit + register immutable sources</text>
+<text x="795.0" y="316.0" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" fill="#263b4b" font-weight="normal">Counts / hash / rights / dates / grain</text>
+<rect x="60" y="430" width="450" height="120" rx="10" fill="#fff2d8" stroke="#b8892f" stroke-width="1.5"/>
+<text x="285.0" y="472.4" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" fill="#263b4b" font-weight="bold">Historical branch</text>
+<text x="285.0" y="494.79999999999995" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" fill="#263b4b" font-weight="normal">Preserve native XY, chainage, direction</text>
+<text x="285.0" y="517.1999999999999" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" fill="#263b4b" font-weight="normal">Original point / section / network grain</text>
+<rect x="1080" y="430" width="450" height="120" rx="10" fill="#e4f4ed" stroke="#3e8c70" stroke-width="1.5"/>
+<text x="1305.0" y="472.4" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" fill="#263b4b" font-weight="bold">Current branch</text>
+<text x="1305.0" y="494.79999999999995" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" fill="#263b4b" font-weight="normal">Acquire real dated field/municipal evidence</text>
+<text x="1305.0" y="517.1999999999999" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" fill="#263b4b" font-weight="normal">Record coverage, accuracy and reviewer</text>
+<rect x="550" y="430" width="490" height="120" rx="10" fill="#e8f0fb" stroke="#527db5" stroke-width="1.5"/>
+<text x="795.0" y="472.4" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" fill="#263b4b" font-weight="bold">Acquire and review OSM base layers</text>
+<text x="795.0" y="494.79999999999995" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" fill="#263b4b" font-weight="normal">Campus polygons + public connecting roads</text>
+<text x="795.0" y="517.1999999999999" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" fill="#263b4b" font-weight="normal">Version snapshot; GeoMOLG stays restricted</text>
+<polygon points="285.0,620 500,690.0 285.0,760 70,690.0" fill="#fff2d8" stroke="#b8892f" stroke-width="1.5"/>
+<text x="285.0" y="683.6" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" fill="#263b4b" font-weight="bold">CRS + route origin</text>
+<text x="285.0" y="706.0" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" fill="#263b4b" font-weight="normal">+ direction confirmed?</text>
+<rect x="550" y="640" width="490" height="105" rx="10" fill="#e8f0fb" stroke="#527db5" stroke-width="1.5"/>
+<text x="795.0" y="674.9" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" fill="#263b4b" font-weight="bold">Review corridor + derive final AOI</text>
+<text x="795.0" y="697.3" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" fill="#263b4b" font-weight="normal">Metric CRS; version buffer assumptions</text>
+<text x="795.0" y="719.6999999999999" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" fill="#263b4b" font-weight="normal">No rectangle/point-buffer substitution</text>
+<rect x="1080" y="640" width="450" height="105" rx="10" fill="#e4f4ed" stroke="#3e8c70" stroke-width="1.5"/>
+<text x="1305.0" y="674.9" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" fill="#263b4b" font-weight="bold">Review current evidence</text>
+<text x="1305.0" y="697.3" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" fill="#263b4b" font-weight="normal">Date precision / position / category</text>
+<text x="1305.0" y="719.6999999999999" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" fill="#263b4b" font-weight="normal">Historical or OSM tags ≠ current damage</text>
+<rect x="45" y="870" width="440" height="115" rx="10" fill="#fdeceb" stroke="#b66663" stroke-width="1.5"/>
+<text x="265.0" y="909.9" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" fill="#263b4b" font-weight="bold">If unconfirmed: quarantine / table only</text>
+<text x="265.0" y="932.3" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" fill="#263b4b" font-weight="normal">Retain candidate or unlocated records</text>
+<text x="265.0" y="954.6999999999999" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" fill="#263b4b" font-weight="normal">No invented locations or road joins</text>
+<rect x="550" y="870" width="490" height="115" rx="10" fill="#e4f4ed" stroke="#3e8c70" stroke-width="1.5"/>
+<text x="795.0" y="909.9" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" fill="#263b4b" font-weight="bold">Lossless staging + semantic QA</text>
+<text x="795.0" y="932.3" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" fill="#263b4b" font-weight="normal">Keys / raw fields / geometry / units</text>
+<text x="795.0" y="954.6999999999999" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" fill="#263b4b" font-weight="normal">Short terminals / unknowns / provenance</text>
+<rect x="550" y="1060" width="490" height="100" rx="10" fill="#e4f4ed" stroke="#3e8c70" stroke-width="1.5"/>
+<text x="795.0" y="1092.4" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" fill="#263b4b" font-weight="bold">Accepted PostGIS snapshot</text>
+<text x="795.0" y="1114.8000000000002" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" fill="#263b4b" font-weight="normal">Typed geometry + GiST / exact predicates</text>
+<text x="795.0" y="1137.2" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" fill="#263b4b" font-weight="normal">Separate evidence and dataset versions</text>
+<rect x="70" y="1230" width="430" height="110" rx="10" fill="#e4f4ed" stroke="#3e8c70" stroke-width="1.5"/>
+<text x="285.0" y="1267.4" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" fill="#263b4b" font-weight="bold">Spatial queries + screening</text>
+<text x="285.0" y="1289.8000000000002" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" fill="#263b4b" font-weight="normal">Admissible cohort; explicit method</text>
+<text x="285.0" y="1312.2" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" fill="#263b4b" font-weight="normal">Missing factors → exclude / abstain</text>
+<rect x="580" y="1230" width="430" height="110" rx="10" fill="#e4f4ed" stroke="#3e8c70" stroke-width="1.5"/>
+<text x="795.0" y="1267.4" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" fill="#263b4b" font-weight="bold">Reviewed routing graph</text>
+<text x="795.0" y="1289.8000000000002" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" fill="#263b4b" font-weight="normal">Vertices / directed edges / mode access</text>
+<text x="795.0" y="1312.2" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" fill="#263b4b" font-weight="normal">pgRouting distance cost + no-path</text>
+<rect x="1090" y="1230" width="430" height="110" rx="10" fill="#f0eafd" stroke="#8b71b7" stroke-width="1.5"/>
+<text x="1305.0" y="1267.4" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" fill="#263b4b" font-weight="bold">Cited RAG evidence</text>
+<text x="1305.0" y="1289.8000000000002" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" fill="#263b4b" font-weight="normal">Source/page/date + corpus/embedding version</text>
+<text x="1305.0" y="1312.2" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" fill="#263b4b" font-weight="normal">LLM explains deterministic evidence</text>
+<rect x="550" y="1420" width="490" height="100" rx="10" fill="#f1f4f7" stroke="#7d8b99" stroke-width="1.5"/>
+<text x="795.0" y="1452.4" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" fill="#263b4b" font-weight="bold">Independent validation in QGIS</text>
+<text x="795.0" y="1474.8000000000002" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" fill="#263b4b" font-weight="normal">Counts / CRS / chainage / route / distance</text>
+<text x="795.0" y="1497.2" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" fill="#263b4b" font-weight="normal">Reconcile against SQL and source controls</text>
+<rect x="550" y="1570" width="490" height="85" rx="10" fill="#e8f0fb" stroke="#527db5" stroke-width="1.5"/>
+<text x="795.0" y="1606.1" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" fill="#263b4b" font-weight="bold">Reviewed result + provenance</text>
+<text x="795.0" y="1628.5" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" fill="#263b4b" font-weight="normal">Versioned JSON/GeoJSON; cache only valid success</text>
+<text x="795.0" y="46.5" text-anchor="middle" font-family="Arial, sans-serif" font-size="30" fill="#263b4b" font-weight="normal">Mirqab | Planned GIS and evidence workflow</text>
+<text x="795.0" y="85.1" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" fill="#9b5c15" font-weight="normal">DESIGN ONLY: real network, accepted AOI and current survey are not acquired.</text>
+<text x="120.0" y="808.3" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" fill="#aa4747" font-weight="normal">No →</text>
+<text x="570.0" y="808.3" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" fill="#37785e" font-weight="normal">Yes →</text>
+</svg>

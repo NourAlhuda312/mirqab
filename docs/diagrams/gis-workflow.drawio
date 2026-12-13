@@ -1,0 +1,213 @@
+<mxfile host="app.diagrams.net" type="device" compressed="false">
+  <diagram id="gis-workflow" name="GIS workflow — evidence and readiness">
+    <mxGraphModel dx="1600" dy="1000" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1590" pageHeight="1690" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="question" value="Frame the question + evidence scope&lt;br&gt;Road / sidewalk; historical or current" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#e8f0fb;strokeColor=#527db5;strokeWidth=1.5;fontFamily=Arial;fontSize=16;spacing=10;" vertex="1" parent="1">
+          <mxGeometry x="550" y="120" width="490" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="audit" value="Audit + register immutable sources&lt;br&gt;Counts / hash / rights / dates / grain" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#fff2d8;strokeColor=#b8892f;strokeWidth=1.5;fontFamily=Arial;fontSize=16;spacing=10;" vertex="1" parent="1">
+          <mxGeometry x="550" y="250" width="490" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="historic" value="Historical branch&lt;br&gt;Preserve native XY, chainage, direction&lt;br&gt;Original point / section / network grain" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#fff2d8;strokeColor=#b8892f;strokeWidth=1.5;fontFamily=Arial;fontSize=16;spacing=10;" vertex="1" parent="1">
+          <mxGeometry x="60" y="430" width="450" height="120" as="geometry" />
+        </mxCell>
+        <mxCell id="current" value="Current branch&lt;br&gt;Acquire real dated field/municipal evidence&lt;br&gt;Record coverage, accuracy and reviewer" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#e4f4ed;strokeColor=#3e8c70;strokeWidth=1.5;fontFamily=Arial;fontSize=16;spacing=10;" vertex="1" parent="1">
+          <mxGeometry x="1080" y="430" width="450" height="120" as="geometry" />
+        </mxCell>
+        <mxCell id="osm" value="Acquire and review OSM base layers&lt;br&gt;Campus polygons + public connecting roads&lt;br&gt;Version snapshot; GeoMOLG stays restricted" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#e8f0fb;strokeColor=#527db5;strokeWidth=1.5;fontFamily=Arial;fontSize=16;spacing=10;" vertex="1" parent="1">
+          <mxGeometry x="550" y="430" width="490" height="120" as="geometry" />
+        </mxCell>
+        <mxCell id="crsgate" value="CRS + route origin&lt;br&gt;+ direction confirmed?" style="shape=rhombus;whiteSpace=wrap;html=1;fillColor=#fff2d8;strokeColor=#b8892f;strokeWidth=1.5;fontFamily=Arial;fontSize=16;spacing=10;" vertex="1" parent="1">
+          <mxGeometry x="70" y="620" width="430" height="140" as="geometry" />
+        </mxCell>
+        <mxCell id="aoi" value="Review corridor + derive final AOI&lt;br&gt;Metric CRS; version buffer assumptions&lt;br&gt;No rectangle/point-buffer substitution" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#e8f0fb;strokeColor=#527db5;strokeWidth=1.5;fontFamily=Arial;fontSize=16;spacing=10;" vertex="1" parent="1">
+          <mxGeometry x="550" y="640" width="490" height="105" as="geometry" />
+        </mxCell>
+        <mxCell id="review" value="Review current evidence&lt;br&gt;Date precision / position / category&lt;br&gt;Historical or OSM tags ≠ current damage" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#e4f4ed;strokeColor=#3e8c70;strokeWidth=1.5;fontFamily=Arial;fontSize=16;spacing=10;" vertex="1" parent="1">
+          <mxGeometry x="1080" y="640" width="450" height="105" as="geometry" />
+        </mxCell>
+        <mxCell id="unlocated" value="If unconfirmed: quarantine / table only&lt;br&gt;Retain candidate or unlocated records&lt;br&gt;No invented locations or road joins" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#fdeceb;strokeColor=#b66663;strokeWidth=1.5;fontFamily=Arial;fontSize=16;spacing=10;" vertex="1" parent="1">
+          <mxGeometry x="45" y="870" width="440" height="115" as="geometry" />
+        </mxCell>
+        <mxCell id="staging" value="Lossless staging + semantic QA&lt;br&gt;Keys / raw fields / geometry / units&lt;br&gt;Short terminals / unknowns / provenance" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#e4f4ed;strokeColor=#3e8c70;strokeWidth=1.5;fontFamily=Arial;fontSize=16;spacing=10;" vertex="1" parent="1">
+          <mxGeometry x="550" y="870" width="490" height="115" as="geometry" />
+        </mxCell>
+        <mxCell id="postgis" value="Accepted PostGIS snapshot&lt;br&gt;Typed geometry + GiST / exact predicates&lt;br&gt;Separate evidence and dataset versions" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#e4f4ed;strokeColor=#3e8c70;strokeWidth=1.5;fontFamily=Arial;fontSize=16;spacing=10;" vertex="1" parent="1">
+          <mxGeometry x="550" y="1060" width="490" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="spatial" value="Spatial queries + screening&lt;br&gt;Admissible cohort; explicit method&lt;br&gt;Missing factors → exclude / abstain" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#e4f4ed;strokeColor=#3e8c70;strokeWidth=1.5;fontFamily=Arial;fontSize=16;spacing=10;" vertex="1" parent="1">
+          <mxGeometry x="70" y="1230" width="430" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="routing" value="Reviewed routing graph&lt;br&gt;Vertices / directed edges / mode access&lt;br&gt;pgRouting distance cost + no-path" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#e4f4ed;strokeColor=#3e8c70;strokeWidth=1.5;fontFamily=Arial;fontSize=16;spacing=10;" vertex="1" parent="1">
+          <mxGeometry x="580" y="1230" width="430" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="rag" value="Cited RAG evidence&lt;br&gt;Source/page/date + corpus/embedding version&lt;br&gt;LLM explains deterministic evidence" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f0eafd;strokeColor=#8b71b7;strokeWidth=1.5;fontFamily=Arial;fontSize=16;spacing=10;" vertex="1" parent="1">
+          <mxGeometry x="1090" y="1230" width="430" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="qgis" value="Independent validation in QGIS&lt;br&gt;Counts / CRS / chainage / route / distance&lt;br&gt;Reconcile against SQL and source controls" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f1f4f7;strokeColor=#7d8b99;strokeWidth=1.5;fontFamily=Arial;fontSize=16;spacing=10;" vertex="1" parent="1">
+          <mxGeometry x="550" y="1420" width="490" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="result" value="Reviewed result + provenance&lt;br&gt;Versioned JSON/GeoJSON; cache only valid success" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#e8f0fb;strokeColor=#527db5;strokeWidth=1.5;fontFamily=Arial;fontSize=16;spacing=10;" vertex="1" parent="1">
+          <mxGeometry x="550" y="1570" width="490" height="85" as="geometry" />
+        </mxCell>
+        <mxCell id="g1" style="edgeStyle=none;rounded=0;html=1;strokeColor=#567080;strokeWidth=1.5;endArrow=block;endFill=1;dashed=0;" edge="1" parent="1" source="question" target="audit">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="795" y="200" as="sourcePoint" />
+            <mxPoint x="795" y="250" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="g2" style="edgeStyle=none;rounded=0;html=1;strokeColor=#567080;strokeWidth=1.5;endArrow=block;endFill=1;dashed=0;" edge="1" parent="1" source="audit" target="historic">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="550" y="300" as="sourcePoint" />
+            <mxPoint x="285" y="430" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="285" y="300" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="g3" style="edgeStyle=none;rounded=0;html=1;strokeColor=#567080;strokeWidth=1.5;endArrow=block;endFill=1;dashed=0;" edge="1" parent="1" source="audit" target="osm">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="795" y="350" as="sourcePoint" />
+            <mxPoint x="795" y="430" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="g4" style="edgeStyle=none;rounded=0;html=1;strokeColor=#567080;strokeWidth=1.5;endArrow=block;endFill=1;dashed=0;" edge="1" parent="1" source="audit" target="current">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1040" y="300" as="sourcePoint" />
+            <mxPoint x="1305" y="430" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="1305" y="300" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="g5" style="edgeStyle=none;rounded=0;html=1;strokeColor=#567080;strokeWidth=1.5;endArrow=block;endFill=1;dashed=0;" edge="1" parent="1" source="historic" target="crsgate">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="285" y="550" as="sourcePoint" />
+            <mxPoint x="285" y="620" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="g6" style="edgeStyle=none;rounded=0;html=1;strokeColor=#567080;strokeWidth=1.5;endArrow=block;endFill=1;dashed=0;" edge="1" parent="1" source="crsgate" target="unlocated">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="70" y="690" as="sourcePoint" />
+            <mxPoint x="45" y="925" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="30" y="690" />
+              <mxPoint x="30" y="925" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="g7" style="edgeStyle=none;rounded=0;html=1;strokeColor=#567080;strokeWidth=1.5;endArrow=block;endFill=1;dashed=0;" edge="1" parent="1" source="crsgate" target="staging">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="500" y="690" as="sourcePoint" />
+            <mxPoint x="550" y="920" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="525" y="690" />
+              <mxPoint x="525" y="920" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="g8" style="edgeStyle=none;rounded=0;html=1;strokeColor=#567080;strokeWidth=1.5;endArrow=block;endFill=1;dashed=0;" edge="1" parent="1" source="osm" target="aoi">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="795" y="550" as="sourcePoint" />
+            <mxPoint x="795" y="640" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="g9" style="edgeStyle=none;rounded=0;html=1;strokeColor=#567080;strokeWidth=1.5;endArrow=block;endFill=1;dashed=0;" edge="1" parent="1" source="aoi" target="staging">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="795" y="745" as="sourcePoint" />
+            <mxPoint x="795" y="870" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="g10" style="edgeStyle=none;rounded=0;html=1;strokeColor=#567080;strokeWidth=1.5;endArrow=block;endFill=1;dashed=0;" edge="1" parent="1" source="current" target="review">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1305" y="550" as="sourcePoint" />
+            <mxPoint x="1305" y="640" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="g11" style="edgeStyle=none;rounded=0;html=1;strokeColor=#567080;strokeWidth=1.5;endArrow=block;endFill=1;dashed=0;" edge="1" parent="1" source="review" target="staging">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1305" y="745" as="sourcePoint" />
+            <mxPoint x="1040" y="925" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="1305" y="925" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="g12" style="edgeStyle=none;rounded=0;html=1;strokeColor=#567080;strokeWidth=1.5;endArrow=block;endFill=1;dashed=0;" edge="1" parent="1" source="staging" target="postgis">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="795" y="985" as="sourcePoint" />
+            <mxPoint x="795" y="1060" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="g13" style="edgeStyle=none;rounded=0;html=1;strokeColor=#567080;strokeWidth=1.5;endArrow=block;endFill=1;dashed=0;" edge="1" parent="1" source="postgis" target="spatial">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="550" y="1110" as="sourcePoint" />
+            <mxPoint x="285" y="1230" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="285" y="1110" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="g14" style="edgeStyle=none;rounded=0;html=1;strokeColor=#567080;strokeWidth=1.5;endArrow=block;endFill=1;dashed=0;" edge="1" parent="1" source="postgis" target="routing">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="795" y="1160" as="sourcePoint" />
+            <mxPoint x="795" y="1230" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="g15" style="edgeStyle=none;rounded=0;html=1;strokeColor=#567080;strokeWidth=1.5;endArrow=block;endFill=1;dashed=0;" edge="1" parent="1" source="postgis" target="rag">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1040" y="1110" as="sourcePoint" />
+            <mxPoint x="1305" y="1230" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="1305" y="1110" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="g16" style="edgeStyle=none;rounded=0;html=1;strokeColor=#567080;strokeWidth=1.5;endArrow=block;endFill=1;dashed=0;" edge="1" parent="1" source="spatial" target="qgis">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="285" y="1340" as="sourcePoint" />
+            <mxPoint x="550" y="1470" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="285" y="1470" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="g17" style="edgeStyle=none;rounded=0;html=1;strokeColor=#567080;strokeWidth=1.5;endArrow=block;endFill=1;dashed=0;" edge="1" parent="1" source="routing" target="qgis">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="795" y="1340" as="sourcePoint" />
+            <mxPoint x="795" y="1420" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="g18" style="edgeStyle=none;rounded=0;html=1;strokeColor=#567080;strokeWidth=1.5;endArrow=block;endFill=1;dashed=0;" edge="1" parent="1" source="rag" target="qgis">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1305" y="1340" as="sourcePoint" />
+            <mxPoint x="1040" y="1470" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="1305" y="1470" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="g19" style="edgeStyle=none;rounded=0;html=1;strokeColor=#567080;strokeWidth=1.5;endArrow=block;endFill=1;dashed=0;" edge="1" parent="1" source="qgis" target="result">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="795" y="1520" as="sourcePoint" />
+            <mxPoint x="795" y="1570" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="title" value="Mirqab | Planned GIS and evidence workflow" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=Arial;fontSize=30;fontColor=#263b4b;" vertex="1" parent="1">
+          <mxGeometry x="20" y="15" width="1550" height="45" as="geometry" />
+        </mxCell>
+        <mxCell id="state" value="DESIGN ONLY: real network, accepted AOI and current survey are not acquired." style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=Arial;fontSize=17;fontColor=#9b5c15;" vertex="1" parent="1">
+          <mxGeometry x="20" y="65" width="1550" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="no" value="No →" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=Arial;fontSize=16;fontColor=#aa4747;" vertex="1" parent="1">
+          <mxGeometry x="20" y="786" width="200" height="35" as="geometry" />
+        </mxCell>
+        <mxCell id="yes" value="Yes →" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=Arial;fontSize=16;fontColor=#37785e;" vertex="1" parent="1">
+          <mxGeometry x="470" y="786" width="200" height="35" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

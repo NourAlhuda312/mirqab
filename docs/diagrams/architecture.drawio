@@ -1,0 +1,132 @@
+<mxfile host="app.diagrams.net" type="device" compressed="false">
+  <diagram id="architecture" name="Architecture — planned system">
+    <mxGraphModel dx="1600" dy="1000" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1580" pageHeight="990" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="actor" value="Reviewer / surveyor&lt;br&gt;Arabic or English" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f1f4f7;strokeColor=#7d8b99;strokeWidth=1.5;fontFamily=Arial;fontSize=16;spacing=10;" vertex="1" parent="1">
+          <mxGeometry x="40" y="135" width="180" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="ui" value="React + Vite&lt;br&gt;React Leaflet&lt;br&gt;Map / table / evidence" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#e8f0fb;strokeColor=#527db5;strokeWidth=1.5;fontFamily=Arial;fontSize=16;spacing=10;" vertex="1" parent="1">
+          <mxGeometry x="300" y="130" width="280" height="115" as="geometry" />
+        </mxCell>
+        <mxCell id="api" value="FastAPI&lt;br&gt;Schema + domain gates&lt;br&gt;API / service adapters" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#e8f0fb;strokeColor=#527db5;strokeWidth=1.5;fontFamily=Arial;fontSize=16;spacing=10;" vertex="1" parent="1">
+          <mxGeometry x="700" y="130" width="300" height="115" as="geometry" />
+        </mxCell>
+        <mxCell id="groq" value="Groq generation&lt;br&gt;Model selected later&lt;br&gt;No browser credentials" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f0eafd;strokeColor=#8b71b7;strokeWidth=1.5;fontFamily=Arial;fontSize=16;spacing=10;" vertex="1" parent="1">
+          <mxGeometry x="1170" y="130" width="330" height="115" as="geometry" />
+        </mxCell>
+        <mxCell id="host" value="Backend orchestrator&lt;br&gt;Local MCP client&lt;br&gt;Allowlist + budget&lt;br&gt;Versioned cache policy" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f0eafd;strokeColor=#8b71b7;strokeWidth=1.5;fontFamily=Arial;fontSize=16;spacing=10;" vertex="1" parent="1">
+          <mxGeometry x="700" y="335" width="300" height="130" as="geometry" />
+        </mxCell>
+        <mxCell id="mcp" value="Python MCP SDK&lt;br&gt;Local stdio server&lt;br&gt;Five read-only tools&lt;br&gt;Shared service boundary" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f0eafd;strokeColor=#8b71b7;strokeWidth=1.5;fontFamily=Arial;fontSize=16;spacing=10;" vertex="1" parent="1">
+          <mxGeometry x="1170" y="335" width="330" height="130" as="geometry" />
+        </mxCell>
+        <mxCell id="sources" value="Evidence sources — readiness gated&lt;br&gt;OSM snapshot / real field surveys&lt;br&gt;Historical studies with dates + locators&lt;br&gt;PCBS locality projections&lt;br&gt;GeoMOLG: restricted / optional" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#fff2d8;strokeColor=#b8892f;strokeWidth=1.5;fontFamily=Arial;fontSize=16;spacing=10;" vertex="1" parent="1">
+          <mxGeometry x="40" y="335" width="460" height="170" as="geometry" />
+        </mxCell>
+        <mxCell id="services" value="Deterministic Python services — unimplemented&lt;br&gt;GIS filtering + distance / cohort-specific screening&lt;br&gt;pgRouting graph / custom RAG retrieval&lt;br&gt;Source/version validation before response" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#e4f4ed;strokeColor=#3e8c70;strokeWidth=1.5;fontFamily=Arial;fontSize=16;spacing=10;" vertex="1" parent="1">
+          <mxGeometry x="700" y="575" width="800" height="135" as="geometry" />
+        </mxCell>
+        <mxCell id="db" value="PostgreSQL 16: PostGIS + pgvector + pgRouting&lt;br&gt;Sources / lossless staging / assets / observations&lt;br&gt;Versioned graph / cited chunks / analysis runs / answer cache" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#e4f4ed;strokeColor=#3e8c70;strokeWidth=1.5;fontFamily=Arial;fontSize=16;spacing=10;" vertex="1" parent="1">
+          <mxGeometry x="700" y="800" width="800" height="130" as="geometry" />
+        </mxCell>
+        <mxCell id="qgis" value="QGIS independent validation&lt;br&gt;CRS / counts / direction / geometry&lt;br&gt;Distance and network checks" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f1f4f7;strokeColor=#7d8b99;strokeWidth=1.5;fontFamily=Arial;fontSize=16;spacing=10;" vertex="1" parent="1">
+          <mxGeometry x="70" y="800" width="400" height="130" as="geometry" />
+        </mxCell>
+        <mxCell id="e1" style="edgeStyle=none;rounded=0;html=1;strokeColor=#567080;strokeWidth=1.5;endArrow=block;endFill=1;dashed=0;" edge="1" parent="1" source="actor" target="ui">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="220" y="185" as="sourcePoint" />
+            <mxPoint x="300" y="185" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e2" style="edgeStyle=none;rounded=0;html=1;strokeColor=#567080;strokeWidth=1.5;endArrow=block;endFill=1;dashed=0;" edge="1" parent="1" source="ui" target="api">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="580" y="185" as="sourcePoint" />
+            <mxPoint x="700" y="185" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e3" style="edgeStyle=none;rounded=0;html=1;strokeColor=#567080;strokeWidth=1.5;endArrow=block;endFill=1;dashed=0;" edge="1" parent="1" source="api" target="host">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="850" y="245" as="sourcePoint" />
+            <mxPoint x="850" y="335" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e4" style="edgeStyle=none;rounded=0;html=1;strokeColor=#567080;strokeWidth=1.5;endArrow=block;endFill=1;dashed=0;" edge="1" parent="1" source="host" target="groq">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1000" y="370" as="sourcePoint" />
+            <mxPoint x="1170" y="190" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="1090" y="370" />
+              <mxPoint x="1090" y="190" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e5" style="edgeStyle=none;rounded=0;html=1;strokeColor=#567080;strokeWidth=1.5;endArrow=block;endFill=1;dashed=0;" edge="1" parent="1" source="host" target="mcp">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1000" y="425" as="sourcePoint" />
+            <mxPoint x="1170" y="425" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e6" style="edgeStyle=none;rounded=0;html=1;strokeColor=#567080;strokeWidth=1.5;endArrow=block;endFill=1;dashed=0;" edge="1" parent="1" source="mcp" target="services">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1335" y="465" as="sourcePoint" />
+            <mxPoint x="1335" y="575" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e7" style="edgeStyle=none;rounded=0;html=1;strokeColor=#567080;strokeWidth=1.5;endArrow=block;endFill=1;dashed=0;" edge="1" parent="1" source="host" target="services">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="850" y="465" as="sourcePoint" />
+            <mxPoint x="850" y="575" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e8" style="edgeStyle=none;rounded=0;html=1;strokeColor=#567080;strokeWidth=1.5;endArrow=block;endFill=1;dashed=0;" edge="1" parent="1" source="sources" target="services">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="500" y="420" as="sourcePoint" />
+            <mxPoint x="700" y="640" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="570" y="420" />
+              <mxPoint x="570" y="640" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e9" style="edgeStyle=none;rounded=0;html=1;strokeColor=#567080;strokeWidth=1.5;endArrow=block;endFill=1;dashed=0;" edge="1" parent="1" source="services" target="db">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1100" y="710" as="sourcePoint" />
+            <mxPoint x="1100" y="800" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e10" style="edgeStyle=none;rounded=0;html=1;strokeColor=#567080;strokeWidth=1.5;endArrow=block;endFill=1;dashed=0;" edge="1" parent="1" source="db" target="qgis">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="700" y="865" as="sourcePoint" />
+            <mxPoint x="470" y="865" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="title" value="Mirqab | Planned architecture" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=Arial;fontSize=30;fontColor=#263b4b;" vertex="1" parent="1">
+          <mxGeometry x="40" y="15" width="1500" height="45" as="geometry" />
+        </mxCell>
+        <mxCell id="state" value="DESIGN ONLY: the delivered shell has no GIS, routing, AI, RAG or cache implementation." style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=Arial;fontSize=17;fontColor=#9b5c15;" vertex="1" parent="1">
+          <mxGeometry x="40" y="65" width="1500" height="35" as="geometry" />
+        </mxCell>
+        <mxCell id="l2" value="REST / JSON" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=Arial;fontSize=14;fontColor=#263b4b;" vertex="1" parent="1">
+          <mxGeometry x="580" y="145" width="120" height="35" as="geometry" />
+        </mxCell>
+        <mxCell id="l4" value="Backend executes&lt;br&gt;local proposals" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=Arial;fontSize=14;fontColor=#263b4b;" vertex="1" parent="1">
+          <mxGeometry x="1000" y="260" width="155" height="65" as="geometry" />
+        </mxCell>
+        <mxCell id="l5" value="MCP stdio" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=Arial;fontSize=14;fontColor=#263b4b;" vertex="1" parent="1">
+          <mxGeometry x="1000" y="387" width="170" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="l8" value="Reviewed ingestion&lt;br&gt;and evidence gates" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=Arial;fontSize=14;fontColor=#263b4b;" vertex="1" parent="1">
+          <mxGeometry x="500" y="515" width="200" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="l9" value="Parameterized SQL + versioned results" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=Arial;fontSize=14;fontColor=#263b4b;" vertex="1" parent="1">
+          <mxGeometry x="1100" y="730" width="370" height="45" as="geometry" />
+        </mxCell>
+        <mxCell id="footer" value="No direct browser→DB/Groq/MCP. Raw sources stay immutable; historical and candidate evidence never become current by display." style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=Arial;fontSize=15;fontColor=#263b4b;" vertex="1" parent="1">
+          <mxGeometry x="40" y="945" width="1500" height="30" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

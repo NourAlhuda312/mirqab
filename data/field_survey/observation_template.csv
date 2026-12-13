@@ -1,0 +1,1 @@
+observation_id,source_id,source_locator,road_name_raw,source_direction_raw,source_station_raw,observation_date,latitude,longitude,gps_accuracy_m,category_raw,severity,photo_reference,reviewer,reviewed_at,verification_status,notes
