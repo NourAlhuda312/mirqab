@@ -1,0 +1,260 @@
+// Generated from backend/app/schema. Run npm run api:generate; do not edit by hand.
+
+export type EvidenceClass =
+  | 'historical_documented_unmatched'
+  | 'historical_documented_crs_unconfirmed'
+  | 'historical_documented_provisional_georeference'
+  | 'osm_mapped_attribute_not_field_verified'
+  | 'verified_current'
+  | 'unverified_osm_map_feedback_not_maintenance_observation'
+  | 'synthetic_test_only';
+
+export interface ApiSchemas {
+  EvidenceClass: EvidenceClass;
+  Error: Error;
+  Provenance: Provenance;
+  Citation: Citation;
+  FeatureCollection: FeatureCollection;
+  Observation: Observation;
+  SearchInput: SearchInput;
+  NearbyInput: NearbyInput;
+  PriorityInput: PriorityInput;
+  RouteInput: RouteInput;
+  RagInput: RagInput;
+  ChatInput: ChatInput;
+  SearchResult: SearchResult;
+  PriorityResult: PriorityResult;
+  RouteResult: RouteResult;
+  RagResult: RagResult;
+  ChatResult: ChatResult;
+  DatasetResult: DatasetResult;
+  ObservationResult: ObservationResult;
+  Health: Health;
+}
+export interface Error {
+  error: {
+    code:
+      | 'NOT_IMPLEMENTED'
+      | 'INVALID_ARGUMENT'
+      | 'DATA_NOT_READY'
+      | 'INSUFFICIENT_EVIDENCE'
+      | 'PROVIDER_UNAVAILABLE'
+      | 'TIMEOUT'
+      | 'NOT_FOUND';
+    message: string;
+    request_id: string;
+  };
+}
+export interface Provenance {
+  dataset_version: string;
+  method_version: string;
+  corpus_version: string | null;
+  embedding_version: string | null;
+  network_version: string | null;
+  aoi_version: string | null;
+  computed_at: string;
+  cache_hit: boolean;
+}
+export interface Citation {
+  source_id: string;
+  source_title: string;
+  source_url: string | null;
+  locator: string;
+  evidence_class: EvidenceClass;
+  observation_period_raw: string | null;
+  publication_year: number | null;
+}
+export interface FeatureCollection {
+  type: 'FeatureCollection';
+  features: {
+    type: 'Feature';
+    id: string;
+    geometry: {
+      [k: string]: unknown;
+    } | null;
+    properties: {
+      [k: string]: unknown;
+    };
+  }[];
+}
+export interface Observation {
+  observation_id: string;
+  dataset_id: string;
+  source_id: string;
+  source_locator: string;
+  source_row_order: number | null;
+  source_record_id: string | null;
+  asset_id: string | null;
+  road_name_raw: string | null;
+  source_direction_raw: string | null;
+  source_station_raw: string | null;
+  chainage_start_m: number | null;
+  chainage_end_m: number | null;
+  direction_reference: string | null;
+  category_raw: string | null;
+  severity: 'low' | 'medium' | 'high' | null;
+  observation_date: string | null;
+  observed_period_start: string | null;
+  observed_period_end: string | null;
+  date_precision: 'day' | 'month' | 'interval' | 'unknown';
+  source_date_raw: string | null;
+  report_year: number | null;
+  publication_year: number | null;
+  latitude: number | null;
+  longitude: number | null;
+  source_x: number | null;
+  source_y: number | null;
+  source_crs_raw: string | null;
+  georeference_status: 'unlocated' | 'candidate' | 'verified';
+  verification_status: EvidenceClass;
+  gps_accuracy_m: number | null;
+  photo_reference: string | null;
+  reviewer: string | null;
+  reviewed_at: string | null;
+  raw_payload: {
+    [k: string]: unknown;
+  };
+}
+export interface SearchInput {
+  dataset_version: string;
+  aoi_id: string;
+  include_historical: boolean;
+  limit: number;
+}
+export interface NearbyInput {
+  dataset_version: string;
+  aoi_id: string;
+  observation_id: string;
+  radius_m: number;
+  include_historical: boolean;
+}
+export interface PriorityInput {
+  dataset_version: string;
+  aoi_id: string;
+  cohort: 'verified_current' | 'historical_2018_network' | 'historical_2024_sections';
+  weights: {
+    condition: number;
+    exposure: number;
+    accessibility: number;
+  };
+  method_version: string;
+  limit: number;
+}
+export interface RouteInput {
+  dataset_version: string;
+  network_version: string;
+  start_vertex_id: number;
+  end_vertex_id: number;
+  mode: 'pedestrian' | 'vehicle';
+  cost_profile: 'distance_m';
+}
+export interface RagInput {
+  question: string;
+  corpus_version: string;
+  top_k: number;
+  language: 'ar' | 'en';
+}
+export interface ChatInput {
+  question: string;
+  dataset_version: string;
+  aoi_id: string;
+  language: 'ar' | 'en';
+  include_historical: boolean;
+}
+export interface SearchResult {
+  request_id: string;
+  status: 'completed' | 'insufficient_evidence' | 'no_path';
+  data: {
+    features: FeatureCollection;
+    unlocated_record_ids: string[];
+    next_cursor: string | null;
+  };
+  citations: Citation[];
+  warnings: string[];
+  provenance: Provenance;
+}
+export interface PriorityResult {
+  request_id: string;
+  status: 'completed' | 'insufficient_evidence' | 'no_path';
+  data: {
+    ranked_items: {
+      asset_id: string;
+      rank: number;
+      score: number;
+      components: {
+        [k: string]: number;
+      };
+      evidence_ids: string[];
+    }[];
+    excluded_record_ids: string[];
+    features: FeatureCollection;
+  };
+  citations: Citation[];
+  warnings: string[];
+  provenance: Provenance;
+}
+export interface RouteResult {
+  request_id: string;
+  status: 'completed' | 'insufficient_evidence' | 'no_path';
+  data: {
+    vertex_ids: number[];
+    edge_ids: number[];
+    total_cost_m: number | null;
+    features: FeatureCollection;
+  };
+  citations: Citation[];
+  warnings: string[];
+  provenance: Provenance;
+}
+export interface RagResult {
+  request_id: string;
+  status: 'completed' | 'insufficient_evidence' | 'no_path';
+  data: {
+    passages: {
+      chunk_id: string;
+      text: string;
+      citation: Citation;
+      retrieval_score: number;
+    }[];
+  };
+  citations: Citation[];
+  warnings: string[];
+  provenance: Provenance;
+}
+export interface ChatResult {
+  request_id: string;
+  status: 'completed' | 'insufficient_evidence' | 'no_path';
+  data: {
+    answer: string;
+    features: FeatureCollection;
+    unlocated_record_ids: string[];
+    tool_trace: {
+      tool: string;
+      status: 'completed' | 'insufficient_evidence' | 'no_path';
+      duration_ms: number;
+    }[];
+  };
+  citations: Citation[];
+  warnings: string[];
+  provenance: Provenance;
+}
+export interface DatasetResult {
+  request_id: string;
+  datasets: {
+    dataset_id: string;
+    version: string;
+    state: 'not_acquired' | 'provisional' | 'historical' | 'verified_current';
+    record_count: number | null;
+    source_ids: string[];
+  }[];
+}
+export interface ObservationResult {
+  request_id: string;
+  observation_id: string;
+  state: 'pending_review';
+}
+export interface Health {
+  status: 'scaffold_alive';
+  features_implemented: false;
+  contract_version: '0.1.0';
+}

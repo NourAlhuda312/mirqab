@@ -6,7 +6,7 @@ The language control switches the entire interface between Arabic and English an
 
 Interface labels, sample record labels, help text, placeholders and service errors use the selected language. User questions, notes and original source/citation content retain their original text. Record IDs, color codes and numerical values are identifiers rather than translated prose. Machine values in selects and API requests stay stable when display labels change. Add future interface copy to `frontend/src/locales/ar.json` and use the locale context in `frontend/src/i18n.tsx`.
 
-The assistant sends the selected interface language to `/v1/chat/query`. Its dataset and AOI remain `unconfigured` until real dataset selection is implemented. HTTP 501 is an explicit unavailable state, not an answer. Opening the dialog locks background scrolling; Escape closes it and restores focus. Keyboard submission supports Enter, Shift+Enter and composition input.
+The assistant uses the shared validated API client and sends the selected interface language to `/v1/chat/query` when an approved dataset/AOI context is supplied. Until real selection is implemented, submitting a question shows a localized selection-required state without sending `unconfigured` identifiers. A backend HTTP 501 remains an explicit unavailable state, not an answer. Response validation, cancellation, timeout, and stale-selection protection are documented in `frontend/API_CLIENT.md`. Opening the dialog locks background scrolling; Escape closes it and restores focus. Keyboard submission supports Enter, Shift+Enter and composition input.
 
 Manual regression checklist:
 

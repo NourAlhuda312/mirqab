@@ -275,5 +275,17 @@
   "The request could not be completed. Check the service and try again.": "تعذّر إكمال الطلب. تحقّق من الخدمة وحاول مجددًا.",
   "The service returned an incomplete response. No verified answer is available.": "استجابة الخدمة غير مكتملة. لا تتوفر إجابة موثّقة للعرض.",
   "The request timed out. Check the service and try again.": "انتهت مهلة الطلب. تحقّق من الخدمة وحاول مجددًا.",
-  "Could not connect to the server. Start the API and try again.": "تعذّر الاتصال بالخادم. شغّل الخادم وحاول مجددًا."
+  "Could not connect to the server. Start the API and try again.": "تعذّر الاتصال بالخادم. شغّل الخادم وحاول مجددًا.",
+  "Choose an approved dataset and study area before requesting an analysis.": "يلزم اختيار بيانات ومنطقة دراسة معتمدتين قبل طلب التحليل.",
+  "The answer service is temporarily unavailable. Try again later.": "خدمة الإجابة غير متاحة مؤقتًا. حاول لاحقًا.",
+  "There is not enough evidence to support an answer.": "الأدلة المتاحة غير كافية لإسناد إجابة.",
+  "Check the question and selected data, then try again.": "راجع السؤال والبيانات المختارة، ثم حاول مجددًا.",
+  "The requested data could not be found.": "لم يتم العثور على البيانات المطلوبة.",
+  "Request cancelled.": "تم إلغاء الطلب.",
+  "No records were returned for this selection.": "لم تُرجع الخدمة سجلات لهذا الاختيار.",
+  "No permitted route connects the selected locations.": "لا يوجد مسار مسموح يصل بين المواقع المختارة.",
+  "Request reference": "مرجع الطلب",
+  "Cancel request": "إلغاء الطلب",
+  "This service is not implemented yet. No live result is available.": "هذه الخدمة لم تُنفّذ بعد. لا تتوفر نتيجة فعلية حاليًا.",
+  "The selected data is not ready for analysis.": "البيانات المختارة غير جاهزة للتحليل."
 }
