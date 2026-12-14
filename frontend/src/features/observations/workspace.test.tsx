@@ -1,0 +1,30 @@
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { expect, it, vi } from 'vitest';
+import App from '../../App';
+import { LocaleProvider } from '../../i18n';
+import { reply } from '../../test/fixtures';
+import { catalog } from '../datasets/fixtures';
+import { dataset } from './fixtures';
+
+it('preserves the draft when visiting Settings to choose data and leaves the schematic issues untouched', async () => {
+  localStorage.setItem('mirqab.language', 'en');
+  const fetchImpl = vi.fn<typeof fetch>().mockImplementation(async () => reply(catalog(dataset))); vi.stubGlobal('fetch', fetchImpl);
+  render(<LocaleProvider><App/></LocaleProvider>);
+  await userEvent.click(screen.getByRole('button', { name: 'Enter the workspace' }));
+  await userEvent.click(screen.getByRole('button', { name: 'Add observation' }));
+  await screen.findByRole('heading', { name: 'Small details. Better streets.' });
+  expect(screen.queryByText('Priority watchlist')).toBeNull();
+  await userEvent.click(screen.getByRole('radio', { name: /^Road/ }));
+  await userEvent.type(screen.getByLabelText('Road or place name'), 'TEST_ONLY_RETAINED_DRAFT');
+  await userEvent.click(screen.getByRole('button', { name: 'Continue' }));
+  await userEvent.click(screen.getByRole('button', { name: 'Choose data version' }));
+  await screen.findByRole('option', { name: dataset.dataset_id });
+  await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Dataset' }), dataset.dataset_id);
+  await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Dataset version' }), dataset.version);
+  await userEvent.click(screen.getByRole('button', { name: 'Add observation' }));
+  expect(screen.getByRole('heading', { name: 'Give your observation its context.' })).toBeTruthy();
+  await userEvent.click(screen.getByRole('button', { name: 'Edit observation' }));
+  expect((screen.getByLabelText('Road or place name') as HTMLInputElement).value).toBe('TEST_ONLY_RETAINED_DRAFT');
+  expect(fetchImpl).toHaveBeenCalledOnce();
+});

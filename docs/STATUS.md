@@ -2,7 +2,8 @@
 
 | Component | Available now | Pending |
 |---|---|---|
-| Interface | Interactive concept landing page, full Arabic/English interface modes, persistent language selection, Cairo/Montserrat fonts, responsive navigation, labeled previews, validated API client, explicit dataset/version metadata states and separate gated service-map viewer | Approved dataset/AOI binding, real service data, basemap provider and full accessibility review |
+| Interface | Interactive concept landing page, full Arabic/English interface modes, persistent language selection, Cairo/Montserrat fonts, responsive navigation, labeled previews, validated API client, explicit dataset/version metadata states and separate gated service-map viewer; three-stop observation draft/review form | Approved dataset/AOI binding, real service data, basemap provider and full accessibility review |
+| Observation form | Localized guided entry, source/date/coordinate validation, source-preserving payloads and matching pending-review receipt display | Dataset/source service, real persistence, unreviewed field-evidence class and uncertain-receipt reconciliation |
 | Chat panel | Localized open/close and system copy, validated selected-language request path, scoped cancellation, loading/timeout/error states, source links, scroll locking and focus restoration | Approved dataset/AOI context, grounded answers and persistent conversations |
 | API | Process liveness, request validation, explicit 501 for domain operations | Observation storage, metadata, GIS, routing and chat service adapters |
 | MCP | Stdio SDK startup, five advertised tools, explicit errors | Tool execution against implemented shared services |

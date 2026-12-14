@@ -25,3 +25,6 @@ The workspace header now has a Data selection shortcut to Settings. The panel lo
 
 
 Map View now offers separate Design preview and Service map modes. The service view excludes schematic features, sample filters and issue details; its load action stays disabled until an independently approved context and extent can be supplied. A lazy React Leaflet viewer, geometry display guards, cancellation/stale-result handling, unlocated-record table and partial-results notice are prepared without modifying domain services or HTTP contracts. No basemap is configured. See frontend/MAP_VIEW.md for the integration boundary and checks.
+
+
+Add observation opens a three-stop journey with illustrated road/sidewalk choices, progressive source details and a live review card. Drafts survive navigation to Settings within the workspace, but are not persisted across reloads or leaving the workspace. Optional unknown values remain null; source direction, station and native coordinates are preserved. Submission uses the existing observation operation and only a matching pending-review receipt produces success. New field-note submission is gated until the shared model can represent unreviewed field evidence; actual storage remains unavailable. See frontend/OBSERVATIONS.md for validation, the model gap and checks.

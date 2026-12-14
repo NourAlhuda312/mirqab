@@ -6,7 +6,7 @@ import type { Level, Category, Issue } from './features/preview/model';
 import { useLocale, Brand, LanguageToggle } from './i18n';
 import { LandingPage } from './components/LandingPage';
 import { ChatAssistant } from './components/ChatAssistant';
-import { useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 const paths: Record<string, ReactNode> = {
   chat: <><path d="M21 11a8 8 0 0 1-8 8H7l-4 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4z" /><path d="M7 8h10M7 12h7" /></>,
@@ -333,7 +333,7 @@ function MapView({
     </>)}
   </div>;
 }
-const nav = [['Dashboard', 'dashboard', 'لوحة المتابعة'], ['Map View', 'map', 'الخريطة'], ['Issues', 'issues', 'الملاحظات'], ['Analytics', 'analytics', 'التحليلات'], ['Maintenance Plans', 'plan', 'خطط الصيانة'], ['Reports', 'reports', 'التقارير'], ['Assistant', 'chat', 'المساعد'], ['Settings', 'settings', 'الإعدادات']];
+const nav = [['Dashboard', 'dashboard', 'لوحة المتابعة'], ['Map View', 'map', 'الخريطة'], ['Issues', 'issues', 'الملاحظات'], ['Add observation', 'plus', 'إضافة ملاحظة'], ['Analytics', 'analytics', 'التحليلات'], ['Maintenance Plans', 'plan', 'خطط الصيانة'], ['Reports', 'reports', 'التقارير'], ['Assistant', 'chat', 'المساعد'], ['Settings', 'settings', 'الإعدادات']];
 const filterFields = [['level', 'Priority', Object.keys(severity)], ['type', 'Issue type', Object.keys(categories)], ['status', 'Status', ['Open', 'In progress', 'Reviewed', 'Resolved']], ['area', 'Campus / area', [...new Set(issues.map(i => i.area))]], ['road', 'Road / street', [...new Set(issues.map(i => i.road))]], ['date', 'Date range', ['Last 7 days', 'Last 14 days', 'Last 30 days']]] as const;
 function Dialog({
   title,
@@ -402,6 +402,8 @@ function Table({
   } = useLocale();
   return <div className="overflow-x-auto"><table className="w-full min-w-[600px] text-start text-sm"><thead className="bg-[#f4f5ef] text-muted"><tr>{tx(['Issue / road', 'Priority', 'Status', 'Score', ...(add ? ['Plan'] : [])].map(t => <th key={t} scope="col" className="px-4 py-3 font-semibold">{tx(t)}</th>))}</tr></thead><tbody>{tx(items.map(i => <tr key={i.id} className="border-t border-line"><td className="px-4 py-1"><button onClick={() => open(i)} className="flex min-h-12 items-center gap-2 text-start font-bold hover:underline"><Icon name={i.type.toLowerCase()} size={17} /><span>{tx(i.road)}<span className="block font-normal text-muted">{tx(i.id)} · {tx(categories[i.type])}</span></span></button></td><td className="px-4"><Badge level={i.level} /></td><td className="px-4"><Status value={i.status} /></td><td className="px-4 font-bold">{tx(i.score)}</td>{tx(add && <td className="px-4"><button className={iconBtn} aria-label={tx(`Add ${i.id} to plan`)} onClick={() => add(i)}><Icon name="plus" size={17} /></button></td>)}</tr>))}</tbody></table>{tx(!items.length && <p className="p-5 text-sm text-muted">{tx("No matching issues.")}</p>)}</div>;
 }
+const ObservationJourney = lazy(() => import('./features/observations/ObservationJourney').then(module => ({ default: module.ObservationJourney })));
+
 export default function App() {
   const {
     t: tx,
@@ -411,6 +413,7 @@ export default function App() {
   const arabic = language === 'ar';
   const A = (value: boolean) => setLanguage(value ? 'ar' : 'en');
   const selection = useDatasetSelection();
+  const [observationOpened, setObservationOpened] = useState(false);
   const [serviceMapMode, setServiceMapMode] = useState(false);
   const [chatOpen, setChatOpen] = useState(false);
   const [page, P] = useState('Landing'),
@@ -426,6 +429,7 @@ export default function App() {
     [notifications, NN] = useState(false),
     [profile, PP] = useState(false);
   const serviceMap = page === 'Map View' && serviceMapMode;
+  const observationEntry = page === 'Add observation';
   const [compact, CP] = useState(() => window.matchMedia('(width < 768px)').matches);
   useEffect(() => {
     const mq = window.matchMedia('(width < 768px)');
@@ -455,6 +459,7 @@ export default function App() {
       M(false);
       return;
     }
+    if (p === 'Add observation') setObservationOpened(true);
     P(p);
     M(false);
     D(false);
@@ -573,7 +578,7 @@ export default function App() {
     <div className="lg:ms-[228px]">
       <header className="relative z-30 flex min-h-[66px] flex-wrap items-center justify-between gap-2 border-b border-line bg-white px-3 sm:px-6">
         <div className="flex min-w-0 items-center gap-2 text-sm"><button aria-label={tx("Open navigation")} aria-expanded={mobile} onClick={() => M(!mobile)} className={`${iconBtn} lg:hidden`}><Icon name="menu" size={19} /></button><span className="hidden text-muted sm:inline">{tx("Workspace")}</span><span className="hidden text-muted sm:inline"><Icon name="chevron" size={13} /></span><span className="font-bold text-forest" lang={arabic ? 'ar' : undefined}>{tx(page)}</span></div>
-        <div className="flex items-center gap-1.5 sm:gap-3"><button type="button" aria-label={tx("Data selection")} title={tx("Data selection")} onClick={() => go('Settings')} className={iconBtn}><Icon name="layers" size={18}/></button><LanguageToggle /><button disabled={serviceMap} className={`${iconBtn} relative disabled:opacity-40`} aria-label={tx("Notifications")} aria-expanded={notifications} onClick={() => {
+        <div className="flex items-center gap-1.5 sm:gap-3"><button type="button" aria-label={tx("Data selection")} title={tx("Data selection")} onClick={() => go('Settings')} className={iconBtn}><Icon name="layers" size={18}/></button><LanguageToggle /><button disabled={serviceMap || observationEntry} className={`${iconBtn} relative disabled:opacity-40`} aria-label={tx("Notifications")} aria-expanded={notifications} onClick={() => {
             NN(!notifications);
             PP(false);
           }}><Icon name="bell" size={18} /><span className="absolute end-2.5 top-2 size-1.5 rounded-full bg-[#ad573d]" /></button><button aria-label={tx("Workspace profile")} aria-expanded={profile} onClick={() => {
@@ -589,11 +594,12 @@ export default function App() {
             }}>{tx("View urgent issues")}</button></> : <><p className="my-2 text-sm text-muted">{tx("Campus Workspace · Demo session")}</p><button className={secondary} onClick={() => go('Settings')}>{tx("Workspace settings")}</button></>)}</div>)}
       </header>
       <main className="mx-auto max-w-[1680px] px-3 pb-6 pt-5 sm:px-6 sm:pt-6">
-<div role="note" className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#dfd4b8] bg-[#fbf4e2] px-4 py-3 text-sm text-[#695329]"><div><strong>{tx(serviceMap ? "Service map" : "Design preview")}</strong><p className="mt-1 text-xs leading-5">{tx(serviceMap ? "Service records require an approved data version and study area. The preview is available separately." : "Sample records, scores and a schematic map — not verified campus observations.")}</p></div><button onClick={() => setChatOpen(true)} className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-white px-3 font-semibold text-forest"><Icon name="chat" size={17} />{tx(" Ask Mirqab")}</button></div>
+<div role="note" className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#dfd4b8] bg-[#fbf4e2] px-4 py-3 text-sm text-[#695329]"><div><strong>{tx(observationEntry ? "Observation draft" : serviceMap ? "Service map" : "Design preview")}</strong><p className="mt-1 text-xs leading-5">{tx(observationEntry ? "Your record stays a draft until the service confirms receipt." : serviceMap ? "Service records require an approved data version and study area. The preview is available separately." : "Sample records, scores and a schematic map — not verified campus observations.")}</p></div><button onClick={() => setChatOpen(true)} className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-white px-3 font-semibold text-forest"><Icon name="chat" size={17} />{tx(" Ask Mirqab")}</button></div>
         <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
           <div><p className="mb-1.5 flex items-center gap-2 text-xs font-bold tracking-[.13em] text-[#466653] uppercase"><span className="size-1.5 rounded-full bg-[#60836a]" />{tx(tr('Infrastructure intelligence', 'رصد البنية التحتية'))}</p><h1 className="text-[30px] leading-tight font-bold tracking-[-.045em] text-forest sm:text-[34px]" lang={arabic ? 'ar' : undefined}>{tx(page === 'Dashboard' ? tr('Maintenance Overview', 'نظرة عامة على الصيانة') : page)}</h1><p className="mt-1 text-sm text-muted">{tx(page === 'Dashboard' ? 'Monitor, prioritize, and manage road and sidewalk conditions.' : ({
                 'Map View': 'Explore campus roads and inspect individual issues.',
                 Issues: 'Review and compare road and sidewalk observations.',
+                'Add observation': 'Build a traceable road or sidewalk observation, one step at a time.',
                 Analytics: 'Understand where maintenance is needed and why.',
                 'Maintenance Plans': 'Group issues into a prioritized work package.',
                 Reports: 'Review and export the current issue selection.',
@@ -604,6 +610,9 @@ export default function App() {
                 area: e.target.value
               })}><option value="">{tx("All campus areas")}</option>{tx(filterFields[3][2].map(a => <option key={a} value={a}>{tx(a)}</option>))}</select></label><button aria-expanded={filterOpen} onClick={() => FO(!filterOpen)} className={secondary}><Icon name="filter" size={17} />{tx(" Filters")}{tx(active > 0 && <span className="rounded-full bg-forest px-1.5 text-xs text-white">{tx(active)}</span>)}</button></div>)}
         </div>
+        {observationOpened && <div hidden={!observationEntry}><Suspense fallback={<p role="status">{tx('Opening observation journey…')}</p>}>
+          <ObservationJourney dataset={selection.selected} selectionScope={selection.scope} active={observationEntry} onChooseData={() => go('Settings')}/>
+        </Suspense></div>}
         {page === 'Map View' && <div className="mb-4 flex flex-wrap gap-2" role="group" aria-label={tx('Map display mode')}>
           {[false, true].map(live => <button key={String(live)} aria-pressed={serviceMapMode === live}
             onClick={() => { setServiceMapMode(live); D(false); DR(false); NN(false); PP(false); }}
