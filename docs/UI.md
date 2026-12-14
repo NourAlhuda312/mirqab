@@ -28,3 +28,6 @@ Map View now offers separate Design preview and Service map modes. The service v
 
 
 Add observation opens a three-stop journey with illustrated road/sidewalk choices, progressive source details and a live review card. Drafts survive navigation to Settings within the workspace, but are not persisted across reloads or leaving the workspace. Optional unknown values remain null; source direction, station and native coordinates are preserved. Submission uses the existing observation operation and only a matching pending-review receipt produces success. New field-note submission is gated until the shared model can represent unreviewed field evidence; actual storage remains unavailable. See frontend/OBSERVATIONS.md for validation, the model gap and checks.
+
+
+Assistant responses now distinguish evidence classes, source observation periods and publication years, label source warnings, and offer expandable result provenance/record/processing-trace details. Original source content stays unchanged; unknown values and absent citations remain explicit. The dialog shell, opening state, fonts and composer retain their existing design. The normal approved-context gate and unavailable service behavior are unchanged. See frontend/CHAT_EVIDENCE.md for response scoping and validation.

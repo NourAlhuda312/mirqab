@@ -48,3 +48,6 @@ Baseline: 26 Python tests, project integrity and the existing production build p
 
 
 Dataset/version selection and its remaining AOI/model gates are documented in [DATA_SELECTION.md](DATA_SELECTION.md). The shared catalogue revision is now part of the assistant selection scope; metadata refresh requests can explicitly bypass the browser cache.
+
+
+Chat evidence display was extended on 14 December 2026: returned dataset versions are checked against the request before appending an answer; citation evidence classes/dates, warnings and optional provenance/record/trace details are displayed without altering the dialog shell. Sources and null values are preserved, unsafe/ambiguous links remain unlinked, and missing citations are explicit. Current verification is 169 frontend tests and 78 Python tests; earlier baseline counts above describe the initial client increment. See [CHAT_EVIDENCE.md](CHAT_EVIDENCE.md).
