@@ -2,9 +2,10 @@
 
 | Component | Available now | Pending |
 |---|---|---|
-| Interface | Interactive concept landing page, full Arabic/English interface modes, persistent language selection, Cairo/Montserrat fonts, responsive navigation, clearly labeled preview records and local inspection/filter/plan previews | Real dataset state, full accessibility review and production map integration |
-| Chat panel | Localized open/close and system copy, selected-language request to /v1/chat/query, loading, timeout/error state, source links, scroll locking and focus restoration | Grounded answers, selected dataset/AOI integration and persistent conversations |
-| API | Process liveness, request validation, explicit 501 for domain operations | Observation storage, metadata, GIS, routing and chat service adapters |
+| Interface | Interactive concept landing page, full Arabic/English interface modes, persistent language selection, Cairo/Montserrat fonts, responsive navigation, labeled previews, validated API client, explicit dataset/version metadata states and separate gated service-map viewer; three-stop observation draft/review form | Approved dataset/AOI binding, real service data, basemap provider and full accessibility review |
+| Observation form | Localized guided entry, source/date/coordinate validation, source-preserving payloads and matching pending-review receipt display | Dataset/source service, real persistence, unreviewed field-evidence class and uncertain-receipt reconciliation |
+| Chat panel | Localized dialog, validated/scoped requests, cancellation/error states, per-answer evidence classes/source dates/warnings, optional provenance/record/trace details, safe links and dataset-version guard | Approved dataset/AOI context, actual grounded answers and persistent conversations; see frontend/CHAT_EVIDENCE.md |
+| API | Explicit service injection through an isolated app factory/FastAPI dependency, request and response validation, safe errors and cooperative deadline; default domain operations remain 501 | Real service composition, lifecycle/error adapter coordination and domain execution; see backend/HTTP_INTEGRATION.md |
 | MCP | Stdio SDK startup, five advertised tools, explicit errors | Tool execution against implemented shared services |
 | Database | Docker recipe, extension initialization and review-only 14-table design | Runtime verification, reviewed migrations and real data ingestion |
 | GIS / routing | Source manifest, method/validation requirements, typed interfaces | Acquisition, CRS/crosswalk validation, accepted AOI, spatial analysis and graph |

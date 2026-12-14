@@ -1,0 +1,1181 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mirqab.invalid/api/0.1.0/definitions.json",
+  "$defs": {
+    "EvidenceClass": {
+      "type": "string",
+      "enum": [
+        "historical_documented_unmatched",
+        "historical_documented_crs_unconfirmed",
+        "historical_documented_provisional_georeference",
+        "osm_mapped_attribute_not_field_verified",
+        "verified_current",
+        "unverified_osm_map_feedback_not_maintenance_observation",
+        "synthetic_test_only"
+      ]
+    },
+    "Error": {
+      "type": "object",
+      "properties": {
+        "error": {
+          "type": "object",
+          "properties": {
+            "code": {
+              "type": "string",
+              "enum": [
+                "NOT_IMPLEMENTED",
+                "INVALID_ARGUMENT",
+                "DATA_NOT_READY",
+                "INSUFFICIENT_EVIDENCE",
+                "PROVIDER_UNAVAILABLE",
+                "TIMEOUT",
+                "NOT_FOUND"
+              ]
+            },
+            "message": {
+              "type": "string"
+            },
+            "request_id": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "required": [
+            "code",
+            "message",
+            "request_id"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "error"
+      ],
+      "additionalProperties": false
+    },
+    "Provenance": {
+      "type": "object",
+      "properties": {
+        "dataset_version": {
+          "type": "string"
+        },
+        "method_version": {
+          "type": "string"
+        },
+        "corpus_version": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "embedding_version": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "network_version": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "aoi_version": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "computed_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "cache_hit": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "dataset_version",
+        "method_version",
+        "corpus_version",
+        "embedding_version",
+        "network_version",
+        "aoi_version",
+        "computed_at",
+        "cache_hit"
+      ],
+      "additionalProperties": false
+    },
+    "Citation": {
+      "type": "object",
+      "properties": {
+        "source_id": {
+          "type": "string"
+        },
+        "source_title": {
+          "type": "string"
+        },
+        "source_url": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "locator": {
+          "type": "string"
+        },
+        "evidence_class": {
+          "$ref": "#/$defs/EvidenceClass"
+        },
+        "observation_period_raw": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "publication_year": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "source_id",
+        "source_title",
+        "source_url",
+        "locator",
+        "evidence_class",
+        "observation_period_raw",
+        "publication_year"
+      ],
+      "additionalProperties": false
+    },
+    "FeatureCollection": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "FeatureCollection"
+        },
+        "features": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "const": "Feature"
+              },
+              "id": {
+                "type": "string"
+              },
+              "geometry": {
+                "type": [
+                  "object",
+                  "null"
+                ]
+              },
+              "properties": {
+                "type": "object"
+              }
+            },
+            "required": [
+              "type",
+              "id",
+              "geometry",
+              "properties"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "type",
+        "features"
+      ],
+      "additionalProperties": false
+    },
+    "Observation": {
+      "type": "object",
+      "properties": {
+        "observation_id": {
+          "type": "string"
+        },
+        "dataset_id": {
+          "type": "string"
+        },
+        "source_id": {
+          "type": "string"
+        },
+        "source_locator": {
+          "type": "string"
+        },
+        "source_row_order": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "source_record_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "asset_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "road_name_raw": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "source_direction_raw": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "source_station_raw": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "chainage_start_m": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "chainage_end_m": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "direction_reference": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "category_raw": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "severity": {
+          "enum": [
+            "low",
+            "medium",
+            "high",
+            null
+          ]
+        },
+        "observation_date": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date"
+        },
+        "observed_period_start": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date"
+        },
+        "observed_period_end": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date"
+        },
+        "date_precision": {
+          "type": "string",
+          "enum": [
+            "day",
+            "month",
+            "interval",
+            "unknown"
+          ]
+        },
+        "source_date_raw": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "report_year": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "publication_year": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "latitude": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": -90,
+          "maximum": 90
+        },
+        "longitude": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": -180,
+          "maximum": 180
+        },
+        "source_x": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "source_y": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "source_crs_raw": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "georeference_status": {
+          "type": "string",
+          "enum": [
+            "unlocated",
+            "candidate",
+            "verified"
+          ]
+        },
+        "verification_status": {
+          "$ref": "#/$defs/EvidenceClass"
+        },
+        "gps_accuracy_m": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "photo_reference": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "reviewer": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "reviewed_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "raw_payload": {
+          "type": "object"
+        }
+      },
+      "required": [
+        "observation_id",
+        "dataset_id",
+        "source_id",
+        "source_locator",
+        "source_row_order",
+        "source_record_id",
+        "asset_id",
+        "road_name_raw",
+        "source_direction_raw",
+        "source_station_raw",
+        "chainage_start_m",
+        "chainage_end_m",
+        "direction_reference",
+        "category_raw",
+        "severity",
+        "observation_date",
+        "observed_period_start",
+        "observed_period_end",
+        "date_precision",
+        "source_date_raw",
+        "report_year",
+        "publication_year",
+        "latitude",
+        "longitude",
+        "source_x",
+        "source_y",
+        "source_crs_raw",
+        "georeference_status",
+        "verification_status",
+        "gps_accuracy_m",
+        "photo_reference",
+        "reviewer",
+        "reviewed_at",
+        "raw_payload"
+      ],
+      "additionalProperties": false
+    },
+    "SearchInput": {
+      "type": "object",
+      "properties": {
+        "dataset_version": {
+          "type": "string"
+        },
+        "aoi_id": {
+          "type": "string"
+        },
+        "include_historical": {
+          "type": "boolean"
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 200
+        }
+      },
+      "required": [
+        "dataset_version",
+        "aoi_id",
+        "include_historical",
+        "limit"
+      ],
+      "additionalProperties": false
+    },
+    "NearbyInput": {
+      "type": "object",
+      "properties": {
+        "dataset_version": {
+          "type": "string"
+        },
+        "aoi_id": {
+          "type": "string"
+        },
+        "observation_id": {
+          "type": "string"
+        },
+        "radius_m": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 2000
+        },
+        "include_historical": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "dataset_version",
+        "aoi_id",
+        "observation_id",
+        "radius_m",
+        "include_historical"
+      ],
+      "additionalProperties": false
+    },
+    "PriorityInput": {
+      "type": "object",
+      "properties": {
+        "dataset_version": {
+          "type": "string"
+        },
+        "aoi_id": {
+          "type": "string"
+        },
+        "cohort": {
+          "type": "string",
+          "enum": [
+            "verified_current",
+            "historical_2018_network",
+            "historical_2024_sections"
+          ]
+        },
+        "weights": {
+          "type": "object",
+          "properties": {
+            "condition": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "exposure": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "accessibility": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            }
+          },
+          "required": [
+            "condition",
+            "exposure",
+            "accessibility"
+          ],
+          "additionalProperties": false
+        },
+        "method_version": {
+          "type": "string"
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        }
+      },
+      "required": [
+        "dataset_version",
+        "aoi_id",
+        "cohort",
+        "weights",
+        "method_version",
+        "limit"
+      ],
+      "additionalProperties": false
+    },
+    "RouteInput": {
+      "type": "object",
+      "properties": {
+        "dataset_version": {
+          "type": "string"
+        },
+        "network_version": {
+          "type": "string"
+        },
+        "start_vertex_id": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "end_vertex_id": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "mode": {
+          "type": "string",
+          "enum": [
+            "pedestrian",
+            "vehicle"
+          ]
+        },
+        "cost_profile": {
+          "type": "string",
+          "enum": [
+            "distance_m"
+          ]
+        }
+      },
+      "required": [
+        "dataset_version",
+        "network_version",
+        "start_vertex_id",
+        "end_vertex_id",
+        "mode",
+        "cost_profile"
+      ],
+      "additionalProperties": false
+    },
+    "RagInput": {
+      "type": "object",
+      "properties": {
+        "question": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "corpus_version": {
+          "type": "string"
+        },
+        "top_k": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 8
+        },
+        "language": {
+          "type": "string",
+          "enum": [
+            "ar",
+            "en"
+          ]
+        }
+      },
+      "required": [
+        "question",
+        "corpus_version",
+        "top_k",
+        "language"
+      ],
+      "additionalProperties": false
+    },
+    "ChatInput": {
+      "type": "object",
+      "properties": {
+        "question": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "dataset_version": {
+          "type": "string"
+        },
+        "aoi_id": {
+          "type": "string"
+        },
+        "language": {
+          "type": "string",
+          "enum": [
+            "ar",
+            "en"
+          ]
+        },
+        "include_historical": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "question",
+        "dataset_version",
+        "aoi_id",
+        "language",
+        "include_historical"
+      ],
+      "additionalProperties": false
+    },
+    "SearchResult": {
+      "type": "object",
+      "properties": {
+        "request_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "completed",
+            "insufficient_evidence",
+            "no_path"
+          ]
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "features": {
+              "$ref": "#/$defs/FeatureCollection"
+            },
+            "unlocated_record_ids": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "next_cursor": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "features",
+            "unlocated_record_ids",
+            "next_cursor"
+          ],
+          "additionalProperties": false
+        },
+        "citations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Citation"
+          }
+        },
+        "warnings": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "provenance": {
+          "$ref": "#/$defs/Provenance"
+        }
+      },
+      "required": [
+        "request_id",
+        "status",
+        "data",
+        "citations",
+        "warnings",
+        "provenance"
+      ],
+      "additionalProperties": false
+    },
+    "PriorityResult": {
+      "type": "object",
+      "properties": {
+        "request_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "completed",
+            "insufficient_evidence",
+            "no_path"
+          ]
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "ranked_items": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "asset_id": {
+                    "type": "string"
+                  },
+                  "rank": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "score": {
+                    "type": "number"
+                  },
+                  "components": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "number"
+                    }
+                  },
+                  "evidence_ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "required": [
+                  "asset_id",
+                  "rank",
+                  "score",
+                  "components",
+                  "evidence_ids"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "excluded_record_ids": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "features": {
+              "$ref": "#/$defs/FeatureCollection"
+            }
+          },
+          "required": [
+            "ranked_items",
+            "excluded_record_ids",
+            "features"
+          ],
+          "additionalProperties": false
+        },
+        "citations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Citation"
+          }
+        },
+        "warnings": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "provenance": {
+          "$ref": "#/$defs/Provenance"
+        }
+      },
+      "required": [
+        "request_id",
+        "status",
+        "data",
+        "citations",
+        "warnings",
+        "provenance"
+      ],
+      "additionalProperties": false
+    },
+    "RouteResult": {
+      "type": "object",
+      "properties": {
+        "request_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "completed",
+            "insufficient_evidence",
+            "no_path"
+          ]
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "vertex_ids": {
+              "type": "array",
+              "items": {
+                "type": "integer"
+              }
+            },
+            "edge_ids": {
+              "type": "array",
+              "items": {
+                "type": "integer"
+              }
+            },
+            "total_cost_m": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "features": {
+              "$ref": "#/$defs/FeatureCollection"
+            }
+          },
+          "required": [
+            "vertex_ids",
+            "edge_ids",
+            "total_cost_m",
+            "features"
+          ],
+          "additionalProperties": false
+        },
+        "citations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Citation"
+          }
+        },
+        "warnings": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "provenance": {
+          "$ref": "#/$defs/Provenance"
+        }
+      },
+      "required": [
+        "request_id",
+        "status",
+        "data",
+        "citations",
+        "warnings",
+        "provenance"
+      ],
+      "additionalProperties": false
+    },
+    "RagResult": {
+      "type": "object",
+      "properties": {
+        "request_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "completed",
+            "insufficient_evidence",
+            "no_path"
+          ]
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "passages": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "chunk_id": {
+                    "type": "string"
+                  },
+                  "text": {
+                    "type": "string"
+                  },
+                  "citation": {
+                    "$ref": "#/$defs/Citation"
+                  },
+                  "retrieval_score": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "chunk_id",
+                  "text",
+                  "citation",
+                  "retrieval_score"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "passages"
+          ],
+          "additionalProperties": false
+        },
+        "citations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Citation"
+          }
+        },
+        "warnings": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "provenance": {
+          "$ref": "#/$defs/Provenance"
+        }
+      },
+      "required": [
+        "request_id",
+        "status",
+        "data",
+        "citations",
+        "warnings",
+        "provenance"
+      ],
+      "additionalProperties": false
+    },
+    "ChatResult": {
+      "type": "object",
+      "properties": {
+        "request_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "completed",
+            "insufficient_evidence",
+            "no_path"
+          ]
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "answer": {
+              "type": "string"
+            },
+            "features": {
+              "$ref": "#/$defs/FeatureCollection"
+            },
+            "unlocated_record_ids": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "tool_trace": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "tool": {
+                    "type": "string"
+                  },
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "completed",
+                      "insufficient_evidence",
+                      "no_path"
+                    ]
+                  },
+                  "duration_ms": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                },
+                "required": [
+                  "tool",
+                  "status",
+                  "duration_ms"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "answer",
+            "features",
+            "unlocated_record_ids",
+            "tool_trace"
+          ],
+          "additionalProperties": false
+        },
+        "citations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Citation"
+          }
+        },
+        "warnings": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "provenance": {
+          "$ref": "#/$defs/Provenance"
+        }
+      },
+      "required": [
+        "request_id",
+        "status",
+        "data",
+        "citations",
+        "warnings",
+        "provenance"
+      ],
+      "additionalProperties": false
+    },
+    "DatasetResult": {
+      "type": "object",
+      "properties": {
+        "request_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "datasets": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "dataset_id": {
+                "type": "string"
+              },
+              "version": {
+                "type": "string"
+              },
+              "state": {
+                "type": "string",
+                "enum": [
+                  "not_acquired",
+                  "provisional",
+                  "historical",
+                  "verified_current"
+                ]
+              },
+              "record_count": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 0
+              },
+              "source_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "dataset_id",
+              "version",
+              "state",
+              "record_count",
+              "source_ids"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "request_id",
+        "datasets"
+      ],
+      "additionalProperties": false
+    },
+    "ObservationResult": {
+      "type": "object",
+      "properties": {
+        "request_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "observation_id": {
+          "type": "string"
+        },
+        "state": {
+          "const": "pending_review"
+        }
+      },
+      "required": [
+        "request_id",
+        "observation_id",
+        "state"
+      ],
+      "additionalProperties": false
+    },
+    "Health": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "const": "scaffold_alive"
+        },
+        "features_implemented": {
+          "const": false
+        },
+        "contract_version": {
+          "const": "0.1.0"
+        }
+      },
+      "required": [
+        "status",
+        "features_implemented",
+        "contract_version"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

@@ -1,7 +1,12 @@
+import { ServiceMapPanel } from './features/map/ServiceMapPanel';
+import { useDatasetSelection } from './features/datasets/useDatasetSelection';
+import { DataSelectionPanel } from './features/datasets/DataSelectionPanel';
+import { severity, categories, issues, dateLabel, actions, description, filterIssues } from './features/preview/model';
+import type { Level, Category, Issue } from './features/preview/model';
 import { useLocale, Brand, LanguageToggle } from './i18n';
 import { LandingPage } from './components/LandingPage';
 import { ChatAssistant } from './components/ChatAssistant';
-import { useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 const paths: Record<string, ReactNode> = {
   chat: <><path d="M21 11a8 8 0 0 1-8 8H7l-4 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4z" /><path d="M7 8h10M7 12h7" /></>,
@@ -47,207 +52,6 @@ function Icon({
 function Logo() {
   return <Brand />;
 }
-const severity = {
-  High: {
-    label: 'High priority',
-    color: '#ad573d',
-    fill: '#faeae2',
-    ink: '#803922'
-  },
-  Scheduled: {
-    label: 'Scheduled',
-    color: '#c79843',
-    fill: '#f8efda',
-    ink: '#705018'
-  },
-  Routine: {
-    label: 'Routine',
-    color: '#85728c',
-    fill: '#eee8f0',
-    ink: '#5c4564'
-  }
-};
-type Level = keyof typeof severity;
-const categories = {
-  Pothole: 'Pothole detection',
-  Crack: 'Pavement crack',
-  Wear: 'Structural wear'
-};
-type Category = keyof typeof categories;
-type Issue = {
-  id: string;
-  title: string;
-  level: Level;
-  type: Category;
-  road: string;
-  area: string;
-  score: number;
-  x: number;
-  y: number;
-  days: number;
-  status: string;
-};
-const issues: Issue[] = [{
-  id: 'MQ-0241',
-  title: 'Pothole on University Avenue',
-  level: 'High',
-  type: 'Pothole',
-  road: 'University Avenue',
-  area: 'Central Campus',
-  score: 92,
-  x: 49,
-  y: 48,
-  days: 1,
-  status: 'Open'
-}, {
-  id: 'MQ-0242',
-  title: 'Cracked sidewalk near the library',
-  level: 'Scheduled',
-  type: 'Crack',
-  road: 'Library Walk',
-  area: 'Central Campus',
-  score: 66,
-  x: 42,
-  y: 26,
-  days: 3,
-  status: 'In progress'
-}, {
-  id: 'MQ-0243',
-  title: 'Surface wear at the sports complex',
-  level: 'Routine',
-  type: 'Wear',
-  road: 'Sports Complex Road',
-  area: 'North Campus',
-  score: 36,
-  x: 75,
-  y: 25,
-  days: 8,
-  status: 'Open'
-}, {
-  id: 'MQ-0244',
-  title: 'Pavement cracking at the east gate',
-  level: 'High',
-  type: 'Crack',
-  road: 'East Gate Road',
-  area: 'East District',
-  score: 85,
-  x: 80,
-  y: 57,
-  days: 2,
-  status: 'Open'
-}, {
-  id: 'MQ-0245',
-  title: 'Road wear near the research park',
-  level: 'Scheduled',
-  type: 'Wear',
-  road: 'Research Park Drive',
-  area: 'East District',
-  score: 62,
-  x: 66,
-  y: 71,
-  days: 5,
-  status: 'Open'
-}, {
-  id: 'MQ-0246',
-  title: 'Worn surface on West Loop',
-  level: 'Routine',
-  type: 'Wear',
-  road: 'West Loop',
-  area: 'West District',
-  score: 28,
-  x: 22,
-  y: 66,
-  days: 11,
-  status: 'Resolved'
-}, {
-  id: 'MQ-0247',
-  title: 'Pothole near the north entrance',
-  level: 'High',
-  type: 'Pothole',
-  road: 'North Ring Road',
-  area: 'North Campus',
-  score: 88,
-  x: 23,
-  y: 23,
-  days: 3,
-  status: 'Open'
-}, {
-  id: 'MQ-0248',
-  title: 'Sidewalk crack on Garden Walk',
-  level: 'Scheduled',
-  type: 'Crack',
-  road: 'Garden Walk',
-  area: 'West District',
-  score: 54,
-  x: 31,
-  y: 52,
-  days: 7,
-  status: 'In progress'
-}, {
-  id: 'MQ-0249',
-  title: 'Minor cracking on College Road',
-  level: 'Routine',
-  type: 'Crack',
-  road: 'College Road',
-  area: 'Central Campus',
-  score: 31,
-  x: 46,
-  y: 78,
-  days: 14,
-  status: 'Resolved'
-}, {
-  id: 'MQ-0250',
-  title: 'Surface wear near the service gate',
-  level: 'Routine',
-  type: 'Wear',
-  road: 'South Service Road',
-  area: 'East District',
-  score: 24,
-  x: 88,
-  y: 77,
-  days: 13,
-  status: 'Open'
-}, {
-  id: 'MQ-0251',
-  title: 'Pothole at the visitor entrance',
-  level: 'Scheduled',
-  type: 'Pothole',
-  road: 'Visitor Center Road',
-  area: 'North Campus',
-  score: 59,
-  x: 57,
-  y: 23,
-  days: 6,
-  status: 'Open'
-}, {
-  id: 'MQ-0252',
-  title: 'Repaired pothole by the west parking lot',
-  level: 'Routine',
-  type: 'Pothole',
-  road: 'West Parking Road',
-  area: 'West District',
-  score: 19,
-  x: 14,
-  y: 43,
-  days: 17,
-  status: 'Resolved'
-}];
-const dateOf = (d: number) => {
-  const date = new Date();
-  date.setDate(date.getDate() - d);
-  return date;
-};
-const dateLabel = (d: number) => d === 0 ? 'Preview session' : `${d} sample day${d === 1 ? '' : 's'} ago`;
-const actions: Record<Category, string> = {
-  Pothole: 'Patch the damaged asphalt and inspect the surrounding pavement for base failure.',
-  Crack: 'Seal the cracks and inspect adjacent pavement for trip hazards.',
-  Wear: 'Inspect the affected section and schedule resurfacing where needed.'
-};
-const description: Record<Category, string> = {
-  Pothole: 'A localized pothole in the travel lane is affecting ride quality and may pose a risk to vehicles and cyclists.',
-  Crack: 'Visible cracking has been observed along the pavement. Inspect the affected area for further deterioration.',
-  Wear: 'Surface deterioration is visible along this segment. Monitor the affected section and check for underlying wear.'
-};
 function Pin({
   level,
   size = 34
@@ -529,7 +333,7 @@ function MapView({
     </>)}
   </div>;
 }
-const nav = [['Dashboard', 'dashboard', 'لوحة المتابعة'], ['Map View', 'map', 'الخريطة'], ['Issues', 'issues', 'الملاحظات'], ['Analytics', 'analytics', 'التحليلات'], ['Maintenance Plans', 'plan', 'خطط الصيانة'], ['Reports', 'reports', 'التقارير'], ['Assistant', 'chat', 'المساعد'], ['Settings', 'settings', 'الإعدادات']];
+const nav = [['Dashboard', 'dashboard', 'لوحة المتابعة'], ['Map View', 'map', 'الخريطة'], ['Issues', 'issues', 'الملاحظات'], ['Add observation', 'plus', 'إضافة ملاحظة'], ['Analytics', 'analytics', 'التحليلات'], ['Maintenance Plans', 'plan', 'خطط الصيانة'], ['Reports', 'reports', 'التقارير'], ['Assistant', 'chat', 'المساعد'], ['Settings', 'settings', 'الإعدادات']];
 const filterFields = [['level', 'Priority', Object.keys(severity)], ['type', 'Issue type', Object.keys(categories)], ['status', 'Status', ['Open', 'In progress', 'Reviewed', 'Resolved']], ['area', 'Campus / area', [...new Set(issues.map(i => i.area))]], ['road', 'Road / street', [...new Set(issues.map(i => i.road))]], ['date', 'Date range', ['Last 7 days', 'Last 14 days', 'Last 30 days']]] as const;
 function Dialog({
   title,
@@ -598,6 +402,8 @@ function Table({
   } = useLocale();
   return <div className="overflow-x-auto"><table className="w-full min-w-[600px] text-start text-sm"><thead className="bg-[#f4f5ef] text-muted"><tr>{tx(['Issue / road', 'Priority', 'Status', 'Score', ...(add ? ['Plan'] : [])].map(t => <th key={t} scope="col" className="px-4 py-3 font-semibold">{tx(t)}</th>))}</tr></thead><tbody>{tx(items.map(i => <tr key={i.id} className="border-t border-line"><td className="px-4 py-1"><button onClick={() => open(i)} className="flex min-h-12 items-center gap-2 text-start font-bold hover:underline"><Icon name={i.type.toLowerCase()} size={17} /><span>{tx(i.road)}<span className="block font-normal text-muted">{tx(i.id)} · {tx(categories[i.type])}</span></span></button></td><td className="px-4"><Badge level={i.level} /></td><td className="px-4"><Status value={i.status} /></td><td className="px-4 font-bold">{tx(i.score)}</td>{tx(add && <td className="px-4"><button className={iconBtn} aria-label={tx(`Add ${i.id} to plan`)} onClick={() => add(i)}><Icon name="plus" size={17} /></button></td>)}</tr>))}</tbody></table>{tx(!items.length && <p className="p-5 text-sm text-muted">{tx("No matching issues.")}</p>)}</div>;
 }
+const ObservationJourney = lazy(() => import('./features/observations/ObservationJourney').then(module => ({ default: module.ObservationJourney })));
+
 export default function App() {
   const {
     t: tx,
@@ -606,6 +412,9 @@ export default function App() {
   } = useLocale();
   const arabic = language === 'ar';
   const A = (value: boolean) => setLanguage(value ? 'ar' : 'en');
+  const selection = useDatasetSelection();
+  const [observationOpened, setObservationOpened] = useState(false);
+  const [serviceMapMode, setServiceMapMode] = useState(false);
   const [chatOpen, setChatOpen] = useState(false);
   const [page, P] = useState('Landing'),
     [selected, S] = useState<string | null>(issues[0].id),
@@ -619,6 +428,8 @@ export default function App() {
     [notice, N] = useState(''),
     [notifications, NN] = useState(false),
     [profile, PP] = useState(false);
+  const serviceMap = page === 'Map View' && serviceMapMode;
+  const observationEntry = page === 'Add observation';
   const [compact, CP] = useState(() => window.matchMedia('(width < 768px)').matches);
   useEffect(() => {
     const mq = window.matchMedia('(width < 768px)');
@@ -637,7 +448,7 @@ export default function App() {
     ...i,
     status: 'Reviewed'
   } : i);
-  const shown = data.filter(i => Object.entries(filters).every(([k, v]) => !v || (k === 'date' ? i.days <= Number(v.split(' ')[1]) : i[k as keyof Issue] === v)) && `${i.id} ${i.title} ${i.road} ${i.area} ${categories[i.type]} ${tx(i.title)} ${tx(i.road)} ${tx(i.area)} ${tx(categories[i.type])}`.toLowerCase().includes(query.trim().toLowerCase()));
+  const shown = filterIssues(data, filters, query, tx);
   const issue = (detail ? data : shown).find(i => i.id === selected);
   const plan = data.filter(i => batch.includes(i.id)).sort((a, b) => b.score - a.score);
   const sorted = [...shown].sort((a, b) => b.score - a.score);
@@ -648,6 +459,7 @@ export default function App() {
       M(false);
       return;
     }
+    if (p === 'Add observation') setObservationOpened(true);
     P(p);
     M(false);
     D(false);
@@ -751,7 +563,7 @@ export default function App() {
     URL.revokeObjectURL(url);
     N('Issue report downloaded.');
   }
-  if (page === 'Landing') return <><LandingPage onEnter={() => go('Dashboard')} onAsk={() => setChatOpen(true)} /><ChatAssistant open={chatOpen} onClose={() => setChatOpen(false)} /></>;
+  if (page === 'Landing') return <><LandingPage onEnter={() => go('Dashboard')} onAsk={() => setChatOpen(true)} /><ChatAssistant selectionScope={selection.scope} open={chatOpen} onClose={() => setChatOpen(false)} /></>;
   return <div className="min-h-screen bg-cream text-charcoal">
     {tx(mobile && <button aria-label={tx("Close navigation")} className="fixed inset-0 z-40 bg-black/40 lg:hidden" onClick={() => M(false)} />)}
     <aside aria-label={tx("Main navigation")} className={`fixed inset-y-0 start-0 z-50 flex w-[228px] flex-col overflow-y-auto bg-forest text-[#f8f8ee] ${mobile ? 'flex' : 'hidden lg:flex'}`}>
@@ -766,7 +578,7 @@ export default function App() {
     <div className="lg:ms-[228px]">
       <header className="relative z-30 flex min-h-[66px] flex-wrap items-center justify-between gap-2 border-b border-line bg-white px-3 sm:px-6">
         <div className="flex min-w-0 items-center gap-2 text-sm"><button aria-label={tx("Open navigation")} aria-expanded={mobile} onClick={() => M(!mobile)} className={`${iconBtn} lg:hidden`}><Icon name="menu" size={19} /></button><span className="hidden text-muted sm:inline">{tx("Workspace")}</span><span className="hidden text-muted sm:inline"><Icon name="chevron" size={13} /></span><span className="font-bold text-forest" lang={arabic ? 'ar' : undefined}>{tx(page)}</span></div>
-        <div className="flex items-center gap-1.5 sm:gap-3"><LanguageToggle /><button className={`${iconBtn} relative`} aria-label={tx("Notifications")} aria-expanded={notifications} onClick={() => {
+        <div className="flex items-center gap-1.5 sm:gap-3"><button type="button" aria-label={tx("Data selection")} title={tx("Data selection")} onClick={() => go('Settings')} className={iconBtn}><Icon name="layers" size={18}/></button><LanguageToggle /><button disabled={serviceMap || observationEntry} className={`${iconBtn} relative disabled:opacity-40`} aria-label={tx("Notifications")} aria-expanded={notifications} onClick={() => {
             NN(!notifications);
             PP(false);
           }}><Icon name="bell" size={18} /><span className="absolute end-2.5 top-2 size-1.5 rounded-full bg-[#ad573d]" /></button><button aria-label={tx("Workspace profile")} aria-expanded={profile} onClick={() => {
@@ -782,22 +594,32 @@ export default function App() {
             }}>{tx("View urgent issues")}</button></> : <><p className="my-2 text-sm text-muted">{tx("Campus Workspace · Demo session")}</p><button className={secondary} onClick={() => go('Settings')}>{tx("Workspace settings")}</button></>)}</div>)}
       </header>
       <main className="mx-auto max-w-[1680px] px-3 pb-6 pt-5 sm:px-6 sm:pt-6">
-<div role="note" className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#dfd4b8] bg-[#fbf4e2] px-4 py-3 text-sm text-[#695329]"><div><strong>{tx("Design preview")}</strong><p className="mt-1 text-xs leading-5">{tx("Sample records, scores and a schematic map — not verified campus observations.")}</p></div><button onClick={() => setChatOpen(true)} className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-white px-3 font-semibold text-forest"><Icon name="chat" size={17} />{tx(" Ask Mirqab")}</button></div>
+<div role="note" className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#dfd4b8] bg-[#fbf4e2] px-4 py-3 text-sm text-[#695329]"><div><strong>{tx(observationEntry ? "Observation draft" : serviceMap ? "Service map" : "Design preview")}</strong><p className="mt-1 text-xs leading-5">{tx(observationEntry ? "Your record stays a draft until the service confirms receipt." : serviceMap ? "Service records require an approved data version and study area. The preview is available separately." : "Sample records, scores and a schematic map — not verified campus observations.")}</p></div><button onClick={() => setChatOpen(true)} className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-white px-3 font-semibold text-forest"><Icon name="chat" size={17} />{tx(" Ask Mirqab")}</button></div>
         <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
           <div><p className="mb-1.5 flex items-center gap-2 text-xs font-bold tracking-[.13em] text-[#466653] uppercase"><span className="size-1.5 rounded-full bg-[#60836a]" />{tx(tr('Infrastructure intelligence', 'رصد البنية التحتية'))}</p><h1 className="text-[30px] leading-tight font-bold tracking-[-.045em] text-forest sm:text-[34px]" lang={arabic ? 'ar' : undefined}>{tx(page === 'Dashboard' ? tr('Maintenance Overview', 'نظرة عامة على الصيانة') : page)}</h1><p className="mt-1 text-sm text-muted">{tx(page === 'Dashboard' ? 'Monitor, prioritize, and manage road and sidewalk conditions.' : ({
                 'Map View': 'Explore campus roads and inspect individual issues.',
                 Issues: 'Review and compare road and sidewalk observations.',
+                'Add observation': 'Build a traceable road or sidewalk observation, one step at a time.',
                 Analytics: 'Understand where maintenance is needed and why.',
                 'Maintenance Plans': 'Group issues into a prioritized work package.',
                 Reports: 'Review and export the current issue selection.',
                 Settings: 'Configure this prototype workspace.'
               } as Record<string, string>)[page])}</p></div>
-          {tx(['Dashboard', 'Map View', 'Issues', 'Analytics', 'Reports'].includes(page) && <div className="flex flex-wrap gap-2"><label className="flex min-h-11 items-center gap-2 rounded-lg border border-line bg-white px-3 text-sm font-semibold text-forest"><Icon name="location" size={17} /><select aria-label={tx("Filter campus area")} className="max-w-[145px] bg-white" value={filters.area || ''} onChange={e => F({
+          {tx(!serviceMap && ['Dashboard', 'Map View', 'Issues', 'Analytics', 'Reports'].includes(page) && <div className="flex flex-wrap gap-2"><label className="flex min-h-11 items-center gap-2 rounded-lg border border-line bg-white px-3 text-sm font-semibold text-forest"><Icon name="location" size={17} /><select aria-label={tx("Filter campus area")} className="max-w-[145px] bg-white" value={filters.area || ''} onChange={e => F({
                 ...filters,
                 area: e.target.value
               })}><option value="">{tx("All campus areas")}</option>{tx(filterFields[3][2].map(a => <option key={a} value={a}>{tx(a)}</option>))}</select></label><button aria-expanded={filterOpen} onClick={() => FO(!filterOpen)} className={secondary}><Icon name="filter" size={17} />{tx(" Filters")}{tx(active > 0 && <span className="rounded-full bg-forest px-1.5 text-xs text-white">{tx(active)}</span>)}</button></div>)}
         </div>
-        {tx(filterOpen && ['Dashboard', 'Map View', 'Issues', 'Analytics', 'Reports'].includes(page) && <section aria-label={tx("Issue filters")} className={`${card} mb-4 p-4`}><div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">{tx(filterFields.map(filterControl))}</div><div className="mt-2 flex flex-wrap items-center gap-2 text-sm"><span className="font-semibold text-muted">{tx("Quick filters:")}</span>{tx((Object.keys(severity) as Level[]).map(l => <button key={l} aria-pressed={filters.level === l} onClick={() => F({
+        {observationOpened && <div hidden={!observationEntry}><Suspense fallback={<p role="status">{tx('Opening observation journey…')}</p>}>
+          <ObservationJourney dataset={selection.selected} selectionScope={selection.scope} active={observationEntry} onChooseData={() => go('Settings')}/>
+        </Suspense></div>}
+        {page === 'Map View' && <div className="mb-4 flex flex-wrap gap-2" role="group" aria-label={tx('Map display mode')}>
+          {[false, true].map(live => <button key={String(live)} aria-pressed={serviceMapMode === live}
+            onClick={() => { setServiceMapMode(live); D(false); DR(false); NN(false); PP(false); }}
+            className={`${secondary} ${serviceMapMode === live ? 'ring-2 ring-forest' : ''}`}>{tx(live ? 'Service map' : 'Design preview')}</button>)}
+        </div>}
+        {serviceMap && <ServiceMapPanel selectionScope={selection.scope} onChooseData={() => go('Settings')}/>}
+        {tx(!serviceMap && filterOpen && ['Dashboard', 'Map View', 'Issues', 'Analytics', 'Reports'].includes(page) && <section aria-label={tx("Issue filters")} className={`${card} mb-4 p-4`}><div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">{tx(filterFields.map(filterControl))}</div><div className="mt-2 flex flex-wrap items-center gap-2 text-sm"><span className="font-semibold text-muted">{tx("Quick filters:")}</span>{tx((Object.keys(severity) as Level[]).map(l => <button key={l} aria-pressed={filters.level === l} onClick={() => F({
               ...filters,
               level: filters.level === l ? '' : l
             })} className={`flex min-h-11 items-center gap-1 rounded-lg border px-2 ${filters.level === l ? 'border-forest bg-[#eaf0e9]' : 'border-line'}`}><Pin level={l} size={16} />{tx(severity[l].label)}</button>))}{tx((Object.keys(categories) as Category[]).map(c => <button key={c} aria-pressed={filters.type === c} onClick={() => F({
@@ -819,7 +641,7 @@ export default function App() {
                 background: m.bg,
                 color: m.ink
               }}>{tx(m.level ? <Pin level={m.level} size={22} /> : <Icon name={m.name!} size={19} />)}</span><span className="text-[28px] leading-none font-bold tracking-[-.05em] text-forest">{tx(m.n)}</span></span><span className="mt-2 block text-sm font-bold">{tx(tr(m.label, m.ar))}</span><span className="mt-0.5 block text-sm leading-tight text-muted">{tx(m.sub)}</span></button>))}</div>)}
-        {tx(['Dashboard', 'Map View'].includes(page) && <>
+        {tx(!serviceMap && ['Dashboard', 'Map View'].includes(page) && <>
           <div className="grid items-start gap-4 md:grid-cols-[minmax(0,1fr)_285px] xl:grid-cols-[minmax(0,1fr)_322px]">
             <section className={`${card} min-w-0 overflow-hidden`} aria-label={tx("Interactive campus map")}><div className="flex min-h-[57px] flex-wrap items-center justify-between gap-1.5 px-4 py-1.5"><div className="flex items-center gap-2.5"><span className="text-forest"><Icon name="map" size={19} /></span><h2 className="font-bold tracking-[-.02em]">{tx(tr('Infrastructure Map', 'خريطة البنية التحتية'))}</h2></div><div className="flex items-center gap-2"><span className="rounded-full bg-[#ebf0e9] px-2.5 py-1 text-xs font-bold text-[#365847]">{tx(shown.length)}{tx(" visible")}</span>{tx(page === 'Dashboard' && <button className="grid size-11 place-items-center rounded-lg text-forest hover:bg-[#eef2ec]" aria-label={tx("Open map view")} onClick={() => go('Map View')}><Icon name="expand" size={17} /></button>)}</div></div><MapView items={shown} selected={issue} road={road} setRoad={R} query={query} setQuery={Q} onSelect={pick} /></section>
             <section className={`${card} min-w-0`} aria-label={tx("Selected issue")}><div className="flex min-h-[57px] items-center justify-between border-b border-line px-4"><div className="flex items-center gap-2 font-bold text-forest"><Icon name="issues" size={19} />{tx(tr('Issue Details', 'تفاصيل الملاحظة'))}</div>{tx(issue && <button className="grid size-11 place-items-center rounded-lg text-muted hover:bg-[#eef2ec]" aria-label={tx("Clear selected issue")} onClick={() => S(null)}><Icon name="x" size={16} /></button>)}</div><div className="p-4">{tx(issue ? <><IssueInfo issue={issue} /><button onClick={() => detailFor(issue)} className={`${primary} mt-4 w-full justify-between`}>{tx("View full details ")}<Icon name="arrow" size={17} /></button></> : <p className="text-sm leading-relaxed text-muted">{tx("Select an issue on the map or in the list to see its condition and recommended action.")}</p>)}</div></section>
@@ -860,17 +682,18 @@ export default function App() {
                 T(e.target.value);
                 G(false);
               }}><option value={"Road maintenance crew"}>{tx("Road maintenance crew")}</option><option value={"Sidewalk repair crew"}>{tx("Sidewalk repair crew")}</option><option value={"Campus facilities"}>{tx("Campus facilities")}</option></select></label><button disabled={!plan.length} className={`${primary} mt-4 w-full disabled:cursor-not-allowed disabled:bg-[#607067]`} onClick={() => G(true)}><Icon name="route" size={17} />{tx(" Generate Plan")}</button>{tx(generated && <div role="status" className="mt-3 rounded-lg bg-[#e6eee5] p-3 text-sm text-forest"><b>{tx("Work package ready")}</b><p>{tx(plan.length)}{tx(" stops assigned to ")}{tx(team)}{tx(". Route is illustrative; plans are kept for this session only.")}</p></div>)}</section></div>)}
+        {page === 'Settings' && <div className="mb-4"><DataSelectionPanel selection={selection}/></div>}
         {tx(page === 'Settings' && <section className={`${card} max-w-2xl p-5`}><h2 className="font-bold text-forest">{tx("Workspace preferences")}</h2><p className="my-3 text-sm text-muted">{tx("Choose one language for the entire interface. Sample observations, notes, and work packages are kept only during this session.")}</p><button className={secondary} aria-pressed={arabic} onClick={() => A(!arabic)}><Icon name="globe" size={17} />{tx('Change language')}</button><button className={`${secondary} ms-2`} onClick={() => go('Style Guide')}>{tx("Open style guide")}</button></section>)}
         {tx(page === 'Style Guide' && <section className={`${card} grid gap-5 p-5`}><div><h2 className="text-xl font-bold text-forest">{tx("MIRQAB design system")}</h2><p className="text-sm text-muted">{tx("Montserrat for English and Cairo for Arabic.")}</p></div><div className="grid grid-cols-2 gap-3 sm:grid-cols-5">{tx([['Creamy white', '#FAF9F5'], ['Deep forest', '#243B32'], ['Muted sage', '#899983'], ['Oxide terracotta', '#AD573D'], ['Warm sand', '#D8C9A8']].map(([label, color]) => <div key={label} className="rounded-lg border border-line p-2 text-sm"><div className="mb-2 h-12 rounded-md border border-line" style={{
                 background: color
               }} /><b>{tx(label)}</b><p className="text-muted">{tx(color)}</p></div>))}</div><div className="flex flex-wrap gap-3">{tx((Object.keys(severity) as Level[]).map(l => <div key={l} className="flex items-center gap-1"><Pin level={l} /><Badge level={l} /></div>))}{tx(Object.entries(categories).map(([k, v]) => <div key={k} className="flex items-center gap-1 text-sm"><Icon name={k.toLowerCase()} />{tx(v)}</div>))}</div><div className="flex flex-wrap items-center gap-2"><button className={primary} onClick={() => go('Dashboard')}>{tx("Primary action")}</button><button className={secondary} onClick={() => go('Settings')}>{tx("Secondary action")}</button><Status value="Resolved" /><Status value="In progress" /><Status value="Open" /></div></section>)}
       </main>
     </div>
-    {tx(compact && drawer && issue && !detail && ['Dashboard', 'Map View'].includes(page) && <Dialog title={tx("Issue details")} onClose={() => DR(false)}><IssueInfo issue={issue} /><button className={`${primary} mt-4 w-full`} onClick={() => {
+    {tx(!serviceMap && compact && drawer && issue && !detail && ['Dashboard', 'Map View'].includes(page) && <Dialog title={tx("Issue details")} onClose={() => DR(false)}><IssueInfo issue={issue} /><button className={`${primary} mt-4 w-full`} onClick={() => {
         DR(false);
         detailFor(issue);
       }}>{tx("View full details ")}<Icon name="arrow" size={17} /></button></Dialog>)}
-    {tx(detail && issue && <Dialog title={tx("Issue record")} onClose={() => D(false)}><div className="grid gap-5 sm:grid-cols-2"><IssueInfoWrapper issue={issue} /><div><MapView mini items={[issue]} selected={issue} road={issue.road} /><div className="mt-3 flex flex-wrap gap-2"><button className={secondary} onClick={() => route(issue)}><Icon name="route" size={17} />{tx(" View route")}</button><button className={secondary} aria-expanded={nearby} onClick={() => NB(!nearby)}>{tx("Compare nearby")}</button></div>{tx(nearby && <div className="mt-2 grid gap-1">{tx(data.filter(i => i.id !== issue.id && i.area === issue.area).map(i => <button key={i.id} className={`${secondary} justify-between`} onClick={() => {
+    {tx(!serviceMap && detail && issue && <Dialog title={tx("Issue record")} onClose={() => D(false)}><div className="grid gap-5 sm:grid-cols-2"><IssueInfoWrapper issue={issue} /><div><MapView mini items={[issue]} selected={issue} road={issue.road} /><div className="mt-3 flex flex-wrap gap-2"><button className={secondary} onClick={() => route(issue)}><Icon name="route" size={17} />{tx(" View route")}</button><button className={secondary} aria-expanded={nearby} onClick={() => NB(!nearby)}>{tx("Compare nearby")}</button></div>{tx(nearby && <div className="mt-2 grid gap-1">{tx(data.filter(i => i.id !== issue.id && i.area === issue.area).map(i => <button key={i.id} className={`${secondary} justify-between`} onClick={() => {
               F({});
               Q('');
               detailFor(i);
@@ -891,7 +714,7 @@ export default function App() {
           N(`${issue.id} marked as reviewed.`);
         }}><Icon name="check" size={17} />{tx(issue.status === 'Resolved' ? 'Already resolved' : reviewed.includes(issue.id) ? 'Reviewed' : 'Mark as reviewed')}</button><button className={primary} onClick={() => batch.includes(issue.id) ? go('Maintenance Plans') : add(issue)}><Icon name="plus" size={17} />{tx(batch.includes(issue.id) ? 'Open maintenance plan' : 'Add to maintenance plan')}</button></div></Dialog>)}
     <button type="button" aria-label={tx("Open Mirqab assistant")} aria-expanded={chatOpen} onClick={() => setChatOpen(true)} className="fixed bottom-5 end-5 z-40 inline-flex min-h-14 items-center gap-2 rounded-2xl border border-[#567161] bg-forest px-4 text-sm font-bold text-white shadow-xl hover:bg-[#35574a]"><Icon name="chat" size={23} /><span className="hidden sm:inline">{tx("Ask Mirqab")}</span></button>
-    <ChatAssistant open={chatOpen} onClose={() => setChatOpen(false)} />
+    <ChatAssistant selectionScope={selection.scope} open={chatOpen} onClose={() => setChatOpen(false)} />
     {tx(notice && <div role="status" className="fixed end-3 bottom-24 z-[60] max-w-[calc(100%-24px)] rounded-xl bg-forest px-4 py-3 text-sm font-semibold text-white shadow-lg">{tx(notice)}</div>)}
   </div>;
 }

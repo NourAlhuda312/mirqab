@@ -2,7 +2,7 @@
 
 Road and sidewalk maintenance workspace for the An-Najah old/new campus corridor in Nablus.
 
-The interface opens with an interactive concept landing page and includes a dashboard, a schematic map, issue inspection, design previews and a chat panel. Arabic and English are separate interface modes with persistent language selection, RTL support, Cairo for Arabic and Montserrat for English. **Preview records and scores are illustrative, not verified campus observations.** The chat panel sends questions to the API and displays an honest unavailable state while the analysis service is not implemented.
+The interface opens with an interactive concept landing page and includes a dashboard, a schematic map, issue inspection, design previews and a chat panel. Arabic and English are separate interface modes with persistent language selection, RTL support, Cairo for Arabic and Montserrat for English. **Preview records and scores are illustrative, not verified campus observations.** The chat panel uses a validated API client; questions require an approved dataset/AOI selection. Until selection and the analysis service are implemented, it displays an explicit readiness state. See [frontend API client and checks](frontend/API_CLIENT.md).
 
 ## Stack
 
