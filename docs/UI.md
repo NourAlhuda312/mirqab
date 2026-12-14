@@ -18,7 +18,10 @@ Manual regression checklist:
 6. At desktop and mobile widths, check overflow, dialog bounds, background scroll locking, Escape and focus restoration. Test reduced motion and keyboard access.
 7. Keep preview notices visible. Schematic screen positions, sample scores, relative sample days and session-only plans are not verified campus observations, geographic coordinates or computed routes.
 
-Real Leaflet data, saved observations, server-generated priorities, routes and grounded answers remain pending. See STATUS.md and CHECKS.md.
+The service-map display is prepared behind the approved-AOI gate; live data binding, saved observations, server-generated priorities, routes and grounded answers remain pending. See STATUS.md and CHECKS.md.
 
 
 The workspace header now has a Data selection shortcut to Settings. The panel loads actual dataset metadata, requires an explicit dataset/version pair, shows availability, record counts and source IDs, and leaves study-area selection disabled until an approved AOI service exists. The panel and its historical-evidence preference do not replace the design-preview map or metrics. See frontend/DATA_SELECTION.md for current behavior and integration requirements.
+
+
+Map View now offers separate Design preview and Service map modes. The service view excludes schematic features, sample filters and issue details; its load action stays disabled until an independently approved context and extent can be supplied. A lazy React Leaflet viewer, geometry display guards, cancellation/stale-result handling, unlocated-record table and partial-results notice are prepared without modifying domain services or HTTP contracts. No basemap is configured. See frontend/MAP_VIEW.md for the integration boundary and checks.

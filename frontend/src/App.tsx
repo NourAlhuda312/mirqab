@@ -1,3 +1,4 @@
+import { ServiceMapPanel } from './features/map/ServiceMapPanel';
 import { useDatasetSelection } from './features/datasets/useDatasetSelection';
 import { DataSelectionPanel } from './features/datasets/DataSelectionPanel';
 import { severity, categories, issues, dateLabel, actions, description, filterIssues } from './features/preview/model';
@@ -410,6 +411,7 @@ export default function App() {
   const arabic = language === 'ar';
   const A = (value: boolean) => setLanguage(value ? 'ar' : 'en');
   const selection = useDatasetSelection();
+  const [serviceMapMode, setServiceMapMode] = useState(false);
   const [chatOpen, setChatOpen] = useState(false);
   const [page, P] = useState('Landing'),
     [selected, S] = useState<string | null>(issues[0].id),
@@ -423,6 +425,7 @@ export default function App() {
     [notice, N] = useState(''),
     [notifications, NN] = useState(false),
     [profile, PP] = useState(false);
+  const serviceMap = page === 'Map View' && serviceMapMode;
   const [compact, CP] = useState(() => window.matchMedia('(width < 768px)').matches);
   useEffect(() => {
     const mq = window.matchMedia('(width < 768px)');
@@ -570,7 +573,7 @@ export default function App() {
     <div className="lg:ms-[228px]">
       <header className="relative z-30 flex min-h-[66px] flex-wrap items-center justify-between gap-2 border-b border-line bg-white px-3 sm:px-6">
         <div className="flex min-w-0 items-center gap-2 text-sm"><button aria-label={tx("Open navigation")} aria-expanded={mobile} onClick={() => M(!mobile)} className={`${iconBtn} lg:hidden`}><Icon name="menu" size={19} /></button><span className="hidden text-muted sm:inline">{tx("Workspace")}</span><span className="hidden text-muted sm:inline"><Icon name="chevron" size={13} /></span><span className="font-bold text-forest" lang={arabic ? 'ar' : undefined}>{tx(page)}</span></div>
-        <div className="flex items-center gap-1.5 sm:gap-3"><button type="button" aria-label={tx("Data selection")} title={tx("Data selection")} onClick={() => go('Settings')} className={iconBtn}><Icon name="layers" size={18}/></button><LanguageToggle /><button className={`${iconBtn} relative`} aria-label={tx("Notifications")} aria-expanded={notifications} onClick={() => {
+        <div className="flex items-center gap-1.5 sm:gap-3"><button type="button" aria-label={tx("Data selection")} title={tx("Data selection")} onClick={() => go('Settings')} className={iconBtn}><Icon name="layers" size={18}/></button><LanguageToggle /><button disabled={serviceMap} className={`${iconBtn} relative disabled:opacity-40`} aria-label={tx("Notifications")} aria-expanded={notifications} onClick={() => {
             NN(!notifications);
             PP(false);
           }}><Icon name="bell" size={18} /><span className="absolute end-2.5 top-2 size-1.5 rounded-full bg-[#ad573d]" /></button><button aria-label={tx("Workspace profile")} aria-expanded={profile} onClick={() => {
@@ -586,7 +589,7 @@ export default function App() {
             }}>{tx("View urgent issues")}</button></> : <><p className="my-2 text-sm text-muted">{tx("Campus Workspace · Demo session")}</p><button className={secondary} onClick={() => go('Settings')}>{tx("Workspace settings")}</button></>)}</div>)}
       </header>
       <main className="mx-auto max-w-[1680px] px-3 pb-6 pt-5 sm:px-6 sm:pt-6">
-<div role="note" className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#dfd4b8] bg-[#fbf4e2] px-4 py-3 text-sm text-[#695329]"><div><strong>{tx("Design preview")}</strong><p className="mt-1 text-xs leading-5">{tx("Sample records, scores and a schematic map — not verified campus observations.")}</p></div><button onClick={() => setChatOpen(true)} className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-white px-3 font-semibold text-forest"><Icon name="chat" size={17} />{tx(" Ask Mirqab")}</button></div>
+<div role="note" className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#dfd4b8] bg-[#fbf4e2] px-4 py-3 text-sm text-[#695329]"><div><strong>{tx(serviceMap ? "Service map" : "Design preview")}</strong><p className="mt-1 text-xs leading-5">{tx(serviceMap ? "Service records require an approved data version and study area. The preview is available separately." : "Sample records, scores and a schematic map — not verified campus observations.")}</p></div><button onClick={() => setChatOpen(true)} className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-white px-3 font-semibold text-forest"><Icon name="chat" size={17} />{tx(" Ask Mirqab")}</button></div>
         <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
           <div><p className="mb-1.5 flex items-center gap-2 text-xs font-bold tracking-[.13em] text-[#466653] uppercase"><span className="size-1.5 rounded-full bg-[#60836a]" />{tx(tr('Infrastructure intelligence', 'رصد البنية التحتية'))}</p><h1 className="text-[30px] leading-tight font-bold tracking-[-.045em] text-forest sm:text-[34px]" lang={arabic ? 'ar' : undefined}>{tx(page === 'Dashboard' ? tr('Maintenance Overview', 'نظرة عامة على الصيانة') : page)}</h1><p className="mt-1 text-sm text-muted">{tx(page === 'Dashboard' ? 'Monitor, prioritize, and manage road and sidewalk conditions.' : ({
                 'Map View': 'Explore campus roads and inspect individual issues.',
@@ -596,12 +599,18 @@ export default function App() {
                 Reports: 'Review and export the current issue selection.',
                 Settings: 'Configure this prototype workspace.'
               } as Record<string, string>)[page])}</p></div>
-          {tx(['Dashboard', 'Map View', 'Issues', 'Analytics', 'Reports'].includes(page) && <div className="flex flex-wrap gap-2"><label className="flex min-h-11 items-center gap-2 rounded-lg border border-line bg-white px-3 text-sm font-semibold text-forest"><Icon name="location" size={17} /><select aria-label={tx("Filter campus area")} className="max-w-[145px] bg-white" value={filters.area || ''} onChange={e => F({
+          {tx(!serviceMap && ['Dashboard', 'Map View', 'Issues', 'Analytics', 'Reports'].includes(page) && <div className="flex flex-wrap gap-2"><label className="flex min-h-11 items-center gap-2 rounded-lg border border-line bg-white px-3 text-sm font-semibold text-forest"><Icon name="location" size={17} /><select aria-label={tx("Filter campus area")} className="max-w-[145px] bg-white" value={filters.area || ''} onChange={e => F({
                 ...filters,
                 area: e.target.value
               })}><option value="">{tx("All campus areas")}</option>{tx(filterFields[3][2].map(a => <option key={a} value={a}>{tx(a)}</option>))}</select></label><button aria-expanded={filterOpen} onClick={() => FO(!filterOpen)} className={secondary}><Icon name="filter" size={17} />{tx(" Filters")}{tx(active > 0 && <span className="rounded-full bg-forest px-1.5 text-xs text-white">{tx(active)}</span>)}</button></div>)}
         </div>
-        {tx(filterOpen && ['Dashboard', 'Map View', 'Issues', 'Analytics', 'Reports'].includes(page) && <section aria-label={tx("Issue filters")} className={`${card} mb-4 p-4`}><div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">{tx(filterFields.map(filterControl))}</div><div className="mt-2 flex flex-wrap items-center gap-2 text-sm"><span className="font-semibold text-muted">{tx("Quick filters:")}</span>{tx((Object.keys(severity) as Level[]).map(l => <button key={l} aria-pressed={filters.level === l} onClick={() => F({
+        {page === 'Map View' && <div className="mb-4 flex flex-wrap gap-2" role="group" aria-label={tx('Map display mode')}>
+          {[false, true].map(live => <button key={String(live)} aria-pressed={serviceMapMode === live}
+            onClick={() => { setServiceMapMode(live); D(false); DR(false); NN(false); PP(false); }}
+            className={`${secondary} ${serviceMapMode === live ? 'ring-2 ring-forest' : ''}`}>{tx(live ? 'Service map' : 'Design preview')}</button>)}
+        </div>}
+        {serviceMap && <ServiceMapPanel selectionScope={selection.scope} onChooseData={() => go('Settings')}/>}
+        {tx(!serviceMap && filterOpen && ['Dashboard', 'Map View', 'Issues', 'Analytics', 'Reports'].includes(page) && <section aria-label={tx("Issue filters")} className={`${card} mb-4 p-4`}><div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">{tx(filterFields.map(filterControl))}</div><div className="mt-2 flex flex-wrap items-center gap-2 text-sm"><span className="font-semibold text-muted">{tx("Quick filters:")}</span>{tx((Object.keys(severity) as Level[]).map(l => <button key={l} aria-pressed={filters.level === l} onClick={() => F({
               ...filters,
               level: filters.level === l ? '' : l
             })} className={`flex min-h-11 items-center gap-1 rounded-lg border px-2 ${filters.level === l ? 'border-forest bg-[#eaf0e9]' : 'border-line'}`}><Pin level={l} size={16} />{tx(severity[l].label)}</button>))}{tx((Object.keys(categories) as Category[]).map(c => <button key={c} aria-pressed={filters.type === c} onClick={() => F({
@@ -623,7 +632,7 @@ export default function App() {
                 background: m.bg,
                 color: m.ink
               }}>{tx(m.level ? <Pin level={m.level} size={22} /> : <Icon name={m.name!} size={19} />)}</span><span className="text-[28px] leading-none font-bold tracking-[-.05em] text-forest">{tx(m.n)}</span></span><span className="mt-2 block text-sm font-bold">{tx(tr(m.label, m.ar))}</span><span className="mt-0.5 block text-sm leading-tight text-muted">{tx(m.sub)}</span></button>))}</div>)}
-        {tx(['Dashboard', 'Map View'].includes(page) && <>
+        {tx(!serviceMap && ['Dashboard', 'Map View'].includes(page) && <>
           <div className="grid items-start gap-4 md:grid-cols-[minmax(0,1fr)_285px] xl:grid-cols-[minmax(0,1fr)_322px]">
             <section className={`${card} min-w-0 overflow-hidden`} aria-label={tx("Interactive campus map")}><div className="flex min-h-[57px] flex-wrap items-center justify-between gap-1.5 px-4 py-1.5"><div className="flex items-center gap-2.5"><span className="text-forest"><Icon name="map" size={19} /></span><h2 className="font-bold tracking-[-.02em]">{tx(tr('Infrastructure Map', 'خريطة البنية التحتية'))}</h2></div><div className="flex items-center gap-2"><span className="rounded-full bg-[#ebf0e9] px-2.5 py-1 text-xs font-bold text-[#365847]">{tx(shown.length)}{tx(" visible")}</span>{tx(page === 'Dashboard' && <button className="grid size-11 place-items-center rounded-lg text-forest hover:bg-[#eef2ec]" aria-label={tx("Open map view")} onClick={() => go('Map View')}><Icon name="expand" size={17} /></button>)}</div></div><MapView items={shown} selected={issue} road={road} setRoad={R} query={query} setQuery={Q} onSelect={pick} /></section>
             <section className={`${card} min-w-0`} aria-label={tx("Selected issue")}><div className="flex min-h-[57px] items-center justify-between border-b border-line px-4"><div className="flex items-center gap-2 font-bold text-forest"><Icon name="issues" size={19} />{tx(tr('Issue Details', 'تفاصيل الملاحظة'))}</div>{tx(issue && <button className="grid size-11 place-items-center rounded-lg text-muted hover:bg-[#eef2ec]" aria-label={tx("Clear selected issue")} onClick={() => S(null)}><Icon name="x" size={16} /></button>)}</div><div className="p-4">{tx(issue ? <><IssueInfo issue={issue} /><button onClick={() => detailFor(issue)} className={`${primary} mt-4 w-full justify-between`}>{tx("View full details ")}<Icon name="arrow" size={17} /></button></> : <p className="text-sm leading-relaxed text-muted">{tx("Select an issue on the map or in the list to see its condition and recommended action.")}</p>)}</div></section>
@@ -671,11 +680,11 @@ export default function App() {
               }} /><b>{tx(label)}</b><p className="text-muted">{tx(color)}</p></div>))}</div><div className="flex flex-wrap gap-3">{tx((Object.keys(severity) as Level[]).map(l => <div key={l} className="flex items-center gap-1"><Pin level={l} /><Badge level={l} /></div>))}{tx(Object.entries(categories).map(([k, v]) => <div key={k} className="flex items-center gap-1 text-sm"><Icon name={k.toLowerCase()} />{tx(v)}</div>))}</div><div className="flex flex-wrap items-center gap-2"><button className={primary} onClick={() => go('Dashboard')}>{tx("Primary action")}</button><button className={secondary} onClick={() => go('Settings')}>{tx("Secondary action")}</button><Status value="Resolved" /><Status value="In progress" /><Status value="Open" /></div></section>)}
       </main>
     </div>
-    {tx(compact && drawer && issue && !detail && ['Dashboard', 'Map View'].includes(page) && <Dialog title={tx("Issue details")} onClose={() => DR(false)}><IssueInfo issue={issue} /><button className={`${primary} mt-4 w-full`} onClick={() => {
+    {tx(!serviceMap && compact && drawer && issue && !detail && ['Dashboard', 'Map View'].includes(page) && <Dialog title={tx("Issue details")} onClose={() => DR(false)}><IssueInfo issue={issue} /><button className={`${primary} mt-4 w-full`} onClick={() => {
         DR(false);
         detailFor(issue);
       }}>{tx("View full details ")}<Icon name="arrow" size={17} /></button></Dialog>)}
-    {tx(detail && issue && <Dialog title={tx("Issue record")} onClose={() => D(false)}><div className="grid gap-5 sm:grid-cols-2"><IssueInfoWrapper issue={issue} /><div><MapView mini items={[issue]} selected={issue} road={issue.road} /><div className="mt-3 flex flex-wrap gap-2"><button className={secondary} onClick={() => route(issue)}><Icon name="route" size={17} />{tx(" View route")}</button><button className={secondary} aria-expanded={nearby} onClick={() => NB(!nearby)}>{tx("Compare nearby")}</button></div>{tx(nearby && <div className="mt-2 grid gap-1">{tx(data.filter(i => i.id !== issue.id && i.area === issue.area).map(i => <button key={i.id} className={`${secondary} justify-between`} onClick={() => {
+    {tx(!serviceMap && detail && issue && <Dialog title={tx("Issue record")} onClose={() => D(false)}><div className="grid gap-5 sm:grid-cols-2"><IssueInfoWrapper issue={issue} /><div><MapView mini items={[issue]} selected={issue} road={issue.road} /><div className="mt-3 flex flex-wrap gap-2"><button className={secondary} onClick={() => route(issue)}><Icon name="route" size={17} />{tx(" View route")}</button><button className={secondary} aria-expanded={nearby} onClick={() => NB(!nearby)}>{tx("Compare nearby")}</button></div>{tx(nearby && <div className="mt-2 grid gap-1">{tx(data.filter(i => i.id !== issue.id && i.area === issue.area).map(i => <button key={i.id} className={`${secondary} justify-between`} onClick={() => {
               F({});
               Q('');
               detailFor(i);
