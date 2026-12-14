@@ -10,7 +10,7 @@ export function errorMessage(error: ApiError): string {
     case 'PROVIDER_UNAVAILABLE': return 'The answer service is temporarily unavailable. Try again later.';
     case 'INSUFFICIENT_EVIDENCE': return 'There is not enough evidence to support an answer.';
     case 'INVALID_REQUEST': case 'INVALID_ARGUMENT': return 'Check the question and selected data, then try again.';
-    case 'INVALID_RESPONSE': return 'The service returned an incomplete response. No verified answer is available.';
+    case 'INVALID_RESPONSE': return 'The service returned an incomplete response. No verified result is available.';
     case 'TIMEOUT': return 'The request timed out. Check the service and try again.';
     case 'NETWORK_ERROR': return 'Could not connect to the server. Start the API and try again.';
     case 'NOT_FOUND': return 'The requested data could not be found.';

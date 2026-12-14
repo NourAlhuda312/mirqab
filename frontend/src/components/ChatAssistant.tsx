@@ -11,9 +11,9 @@ export type ChatContext = Omit<OperationInput<'query_chat'>, 'question' | 'langu
 type Message = { id: number; role: 'user' | 'assistant'; text: string; state?: RequestState<ChatResult>; result?: ChatResult };
 const suggestions = ['What data is available for the project?', 'What needs field verification?', 'How do we distinguish historical and current data?'];
 
-export function ChatAssistant({ open, onClose, context, client = apiClient }: { open: boolean; onClose: () => void; context?: ChatContext; client?: ApiClient }) {
+export function ChatAssistant({ open, onClose, context, selectionScope, client = apiClient }: { open: boolean; onClose: () => void; context?: ChatContext; selectionScope?: string; client?: ApiClient }) {
   const { t, language } = useLocale();
-  const scope = JSON.stringify([context?.dataset_version, context?.aoi_id, context?.include_historical]);
+  const scope = JSON.stringify([selectionScope, context?.dataset_version, context?.aoi_id, context?.include_historical]);
   const request = useApiRequest<ChatResult>(scope);
   const dialog = useRef<HTMLDialogElement>(null);
   const input = useRef<HTMLTextAreaElement>(null);

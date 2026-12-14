@@ -1,3 +1,5 @@
+import { useDatasetSelection } from './features/datasets/useDatasetSelection';
+import { DataSelectionPanel } from './features/datasets/DataSelectionPanel';
 import { severity, categories, issues, dateLabel, actions, description, filterIssues } from './features/preview/model';
 import type { Level, Category, Issue } from './features/preview/model';
 import { useLocale, Brand, LanguageToggle } from './i18n';
@@ -407,6 +409,7 @@ export default function App() {
   } = useLocale();
   const arabic = language === 'ar';
   const A = (value: boolean) => setLanguage(value ? 'ar' : 'en');
+  const selection = useDatasetSelection();
   const [chatOpen, setChatOpen] = useState(false);
   const [page, P] = useState('Landing'),
     [selected, S] = useState<string | null>(issues[0].id),
@@ -552,7 +555,7 @@ export default function App() {
     URL.revokeObjectURL(url);
     N('Issue report downloaded.');
   }
-  if (page === 'Landing') return <><LandingPage onEnter={() => go('Dashboard')} onAsk={() => setChatOpen(true)} /><ChatAssistant open={chatOpen} onClose={() => setChatOpen(false)} /></>;
+  if (page === 'Landing') return <><LandingPage onEnter={() => go('Dashboard')} onAsk={() => setChatOpen(true)} /><ChatAssistant selectionScope={selection.scope} open={chatOpen} onClose={() => setChatOpen(false)} /></>;
   return <div className="min-h-screen bg-cream text-charcoal">
     {tx(mobile && <button aria-label={tx("Close navigation")} className="fixed inset-0 z-40 bg-black/40 lg:hidden" onClick={() => M(false)} />)}
     <aside aria-label={tx("Main navigation")} className={`fixed inset-y-0 start-0 z-50 flex w-[228px] flex-col overflow-y-auto bg-forest text-[#f8f8ee] ${mobile ? 'flex' : 'hidden lg:flex'}`}>
@@ -567,7 +570,7 @@ export default function App() {
     <div className="lg:ms-[228px]">
       <header className="relative z-30 flex min-h-[66px] flex-wrap items-center justify-between gap-2 border-b border-line bg-white px-3 sm:px-6">
         <div className="flex min-w-0 items-center gap-2 text-sm"><button aria-label={tx("Open navigation")} aria-expanded={mobile} onClick={() => M(!mobile)} className={`${iconBtn} lg:hidden`}><Icon name="menu" size={19} /></button><span className="hidden text-muted sm:inline">{tx("Workspace")}</span><span className="hidden text-muted sm:inline"><Icon name="chevron" size={13} /></span><span className="font-bold text-forest" lang={arabic ? 'ar' : undefined}>{tx(page)}</span></div>
-        <div className="flex items-center gap-1.5 sm:gap-3"><LanguageToggle /><button className={`${iconBtn} relative`} aria-label={tx("Notifications")} aria-expanded={notifications} onClick={() => {
+        <div className="flex items-center gap-1.5 sm:gap-3"><button type="button" aria-label={tx("Data selection")} title={tx("Data selection")} onClick={() => go('Settings')} className={iconBtn}><Icon name="layers" size={18}/></button><LanguageToggle /><button className={`${iconBtn} relative`} aria-label={tx("Notifications")} aria-expanded={notifications} onClick={() => {
             NN(!notifications);
             PP(false);
           }}><Icon name="bell" size={18} /><span className="absolute end-2.5 top-2 size-1.5 rounded-full bg-[#ad573d]" /></button><button aria-label={tx("Workspace profile")} aria-expanded={profile} onClick={() => {
@@ -661,6 +664,7 @@ export default function App() {
                 T(e.target.value);
                 G(false);
               }}><option value={"Road maintenance crew"}>{tx("Road maintenance crew")}</option><option value={"Sidewalk repair crew"}>{tx("Sidewalk repair crew")}</option><option value={"Campus facilities"}>{tx("Campus facilities")}</option></select></label><button disabled={!plan.length} className={`${primary} mt-4 w-full disabled:cursor-not-allowed disabled:bg-[#607067]`} onClick={() => G(true)}><Icon name="route" size={17} />{tx(" Generate Plan")}</button>{tx(generated && <div role="status" className="mt-3 rounded-lg bg-[#e6eee5] p-3 text-sm text-forest"><b>{tx("Work package ready")}</b><p>{tx(plan.length)}{tx(" stops assigned to ")}{tx(team)}{tx(". Route is illustrative; plans are kept for this session only.")}</p></div>)}</section></div>)}
+        {page === 'Settings' && <div className="mb-4"><DataSelectionPanel selection={selection}/></div>}
         {tx(page === 'Settings' && <section className={`${card} max-w-2xl p-5`}><h2 className="font-bold text-forest">{tx("Workspace preferences")}</h2><p className="my-3 text-sm text-muted">{tx("Choose one language for the entire interface. Sample observations, notes, and work packages are kept only during this session.")}</p><button className={secondary} aria-pressed={arabic} onClick={() => A(!arabic)}><Icon name="globe" size={17} />{tx('Change language')}</button><button className={`${secondary} ms-2`} onClick={() => go('Style Guide')}>{tx("Open style guide")}</button></section>)}
         {tx(page === 'Style Guide' && <section className={`${card} grid gap-5 p-5`}><div><h2 className="text-xl font-bold text-forest">{tx("MIRQAB design system")}</h2><p className="text-sm text-muted">{tx("Montserrat for English and Cairo for Arabic.")}</p></div><div className="grid grid-cols-2 gap-3 sm:grid-cols-5">{tx([['Creamy white', '#FAF9F5'], ['Deep forest', '#243B32'], ['Muted sage', '#899983'], ['Oxide terracotta', '#AD573D'], ['Warm sand', '#D8C9A8']].map(([label, color]) => <div key={label} className="rounded-lg border border-line p-2 text-sm"><div className="mb-2 h-12 rounded-md border border-line" style={{
                 background: color
@@ -692,7 +696,7 @@ export default function App() {
           N(`${issue.id} marked as reviewed.`);
         }}><Icon name="check" size={17} />{tx(issue.status === 'Resolved' ? 'Already resolved' : reviewed.includes(issue.id) ? 'Reviewed' : 'Mark as reviewed')}</button><button className={primary} onClick={() => batch.includes(issue.id) ? go('Maintenance Plans') : add(issue)}><Icon name="plus" size={17} />{tx(batch.includes(issue.id) ? 'Open maintenance plan' : 'Add to maintenance plan')}</button></div></Dialog>)}
     <button type="button" aria-label={tx("Open Mirqab assistant")} aria-expanded={chatOpen} onClick={() => setChatOpen(true)} className="fixed bottom-5 end-5 z-40 inline-flex min-h-14 items-center gap-2 rounded-2xl border border-[#567161] bg-forest px-4 text-sm font-bold text-white shadow-xl hover:bg-[#35574a]"><Icon name="chat" size={23} /><span className="hidden sm:inline">{tx("Ask Mirqab")}</span></button>
-    <ChatAssistant open={chatOpen} onClose={() => setChatOpen(false)} />
+    <ChatAssistant selectionScope={selection.scope} open={chatOpen} onClose={() => setChatOpen(false)} />
     {tx(notice && <div role="status" className="fixed end-3 bottom-24 z-[60] max-w-[calc(100%-24px)] rounded-xl bg-forest px-4 py-3 text-sm font-semibold text-white shadow-lg">{tx(notice)}</div>)}
   </div>;
 }

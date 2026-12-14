@@ -19,3 +19,6 @@ Manual regression checklist:
 7. Keep preview notices visible. Schematic screen positions, sample scores, relative sample days and session-only plans are not verified campus observations, geographic coordinates or computed routes.
 
 Real Leaflet data, saved observations, server-generated priorities, routes and grounded answers remain pending. See STATUS.md and CHECKS.md.
+
+
+The workspace header now has a Data selection shortcut to Settings. The panel loads actual dataset metadata, requires an explicit dataset/version pair, shows availability, record counts and source IDs, and leaves study-area selection disabled until an approved AOI service exists. The panel and its historical-evidence preference do not replace the design-preview map or metrics. See frontend/DATA_SELECTION.md for current behavior and integration requirements.

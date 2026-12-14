@@ -45,3 +45,6 @@ When a real context is supplied, the selected interface language is sent with th
 ## Verification on 13 December 2026
 
 Baseline: 26 Python tests, project integrity and the existing production build passed. The new frontend suite covers schema validation, 501/422/unavailable responses, malformed answers, offline/timeout/cancel behavior, stale selections, null historical coordinates, translated filters, localized feedback and assistant interactions. A browser client was also exercised against all eight actual scaffold endpoints: each returned the expected schema-valid 501 error. The default shell's unconfigured chat request was blocked before network I/O; native Escape, focus restoration and scroll locking passed. Eight desktop/mobile design states were visually reviewed against the baseline; dashboard layouts were pixel-identical and the existing landing/modal designs were preserved. This is not a verification of factual GIS output or service readiness.
+
+
+Dataset/version selection and its remaining AOI/model gates are documented in [DATA_SELECTION.md](DATA_SELECTION.md). The shared catalogue revision is now part of the assistant selection scope; metadata refresh requests can explicitly bypass the browser cache.

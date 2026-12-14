@@ -46,7 +46,7 @@ it('renders no_path as a distinct result and preserves literal source content sa
 });
 it('rejects incomplete successful answers rather than displaying them', async () => {
   view(vi.fn<typeof fetch>().mockResolvedValue(reply({ data: { answer: 'UNVERIFIED' } }))); await send();
-  await screen.findByText('The service returned an incomplete response. No verified answer is available.'); expect(screen.queryByText('UNVERIFIED')).toBeNull();
+  await screen.findByText('The service returned an incomplete response. No verified result is available.'); expect(screen.queryByText('UNVERIFIED')).toBeNull();
 });
 it('cancels in-flight work and prevents duplicate submissions', async () => {
   const pending = deferred<Response>(); const fetchImpl = vi.fn<typeof fetch>().mockReturnValue(pending.promise); view(fetchImpl);
@@ -68,4 +68,13 @@ it('closes with Escape/cancel and restores background scrolling', async () => {
   const { onClose, rerender, renderView } = view(vi.fn<typeof fetch>()); expect(document.body.style.overflow).toBe('hidden');
   fireEvent(screen.getByRole('dialog'), new Event('cancel', { cancelable: true })); expect(onClose).toHaveBeenCalledTimes(1);
   rerender(renderView({ open: false })); expect(document.body.style.overflow).toBe('');
+});
+
+it('invalidates an answer when the outer dataset-selection scope changes', async () => {
+  const pending = deferred<Response>(); const fetchImpl = vi.fn<typeof fetch>().mockReturnValue(pending.promise);
+  const { rerender, renderView } = view(fetchImpl, { selectionScope: 'metadata-v1' }); await send();
+  rerender(renderView({ selectionScope: 'metadata-v2' }));
+  await act(async () => { pending.resolve(reply(chatResult('STALE_SELECTION_ANSWER'))); });
+  expect(screen.queryByText('STALE_SELECTION_ANSWER')).toBeNull();
+  expect(screen.getByRole('heading', { name: 'How can I help?' })).toBeTruthy();
 });
