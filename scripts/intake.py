@@ -1,6 +1,10 @@
 """Audit the pinned local package and prepare reversible, private derivatives."""
 
-import csv, hashlib, io, json, zipfile
+import csv
+import hashlib
+import io
+import json
+import zipfile
 from pathlib import Path
 
 raw = Path("data/raw")
@@ -94,28 +98,28 @@ def osm():
             else {"type": "LineString", "coordinates": coords}
         )
         features.append(
-            dict(
-                type="Feature",
-                id=f"way/{i['id']}",
-                properties=dict(
-                    osm_id=i["id"],
-                    timestamp=i["timestamp"],
-                    tags=tags,
-                    nodes=i["nodes"],
-                ),
-                geometry=geom,
-            )
+            {
+                "type": "Feature",
+                "id": f"way/{i['id']}",
+                "properties": {
+                    "osm_id": i["id"],
+                    "timestamp": i["timestamp"],
+                    "tags": tags,
+                    "nodes": i["nodes"],
+                },
+                "geometry": geom,
+            }
         )
-    save("osm.geojson", dict(type="FeatureCollection", features=features))
+    save("osm.geojson", {"type": "FeatureCollection", "features": features})
     save(
         "snapshot.json",
-        dict(
-            url=(raw / "map.url").read_text().strip(),
-            sha256=digest(blob),
-            attribution="© OpenStreetMap contributors ODbL 1.0",
-            rejected=rejected,
-            count=len(features),
-        ),
+        {
+            "url": (raw / "map.url").read_text().strip(),
+            "sha256": digest(blob),
+            "attribution": "© OpenStreetMap contributors ODbL 1.0",
+            "rejected": rejected,
+            "count": len(features),
+        },
     )
     return features
 

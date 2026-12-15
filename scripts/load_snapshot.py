@@ -1,10 +1,13 @@
 """One transaction, one fresh database. Never promote evidence during import."""
 
-import os, json
-from datetime import datetime, timezone
+import json
+import os
+from datetime import UTC, datetime
+
 import psycopg
 from psycopg.types.json import Jsonb
-from scripts.intake import raw, manifest, save, digest, intake, osm
+
+from scripts.intake import digest, intake, manifest, osm, raw, save
 
 
 def load(c):
@@ -29,23 +32,37 @@ def load(c):
             p for p in raw.glob(source["id"] + "-*") if p.suffix in (".pdf", ".pptx")
         ]
         sha = digest(files[0].read_bytes()) if len(files) == 1 else None
-        metadata = dict(
-            locator=source["locator"],
-            observation_period_raw=period,
-            report_year=2024 if year == 2025 else None,
+        retrieved = (
+            datetime.fromtimestamp(files[0].stat().st_mtime, UTC)
+            if sha and key != "NAJ2024"
+            else None
         )
+        metadata = {
+            "locator": source["locator"],
+            "observation_period_raw": period,
+            "report_year": 2024 if year == 2025 else None,
+        }
         register.append(
             dict(
                 **source,
                 sha256=sha,
+                retrieved_at=retrieved.isoformat() if retrieved else None,
                 publication_year=year,
                 dates=metadata,
                 license="Unconfirmed",
             )
         )
         c.execute(
-            """INSERT INTO geofix.source_document VALUES(%s,%s,%s,%s,'research','Unconfirmed',%s,NULL,%s)""",
-            (key, source["title"], source["url"], sha, year, Jsonb(metadata)),
+            """INSERT INTO geofix.source_document VALUES(%s,%s,%s,%s,'research','Unconfirmed',%s,%s,%s)""",
+            (
+                key,
+                source["title"],
+                source["url"],
+                sha,
+                year,
+                retrieved,
+                Jsonb(metadata),
+            ),
         )
     save("research.json", register)
     for n, r in enumerate(records):
@@ -117,7 +134,7 @@ def load(c):
         (
             (raw / "map.url").read_text().strip(),
             sha,
-            datetime.fromtimestamp((raw / "map.json").stat().st_mtime, timezone.utc),
+            datetime.fromtimestamp((raw / "map.json").stat().st_mtime, UTC),
         ),
     )
     with c.cursor() as cur:

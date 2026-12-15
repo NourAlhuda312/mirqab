@@ -1,14 +1,13 @@
 """Run with the QGIS Python launcher from the repository root."""
 
-from pathlib import Path
 import json
+from pathlib import Path
+
 from qgis.core import (
     QgsApplication,
-    QgsGeometry,
-    QgsCoordinateTransform,
     QgsCoordinateReferenceSystem,
+    QgsCoordinateTransform,
     QgsProject,
-    QgsFeature,
 )
 
 app = QgsApplication([], False)
