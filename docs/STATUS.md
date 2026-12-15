@@ -1,5 +1,7 @@
 # Current implementation status
 
+Branch update for review: see the [archive audit](DATA_AUDIT.md) and [opt-in services and verification record](SERVICES.md). The table below describes the original scaffold and default HTTP application. The adapter and migrations are separate from that default.
+
 | Component | Available now | Pending |
 |---|---|---|
 | Interface | Interactive concept landing page, full Arabic/English interface modes, persistent language selection, Cairo/Montserrat fonts, responsive navigation, labeled previews, validated API client, explicit dataset/version metadata states and separate gated service-map viewer; three-stop observation draft/review form | Approved dataset/AOI binding, real service data, basemap provider and full accessibility review |
