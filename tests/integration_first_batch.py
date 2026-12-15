@@ -1,0 +1,156 @@
+"""Opt-in database review. Run explicitly; never uses the user's normal DSNs."""
+import json
+import os
+from copy import deepcopy
+from pathlib import Path
+from uuid import uuid4
+
+import psycopg
+import pytest
+from fastapi.testclient import TestClient
+
+from backend.app.main import app
+from shared.validation import ROOT, validate
+from tests.first_batch_support import build_review_app, domain_types, read_state
+
+EXAMPLES=json.loads((ROOT/'tests/fixtures/requests.json').read_text(encoding='utf-8'))
+
+
+@pytest.fixture(scope='module')
+def runtime():
+    if not os.getenv('MIRQAB_FIRST_BATCH_STATE'):
+        pytest.skip('Explicit private first-batch review runtime required')
+    return read_state()
+
+
+@pytest.fixture(scope='module')
+def synthetic(runtime):
+    """All fabricated geometry and writes stay in the dedicated contract-test DB."""
+    token=uuid4().hex[:12]
+    dataset='TEST_ONLY_DATASET_'+token;version='TEST_ONLY_VERSION_'+token
+    source='TEST_ONLY_SOURCE_'+token;other='TEST_ONLY_OTHER_SOURCE_'+token
+    aoi='TEST_ONLY_AOI_'+token
+    with psycopg.connect(runtime['owner_dsns']['mirqab_contract_tests']) as c:
+        c.execute("insert into geofix.dataset(dataset_id,version,label,state,record_count,accepted_at,accepted_by) values(%s,%s,'SYNTHETIC TEST ONLY','historical',2,now(),'synthetic_test_only')",(dataset,version))
+        for source_id in [source,other]:
+            c.execute("insert into geofix.source_document(source_id,title,source_kind,license_status) values(%s,'SYNTHETIC TEST ONLY','research','synthetic_test_only')",(source_id,))
+        c.execute("insert into geofix.study_area values(%s,%s,'TEST_ONLY_AOI_VERSION','reviewed','{\"synthetic_test_only\":true}',ST_Multi(ST_MakeEnvelope(0,0,1,1,4326)))",(aoi,dataset))
+        for n in [1,2]:
+            c.execute("insert into geofix.asset(asset_id,dataset_id,source_id,asset_type,name_raw,geometry_state,geom,raw_payload) values(%s,%s,%s,'road','SYNTHETIC TEST ONLY','verified',ST_GeomFromText('LINESTRING(0 0,0.001 0)',4326),'{\"synthetic_test_only\":true}')",(f'TEST_ONLY_ASSET_{token}_{n}',dataset,source))
+        # The other source exists but has no association with this dataset.
+    client=TestClient(build_review_app(runtime,dataset='contracts',enabled=('list_datasets','search_assets','create_observation')))
+    return {'client':client,'dataset':dataset,'version':version,'source':source,'other_source':other,'aoi':aoi}
+
+
+def payload(synthetic):
+    value=deepcopy(EXAMPLES['create_observation'])
+    value.update(observation_id='TEST_ONLY_REVIEW_'+uuid4().hex,dataset_id=synthetic['dataset'],source_id=synthetic['source'],
+        source_locator='SYNTHETIC TEST ONLY',verification_status='synthetic_test_only',
+        raw_payload={'synthetic_test_only':True})
+    return value
+
+
+def test_real_catalogue_through_http_matches_imported_source_and_preserves_review_gates(runtime):
+    client=TestClient(build_review_app(runtime))
+    response=client.get('/v1/datasets')
+    assert response.status_code==200
+    validate('DatasetResult',response.json())
+    assert response.json()['datasets']==[{'dataset_id':'history','version':runtime['source_sha256'],'state':'historical','record_count':146,'source_ids':['NAJ2021','NAJ2024','RAB2018']}]
+    with psycopg.connect(runtime['owner_dsns']['mirqab_catalog_review']) as c:
+        assert c.execute('select count(*) from geofix.staging_record').fetchone()[0]==146
+        assert c.execute('select count(*) from geofix.historical_assessment').fetchone()[0]==130
+        assert c.execute('select count(*) from geofix.observation where geom is null').fetchone()[0]==16
+        assert c.execute('select count(*) from geofix.study_area').fetchone()[0]==0
+        assert c.execute('select count(*) from geofix.dataset where accepted_at is not null').fetchone()[0]==0
+
+
+def test_review_catalogue_identity_cannot_write_and_normal_app_stays_unconfigured(runtime):
+    with psycopg.connect(runtime['app_dsns']['catalog']) as c:
+        assert c.execute("select has_table_privilege(current_user,'geofix.dataset','INSERT')").fetchone()[0] is False
+        assert c.execute("select has_table_privilege(current_user,'geofix.pending_observation','INSERT')").fetchone()[0] is False
+        assert c.execute('show transaction_read_only').fetchone()[0]=='on'
+        assert c.execute("select has_database_privilege('mirqab_contract_app','mirqab_catalog_review','CONNECT')").fetchone()[0] is False
+    assert TestClient(app).get('/v1/datasets').status_code==501
+
+
+def test_only_catalogue_is_enabled_on_the_real_snapshot_profile(runtime):
+    client=TestClient(build_review_app(runtime))
+    for operation in ['search_assets','create_observation']:
+        route='/v1/assets/search' if operation=='search_assets' else '/v1/observations'
+        response=client.post(route,json=EXAMPLES[operation])
+        assert response.status_code==501 and response.json()['error']['code']=='NOT_IMPLEMENTED'
+
+
+def test_unaccepted_real_snapshot_search_is_data_not_ready_instead_of_empty_success(runtime):
+    client=TestClient(build_review_app(runtime,enabled=('list_datasets','search_assets')))
+    value={**EXAMPLES['search_assets'],'dataset_version':runtime['source_sha256'],'aoi_id':'UNAPPROVED_REVIEW_AREA'}
+    response=client.post('/v1/assets/search',json=value)
+    assert response.status_code==503 and response.json()['error']['code']=='DATA_NOT_READY'
+
+
+def test_database_submission_commits_exact_source_text_to_pending_table(runtime,synthetic):
+    value=payload(synthetic)
+    value.update(source_station_raw='  0+050 → 0+075  ',source_direction_raw=' TEST_ONLY_DIRECTION ',chainage_start_m=0,chainage_end_m=25)
+    response=synthetic['client'].post('/v1/observations',json=value)
+    assert response.status_code==200
+    validate('ObservationResult',response.json())
+    assert response.json()['state']=='pending_review'
+    with psycopg.connect(runtime['owner_dsns']['mirqab_contract_tests']) as c:
+        assert c.execute('select payload from geofix.pending_observation where observation_id=%s',(value['observation_id'],)).fetchone()[0]==value
+        assert c.execute('select count(*) from geofix.observation where observation_id=%s',(value['observation_id'],)).fetchone()[0]==0
+
+
+def test_duplicate_submission_is_rejected_without_inserting_a_second_row(runtime,synthetic):
+    value=payload(synthetic)
+    first=synthetic['client'].post('/v1/observations',json=value)
+    second=synthetic['client'].post('/v1/observations',json=value)
+    assert first.status_code==200
+    assert second.status_code==422 and second.json()['error']['code']=='INVALID_ARGUMENT'
+    with psycopg.connect(runtime['owner_dsns']['mirqab_contract_tests']) as c:
+        assert c.execute('select count(*) from geofix.pending_observation where observation_id=%s',(value['observation_id'],)).fetchone()[0]==1
+
+
+def test_unknown_reference_failure_rolls_back_without_pending_row(runtime,synthetic):
+    value=payload(synthetic);value['source_id']='TEST_ONLY_NONEXISTENT_SOURCE'
+    response=synthetic['client'].post('/v1/observations',json=value)
+    assert response.status_code==422 and response.json()['error']['code']=='INVALID_ARGUMENT'
+    with psycopg.connect(runtime['owner_dsns']['mirqab_contract_tests']) as c:
+        assert c.execute('select count(*) from geofix.pending_observation where observation_id=%s',(value['observation_id'],)).fetchone()[0]==0
+
+
+def test_native_xy_unlocated_form_payload_should_be_accepted(synthetic):
+    value=payload(synthetic);value.update(source_x=250000,source_y=170000)
+    validate('Observation',value)
+    assert synthetic['client'].post('/v1/observations',json=value).status_code==200
+
+
+@pytest.mark.xfail(strict=True,reason='REVIEW-GAP-01: form permits optional independent/equal chainage values; domain requires a strictly increasing pair')
+@pytest.mark.parametrize('end',[None,0],ids=['partial-pair','equal-endpoints'])
+def test_schema_valid_partial_chainage_should_match_form_behavior(synthetic,end):
+    value=payload(synthetic);value.update(chainage_start_m=0,chainage_end_m=end)
+    validate('Observation',value)
+    assert synthetic['client'].post('/v1/observations',json=value).status_code==200
+
+
+@pytest.mark.xfail(strict=True,reason='REVIEW-GAP-02: existing source_id is not checked for membership in the submitted dataset')
+def test_source_outside_dataset_should_not_be_accepted(synthetic):
+    value=payload(synthetic);value['source_id']=synthetic['other_source']
+    assert synthetic['client'].post('/v1/observations',json=value).status_code==422
+
+
+def test_synthetic_search_returns_schema_valid_result(synthetic):
+    value={'dataset_version':synthetic['version'],'aoi_id':synthetic['aoi'],'include_historical':True,'limit':200}
+    response=synthetic['client'].post('/v1/assets/search',json=value)
+    assert response.status_code==200
+    validate('SearchResult',response.json())
+    assert len(response.json()['data']['features']['features'])==2
+    assert response.json()['provenance']['dataset_version']==synthetic['version']
+
+
+@pytest.mark.xfail(strict=True,reason='REVIEW-GAP-03: truncated search always reports next_cursor null and no partial-result warning')
+def test_truncated_search_should_not_look_complete(synthetic):
+    value={'dataset_version':synthetic['version'],'aoi_id':synthetic['aoi'],'include_historical':True,'limit':1}
+    response=synthetic['client'].post('/v1/assets/search',json=value)
+    assert response.status_code==200
+    result=response.json()
+    assert result['data']['next_cursor'] is not None or any('partial' in warning.lower() or 'truncat' in warning.lower() for warning in result['warnings'])
