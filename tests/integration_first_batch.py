@@ -39,7 +39,17 @@ def synthetic(runtime):
             c.execute("insert into geofix.asset(asset_id,dataset_id,source_id,asset_type,name_raw,geometry_state,geom,raw_payload) values(%s,%s,%s,'road','SYNTHETIC TEST ONLY','verified',ST_GeomFromText('LINESTRING(0 0,0.001 0)',4326),'{\"synthetic_test_only\":true}')",(f'TEST_ONLY_ASSET_{token}_{n}',dataset,source))
         # The other source exists but has no association with this dataset.
     client=TestClient(build_review_app(runtime,dataset='contracts',enabled=('list_datasets','search_assets','create_observation')))
-    return {'client':client,'dataset':dataset,'version':version,'source':source,'other_source':other,'aoi':aoi}
+    try:
+        yield {'client':client,'dataset':dataset,'version':version,'source':source,'other_source':other,'aoi':aoi}
+    finally:
+        client.close()
+        # Remove only this fixture's UUID-scoped synthetic rows, never catalogue data.
+        with psycopg.connect(runtime['owner_dsns']['mirqab_contract_tests']) as c:
+            members=c.execute('select source_id from geofix.staging_record where dataset_id=%s union select source_id from geofix.asset where dataset_id=%s union select source_id from geofix.observation where dataset_id=%s',(dataset,dataset,dataset)).fetchall()
+            for table in ('pending_observation','observation','asset','study_area','staging_record'):
+                c.execute(f'delete from geofix.{table} where dataset_id=%s',(dataset,))
+            c.execute('delete from geofix.dataset where dataset_id=%s',(dataset,))
+            c.execute('delete from geofix.source_document where source_id=any(%s)',([source,other]+[r[0] for r in members],))
 
 
 def payload(synthetic):
@@ -204,11 +214,16 @@ def test_source_from_another_snapshot_cannot_bootstrap_an_empty_dataset(runtime,
     dataset='TEST_ONLY_EMPTY_'+uuid4().hex
     with psycopg.connect(runtime['owner_dsns']['mirqab_contract_tests']) as c:
         c.execute("insert into geofix.dataset(dataset_id,version,label,state,record_count) values(%s,%s,'SYNTHETIC TEST ONLY','historical',0)",(dataset,dataset+'_VERSION'))
-    value=payload(synthetic);value['dataset_id']=dataset
-    # This source is valid and associated with the other (original) dataset.
-    assert synthetic['client'].post('/v1/observations',json=value).status_code==422
-    assert synthetic['client'].post('/v1/observations',json=value).status_code==422
-    catalogue=synthetic['client'].get('/v1/datasets').json()['datasets']
-    assert next(d['source_ids'] for d in catalogue if d['dataset_id']==dataset)==[]
-    with psycopg.connect(runtime['owner_dsns']['mirqab_contract_tests']) as c:
-        assert c.execute('select count(*) from geofix.pending_observation where dataset_id=%s',(dataset,)).fetchone()[0]==0
+    try:
+        value=payload(synthetic);value['dataset_id']=dataset
+        # This source is valid and associated with the other (original) dataset.
+        assert synthetic['client'].post('/v1/observations',json=value).status_code==422
+        assert synthetic['client'].post('/v1/observations',json=value).status_code==422
+        catalogue=synthetic['client'].get('/v1/datasets').json()['datasets']
+        assert next(d['source_ids'] for d in catalogue if d['dataset_id']==dataset)==[]
+        with psycopg.connect(runtime['owner_dsns']['mirqab_contract_tests']) as c:
+            assert c.execute('select count(*) from geofix.pending_observation where dataset_id=%s',(dataset,)).fetchone()[0]==0
+    finally:
+        with psycopg.connect(runtime['owner_dsns']['mirqab_contract_tests']) as c:
+            c.execute('delete from geofix.pending_observation where dataset_id=%s',(dataset,))
+            c.execute('delete from geofix.dataset where dataset_id=%s',(dataset,))
