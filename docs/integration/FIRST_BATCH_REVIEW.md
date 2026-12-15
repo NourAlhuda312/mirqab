@@ -1,14 +1,14 @@
 # First-batch integration review — 15 December 2026
 
-**`list_datasets` is connected to the pinned domain implementation and a real imported historical catalogue in an isolated review environment. Search and submission remain disabled on that environment's HTTP profile.** Three compatibility findings require coordination before enabling them.
+**`list_datasets` is connected to the merged domain implementation and a real imported historical catalogue in an isolated review environment. Search and submission remain disabled on that environment's HTTP profile.** Source-membership and partial-search findings are fixed and covered by explicit database tests. Chainage semantics and the other readiness gates below remain unresolved.
 
 ## Reviewed revisions and isolation
 
 - UI/HTTP base: `7389f3f0f81e6a68f9bd5ec338e6c28daede62d8` (`feat/NourAl-Huda-workspace`).
 - Domain snapshot: `0989bae178af36cdacc114a309654948ef4cd3f4` (`feat/badri-gis-services`).
-- Review branch: `integration/NourAl-Huda-badri-first-batch`, created from the UI/HTTP base, not merged with the domain branch or `main`.
-- The six shared protocol/validation/schema files are identical between these revisions. No shared contract, source domain file, project migration, dependency declaration or frontend implementation was changed.
-- A private Git archive of the domain revision is hash-checked before loading. The opt-in review factory extends module lookup only inside its process and verifies that the actual domain modules came from that frozen copy. It does not copy `shared/domain.py` or domain implementations into this branch. This is a temporary review composition, not a production packaging decision.
+- Review branch: `integration/NourAl-Huda-badri-first-batch`, created from the UI/HTTP base. The reviewed domain revision was subsequently merged here in `210ab04`; neither `main` nor either contributor's feature branch was merged or modified.
+- The six shared protocol/validation/schema files are identical between the original revisions and remain unchanged. The follow-up changes domain implementation and review tests only; migrations, dependency declarations and frontend design/implementation remain unchanged.
+- The original private Git archive is still hash-checked as baseline evidence. After the merge, the opt-in review factory verifies that domain modules come from this checkout, so tests exercise the corrections rather than the frozen original source. The catalogue remains the only HTTP-enabled operation in the prepared review server. This explicit factory is not production service composition.
 - A new PostgreSQL cluster was initialized on loopback in a dedicated runtime directory. No existing PostgreSQL service/database was used. Only the pinned `001_core.sql` and `002_review.sql` were applied, unchanged, to this private cluster. This does not approve their application to the project database.
 
 ## Actual catalogue result
@@ -41,19 +41,21 @@ Decide the intended point/section semantics together. Align the form, service an
 
 Reference: [domain submission checks](https://github.com/NourAlhuda312/mirqab/blob/0989bae178af36cdacc114a309654948ef4cd3f4/backend/app/adapter.py).
 
-### REVIEW-GAP-02 — source/dataset membership is not enforced (write blocker)
+### REVIEW-GAP-02 — source/dataset membership (fixed on integration branch)
 
 A synthetic source document existed but was not part of the submitted dataset's registered records/assets. `create_observation` nevertheless accepted the payload and committed a pending row because the database checks the dataset and source foreign keys independently. The UI's source choices do not replace server-side integrity validation.
 
-Agree on the source-to-dataset association, including empty datasets and multiple snapshots, then enforce it in the implementation and any reviewed database constraint/registry change. No association table, shared schema or domain code was changed in this review.
+The correction reuses exactly the catalogue's existing source association: the union of staging, asset and observation sources for the selected `dataset_id`. One SQL insert-select checks that association and inserts the pending payload in the same statement; no association means HTTP 422 and no inserted row. Pending submissions cannot register sources. Empty datasets fail closed, and a source registered only in another dataset is rejected. The implementation uses the insert row count, preserving the existing insert-only pending-table privilege.
+
+This does not invent an association registry or modify schema/migrations. A new source for an empty dataset requires an agreed onboarding process. Observation requests carry `dataset_id`, not `dataset_version`; the existing model has one version per dataset ID. The correction cannot detect a client using stale metadata after an administrator replaces that ID's snapshot. Immutable snapshot identifiers/version binding and database-level constraints remain separate coordinated decisions.
 
 Reference: [submission implementation](https://github.com/NourAlhuda312/mirqab/blob/0989bae178af36cdacc114a309654948ef4cd3f4/backend/app/adapter.py), [pending table proposal](https://github.com/NourAlhuda312/mirqab/blob/0989bae178af36cdacc114a309654948ef4cd3f4/database/migrations/002_review.sql).
 
-### REVIEW-GAP-03 — truncated asset search looks complete
+### REVIEW-GAP-03 — truncated asset search (fixed on integration branch)
 
 With two eligible synthetic assets and `limit: 1`, search returned one feature, `next_cursor: null`, and no partial-result warning. The frontend cannot distinguish this truncated result from an exhausted result. The current request has no cursor field, so this is not a reason to invent pagination or another endpoint.
 
-The domain implementation can detect a remaining row and report a clear partial-result warning using the existing `warnings` field, pending agreement on cursor behavior. No search implementation or shared contract was changed here.
+The correction fetches at most `limit + 1` matches, detects an additional match, and returns only `limit` features and their citations with an explicit partial-result warning. Exactly-full, under-limit and empty results do not get that warning. `next_cursor` stays null because no continuation contract exists. The existing map panel already renders `warnings`; a regression test covers this case with a null cursor. No new endpoint, schema field or design change was introduced.
 
 Reference: [spatial search](https://github.com/NourAlhuda312/mirqab/blob/0989bae178af36cdacc114a309654948ef4cd3f4/gis/services.py).
 
@@ -70,14 +72,14 @@ Reference: [spatial search](https://github.com/NourAlhuda312/mirqab/blob/0989bae
 
 | Check | Result |
 |---|---|
-| Normal Python suite on review branch | **89 passed** (78 baseline + 11 bridge checks) |
-| Explicit PostgreSQL integration review | **9 passed, 4 strict expected failures** representing the three findings above |
-| Frontend schema/test/build check | **169 passed**, build passed |
+| Normal Python suite after domain merge and fixes | **95 passed, 2 skipped** (the opt-in disposable-database suite is not configured in this run) |
+| Explicit PostgreSQL integration review | **23 passed, 2 strict expected failures**, both for unresolved chainage semantics |
+| Frontend schema/test/build check | **170 passed**, build passed |
 | Project integrity and pip dependency check | Passed |
 | Real browser catalogue request | HTTP 200; correct source metadata, no mocks |
 | Actual environment | PostgreSQL 14.24, PostGIS 3.6.1, pgRouting 4.0.0 |
 
-The four expected failures are review evidence, **not acceptance of those operations**. They remain `xfail(strict=True)` so a behavior change requires revisiting the documented expectation. They run only through the explicit integration-test command and never point at the user's normal DSNs. Fabricated geometry and test writes exist only in `mirqab_contract_tests`, separate from the real-source `mirqab_catalog_review` database. Joint QGIS, real corridor routing, embeddings and live model generation are outside this review and are not claimed as verified.
+The initial review had 9 passing cases and 4 expected failures. After these corrections, only the two chainage cases remain `xfail(strict=True)`, so a behavior change requires revisiting the documented expectation. This is **not acceptance of submission for real use**. The database cases run only through the explicit integration-test command and never point at the user's normal DSNs. Fabricated geometry and test writes exist only in `mirqab_contract_tests`, separate from the real-source `mirqab_catalog_review` database. Joint QGIS, real corridor routing, embeddings and live model generation are outside this review and are not claimed as verified.
 
 Existing Starlette/AnyIO deprecation and frontend bundle-size advisories remain. The independent environment's installed versions are recorded locally; no shared dependency baseline was edited.
 

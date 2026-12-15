@@ -17,6 +17,13 @@ from shared.domain import DomainError, check, operations
 from shared.validation import API_VERSION, validate
 
 
+# One association rule for catalogue display and submission. Pending submissions
+# never register a source; an empty dataset therefore cannot bootstrap itself.
+DATASET_SOURCES_SQL = """select source_id from geofix.staging_record where dataset_id=d.dataset_id
+      union select source_id from geofix.asset where dataset_id=d.dataset_id
+      union select source_id from geofix.observation where dataset_id=d.dataset_id"""
+
+
 def submit(c, a):
     for lo, hi in (
         ("latitude", "longitude"),
@@ -39,10 +46,17 @@ def submit(c, a):
     ):
         raise DomainError("INVALID_ARGUMENT", "Inconsistent observation")
     try:
-        c.execute(
-            "insert into geofix.pending_observation(observation_id,dataset_id,source_id,payload) values(%s,%s,%s,%s)",
-            (a["observation_id"], a["dataset_id"], a["source_id"], Jsonb(a)),
-        )
+        inserted = c.execute(
+            f"""insert into geofix.pending_observation(observation_id,dataset_id,source_id,payload)
+            select %s,%s,%s,%s where exists (
+              select 1 from geofix.dataset d where d.dataset_id=%s
+              and %s in ({DATASET_SOURCES_SQL})
+            )""",
+            (a["observation_id"], a["dataset_id"], a["source_id"], Jsonb(a),
+             a["dataset_id"], a["source_id"]),
+        ).rowcount
+        if inserted != 1:
+            raise DomainError("INVALID_ARGUMENT", "Source is not registered for dataset")
     except psycopg.IntegrityError:
         raise DomainError(
             "INVALID_ARGUMENT", "Invalid reference or duplicate submission"
@@ -51,10 +65,8 @@ def submit(c, a):
 
 
 def datasets(c):
-    return c.execute("""select dataset_id,version,state,record_count,array(
-      select source_id from geofix.staging_record where dataset_id=d.dataset_id
-      union select source_id from geofix.asset where dataset_id=d.dataset_id
-      union select source_id from geofix.observation where dataset_id=d.dataset_id order by 1
+    return c.execute(f"""select dataset_id,version,state,record_count,array(
+      {DATASET_SOURCES_SQL} order by 1
       ) source_ids from geofix.dataset d order by dataset_id limit 200""").fetchall()
 
 

@@ -132,10 +132,11 @@ def test_schema_valid_partial_chainage_should_match_form_behavior(synthetic,end)
     assert synthetic['client'].post('/v1/observations',json=value).status_code==200
 
 
-@pytest.mark.xfail(strict=True,reason='REVIEW-GAP-02: existing source_id is not checked for membership in the submitted dataset')
-def test_source_outside_dataset_should_not_be_accepted(synthetic):
+def test_source_outside_dataset_should_not_be_accepted(runtime,synthetic):
     value=payload(synthetic);value['source_id']=synthetic['other_source']
     assert synthetic['client'].post('/v1/observations',json=value).status_code==422
+    with psycopg.connect(runtime['owner_dsns']['mirqab_contract_tests']) as c:
+        assert c.execute('select count(*) from geofix.pending_observation where observation_id=%s',(value['observation_id'],)).fetchone()[0]==0
 
 
 def test_synthetic_search_returns_schema_valid_result(synthetic):
@@ -175,3 +176,39 @@ def test_empty_search_is_not_reported_as_partial(runtime,synthetic):
     assert result['status']=='insufficient_evidence'
     assert result['data']['features']['features']==[] and result['citations']==[]
     assert result['warnings']==[] and result['data']['next_cursor'] is None
+
+
+@pytest.mark.parametrize('association',['staging_record','asset','observation'])
+def test_each_catalogued_source_association_allows_submission(runtime,synthetic,association):
+    token=uuid4().hex
+    source='TEST_ONLY_MEMBER_'+token
+    with psycopg.connect(runtime['owner_dsns']['mirqab_contract_tests']) as c:
+        c.execute("insert into geofix.source_document(source_id,title,source_kind,license_status) values(%s,'SYNTHETIC TEST ONLY','research','synthetic_test_only')",(source,))
+        if association=='staging_record':
+            c.execute("insert into geofix.staging_record(dataset_id,source_id,source_locator,raw_payload,validation_state) values(%s,%s,'TEST ONLY','{}','unreviewed')",(synthetic['dataset'],source))
+        elif association=='asset':
+            c.execute("insert into geofix.asset(asset_id,dataset_id,source_id,asset_type,geometry_state,geom,raw_payload) values(%s,%s,%s,'road','candidate',ST_GeomFromText('LINESTRING(0 0,0.001 0)',4326),'{}')",('TEST_ONLY_ASSET_'+token,synthetic['dataset'],source))
+        else:
+            c.execute("insert into geofix.observation(observation_id,dataset_id,source_id,source_locator,georeference_status,verification_status,date_precision,raw_payload) values(%s,%s,%s,'TEST ONLY','unlocated','synthetic_test_only','unknown','{}')",('TEST_ONLY_OBS_'+token,synthetic['dataset'],source))
+    value=payload(synthetic);value['source_id']=source
+    catalogue=synthetic['client'].get('/v1/datasets').json()['datasets']
+    assert source in next(d['source_ids'] for d in catalogue if d['dataset_id']==synthetic['dataset'])
+    response=synthetic['client'].post('/v1/observations',json=value)
+    assert response.status_code==200
+    assert response.json()['state']=='pending_review'
+    with psycopg.connect(runtime['owner_dsns']['mirqab_contract_tests']) as c:
+        assert c.execute('select payload from geofix.pending_observation where observation_id=%s',(value['observation_id'],)).fetchone()[0]==value
+
+
+def test_source_from_another_snapshot_cannot_bootstrap_an_empty_dataset(runtime,synthetic):
+    dataset='TEST_ONLY_EMPTY_'+uuid4().hex
+    with psycopg.connect(runtime['owner_dsns']['mirqab_contract_tests']) as c:
+        c.execute("insert into geofix.dataset(dataset_id,version,label,state,record_count) values(%s,%s,'SYNTHETIC TEST ONLY','historical',0)",(dataset,dataset+'_VERSION'))
+    value=payload(synthetic);value['dataset_id']=dataset
+    # This source is valid and associated with the other (original) dataset.
+    assert synthetic['client'].post('/v1/observations',json=value).status_code==422
+    assert synthetic['client'].post('/v1/observations',json=value).status_code==422
+    catalogue=synthetic['client'].get('/v1/datasets').json()['datasets']
+    assert next(d['source_ids'] for d in catalogue if d['dataset_id']==dataset)==[]
+    with psycopg.connect(runtime['owner_dsns']['mirqab_contract_tests']) as c:
+        assert c.execute('select count(*) from geofix.pending_observation where dataset_id=%s',(dataset,)).fetchone()[0]==0
