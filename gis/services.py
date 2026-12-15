@@ -63,8 +63,14 @@ def spatial(c, op, a, dataset):
             from geofix.asset x join geofix.study_area b using(dataset_id) join geofix.source_document s using(source_id)
             where x.dataset_id=%s and b.aoi_id=%s and x.geometry_state='verified'
             and ST_Intersects(b.geom,x.geom) order by asset_id limit %s""",
-                (*scope, a["limit"]),
+                (*scope, a["limit"] + 1),
             ).fetchall()
+            if len(rows) > a["limit"]:
+                warnings.append(
+                    "Partial search result: additional matching assets were omitted by the limit. "
+                    "Loading further pages is not available yet."
+                )
+                rows = rows[: a["limit"]]
         else:
             anchor = c.execute(
                 """select observation_id from geofix.observation x join geofix.study_area b using(dataset_id)

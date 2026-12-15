@@ -23,7 +23,7 @@ def runtime():
     return read_state()
 
 
-@pytest.fixture(scope='module')
+@pytest.fixture
 def synthetic(runtime):
     """All fabricated geometry and writes stay in the dedicated contract-test DB."""
     token=uuid4().hex[:12]
@@ -147,10 +147,31 @@ def test_synthetic_search_returns_schema_valid_result(synthetic):
     assert response.json()['provenance']['dataset_version']==synthetic['version']
 
 
-@pytest.mark.xfail(strict=True,reason='REVIEW-GAP-03: truncated search always reports next_cursor null and no partial-result warning')
-def test_truncated_search_should_not_look_complete(synthetic):
-    value={'dataset_version':synthetic['version'],'aoi_id':synthetic['aoi'],'include_historical':True,'limit':1}
+@pytest.mark.parametrize('limit,partial',[(1,True),(2,False),(3,False),(200,False)])
+@pytest.mark.parametrize('historical',[False,True])
+def test_search_limit_warns_only_when_additional_matches_exist(synthetic,limit,partial,historical):
+    value={'dataset_version':synthetic['version'],'aoi_id':synthetic['aoi'],'include_historical':historical,'limit':limit}
     response=synthetic['client'].post('/v1/assets/search',json=value)
     assert response.status_code==200
     result=response.json()
-    assert result['data']['next_cursor'] is not None or any('partial' in warning.lower() or 'truncat' in warning.lower() for warning in result['warnings'])
+    validate('SearchResult',result)
+    features=result['data']['features']['features']
+    assert len(features)==min(limit,2)
+    assert len(result['citations'])==len(features)
+    assert [f['id'] for f in features]==sorted(f['id'] for f in features)
+    assert [r['locator'] for r in result['citations']]==[f['id'] for f in features]
+    assert result['data']['next_cursor'] is None
+    assert any('partial' in warning.lower() for warning in result['warnings']) is partial
+
+
+def test_empty_search_is_not_reported_as_partial(runtime,synthetic):
+    aoi='TEST_ONLY_EMPTY_AOI_'+uuid4().hex
+    with psycopg.connect(runtime['owner_dsns']['mirqab_contract_tests']) as c:
+        c.execute("insert into geofix.study_area values(%s,%s,'TEST ONLY','reviewed','{}',ST_Multi(ST_MakeEnvelope(2,2,3,3,4326)))",(aoi,synthetic['dataset']))
+    response=synthetic['client'].post('/v1/assets/search',json={'dataset_version':synthetic['version'],'aoi_id':aoi,'include_historical':False,'limit':1})
+    assert response.status_code==200
+    result=response.json()
+    validate('SearchResult',result)
+    assert result['status']=='insufficient_evidence'
+    assert result['data']['features']['features']==[] and result['citations']==[]
+    assert result['warnings']==[] and result['data']['next_cursor'] is None

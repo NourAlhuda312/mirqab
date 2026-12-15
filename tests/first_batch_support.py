@@ -64,17 +64,11 @@ def read_state():
 
 
 def domain_types(state):
-    """Read the frozen domain modules without merging files into either branch."""
-    source = Path(state['badri_root'])
-    for name in ('backend.app','shared','gis','routing','rag','ai_engine','scripts'):
-        module = importlib.import_module(name)
-        location = str(source.joinpath(*name.split('.')))
-        if location not in module.__path__:
-            module.__path__.append(location)
+    """Exercise the merged checkout; retain the hashed snapshot as audit evidence."""
     for name in ('backend.app.adapter','shared.domain','gis.services','ai_engine.cache','rag.evidence','routing.path'):
         module=importlib.import_module(name)
-        if Path(module.__file__).resolve()!=source.joinpath(*name.split('.')).with_suffix('.py').resolve():
-            raise RuntimeError('A domain module was loaded outside the pinned review snapshot')
+        if Path(module.__file__).resolve()!=ROOT.joinpath(*name.split('.')).with_suffix('.py').resolve():
+            raise RuntimeError('A domain module was loaded outside the merged review checkout')
     services = importlib.import_module('backend.app.adapter').Services
     failure = importlib.import_module('shared.domain').DomainError
     return services, failure
