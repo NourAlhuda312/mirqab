@@ -61,8 +61,9 @@ def config():
 
 @lru_cache(maxsize=1)
 def encoder(model, revision):
+    import torch
     from sentence_transformers import SentenceTransformer
-
+    torch.set_num_threads(4)
     return SentenceTransformer(
         model, revision=revision, local_files_only=True, trust_remote_code=False
     )
@@ -100,6 +101,8 @@ def index_reviewed(c, dataset, corpus, source, locator, text, evidence_class):
 
 
 def retrieve(c, a, dataset):
+    if os.getenv('MIRQAB_RAG_MODE')=='lexical':
+        return retrieve_lexical(c,a,dataset)
     model, rev, dim = config()
     try:
         threshold = float(os.environ["MIRQAB_MIN_SIMILARITY"])
@@ -141,3 +144,21 @@ def retrieve(c, a, dataset):
         [p["citation"] for p in passages],
         ["Historical evidence only"],
     )
+
+
+def retrieve_lexical(c,a,dataset):
+    # Explicit offline retrieval. This does not claim semantic/vector similarity.
+    stop={'what','is','the','of','a','an','for','in','and','how','are','show','me',
+          'ما','هي','هو','في','عن','من','على','كيف','شو','اعرض'}
+    terms=[word for word in re.findall(r'[^\W_]+',a['question'].lower()) if word not in stop]
+    query=' | '.join(terms)
+    rows=c.execute(f"""select p.passage_id chunk_id,p.text_content,p.locator,p.evidence_class,
+      {source_fields},ts_rank_cd(p.tokens,to_tsquery('simple',%s)) score
+      from geofix.document_passage p join geofix.source_document s using(source_id)
+      where p.dataset_id=%s and p.corpus_version=%s and p.tokens @@ to_tsquery('simple',%s)
+      order by score desc,p.passage_id limit %s""",(query,dataset,a['corpus_version'],query,a['top_k'])).fetchall() if query else []
+    passages=[{'chunk_id':r['chunk_id'],'text':r['text_content'],'citation':citation(r),
+               'retrieval_score':min(1.0,max(0.0,float(r['score'])))} for r in rows]
+    return ('completed' if passages else 'insufficient_evidence',{'passages':passages},
+            [p['citation'] for p in passages],
+            ['Historical evidence only','Offline full-text retrieval; semantic/vector retrieval is not active.'])

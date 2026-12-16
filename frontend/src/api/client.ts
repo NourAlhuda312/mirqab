@@ -16,7 +16,7 @@ export class ApiError extends Error {
   }
 }
 
-export type RequestOptions = { signal?: AbortSignal; timeoutMs?: number; cache?: RequestCache };
+export type RequestOptions = { signal?: AbortSignal; timeoutMs?: number; cache?: RequestCache; reviewerToken?: string };
 type ClientOptions = { baseUrl?: string; timeoutMs?: number; fetchImpl?: typeof fetch };
 type DefinitionName = keyof ApiSchemas;
 const defaultBase = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000';
@@ -57,7 +57,7 @@ export function createApiClient({ baseUrl = defaultBase, timeoutMs = 30_000, fet
         if (controller.signal.aborted) throw new ApiError(abortCode);
         const response = await fetchImpl(base + declaration.path, {
           method: declaration.method, signal: controller.signal, ...(options.cache ? { cache: options.cache } : {}), credentials: 'omit',
-          headers: { Accept: 'application/json', ...(declaration.input ? { 'Content-Type': 'application/json' } : {}) },
+          headers: { Accept: 'application/json', ...(options.reviewerToken ? { Authorization: `Bearer ${options.reviewerToken}` } : {}), ...(declaration.input ? { 'Content-Type': 'application/json' } : {}) },
           ...(declaration.input ? { body } : {}),
         });
         let payload: unknown;

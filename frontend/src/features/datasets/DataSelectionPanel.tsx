@@ -17,7 +17,7 @@ export function DataSelectionPanel({ selection }: { selection: DatasetSelection 
   const selectClass = 'min-h-11 min-w-0 w-full rounded-lg border border-line bg-white px-3 text-sm font-normal disabled:bg-cream disabled:text-muted';
   return <section aria-labelledby="data-selection-heading" className="max-w-2xl rounded-2xl border border-line bg-white p-5 shadow-[0_2px_5px_#233b3106]">
     <div className="flex flex-wrap items-center justify-between gap-2"><h2 id="data-selection-heading" className="font-bold text-forest">{t('Data selection')}</h2><button type="button" onClick={() => void load()} disabled={loading} className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-line px-3 text-sm font-semibold text-forest disabled:opacity-50">{t(loading ? 'Refreshing data sources…' : 'Refresh data sources')}</button></div>
-    <p className="mt-2 text-sm leading-6 text-muted">{t('Choose a source and version to inspect its availability. The dashboard and map remain design previews.')}</p>
+    <p className="mt-2 text-sm leading-6 text-muted">{t('Research settings for analysis and source entry. Public reporting opens the project map automatically.')}</p>
     <RequestFeedback state={state} className="mt-4 rounded-lg bg-cream p-3 text-sm leading-6 text-muted"/>
     <div className="mt-4 grid gap-4 sm:grid-cols-2">
       <label className="grid gap-1.5 text-sm font-semibold text-forest">{t('Dataset')}<select aria-label={t('Dataset')} className={selectClass} disabled={!valid || !selection.datasetIds.length} value={valid ? selection.datasetId : ''} onChange={event => selection.chooseDataset(event.target.value)}><option value="">{t('Choose a dataset…')}</option>{selection.datasetIds.map(id => <option key={id} value={id}>{id}</option>)}</select></label>
@@ -30,8 +30,10 @@ export function DataSelectionPanel({ selection }: { selection: DatasetSelection 
     </dl>}
     <label className="mt-4 flex min-h-11 items-center gap-2 text-sm text-forest"><input type="checkbox" disabled={!selected} checked={Boolean(selected && selection.includeHistorical)} onChange={event => selection.setIncludeHistorical(event.target.checked)}/>{t('Include historical evidence')}</label>
     <p className="text-xs leading-6 text-muted">{t('Including historical evidence does not make it a current observation.')}</p>
-    <label className="mt-4 grid gap-1.5 text-sm font-semibold text-forest">{t('Study area')}<select aria-label={t('Study area')} aria-describedby="study-area-explanation" disabled value="" className={selectClass}><option value="">{t('Awaiting approved study areas')}</option></select></label>
-    <p id="study-area-explanation" className="mt-2 text-xs leading-6 text-muted">{t('The service does not yet provide approved study-area choices or bounds.')}</p>
-    <p role="status" className="mt-4 rounded-lg border border-[#dfd4b8] bg-[#fbf4e2] px-3 py-2 text-sm leading-6 text-[#695329]">{t(readiness)}</p>
+    {selected && <RequestFeedback state={selection.workspaceState} className="mt-3 text-sm text-muted"/>}
+    <label className="mt-4 grid gap-1.5 text-sm font-semibold text-forest">{t('Study area')}<select aria-label={t('Study area')} aria-describedby="study-area-explanation" disabled={!selection.areas.length} value={selection.aoiId} onChange={event=>selection.chooseArea(event.target.value)} className={selectClass}><option value="">{t('Choose a study area')}</option>{selection.areas.map(area=><option key={area.aoi_id} value={area.aoi_id}>{t(area.label)}</option>)}</select></label>
+    <p id="study-area-explanation" className="mt-2 text-xs leading-6 text-muted">{t('The reference extent is derived from OSM campus geometry. It does not establish field access or historical observation locations.')}</p>
+    {selected?.state==='simulation' && <p role="note" className="mt-3 rounded-lg bg-[#fbf4e2] p-3 text-sm">{t('Simulation only. Generated conditions are separate from real observations.')}</p>}
+    <p role="status" className="mt-4 rounded-lg border border-[#dfd4b8] bg-[#fbf4e2] px-3 py-2 text-sm leading-6 text-[#695329]">{t(selection.analysisReady ? 'Selected scope is ready for service requests.' : readiness)}</p>
   </section>;
 }

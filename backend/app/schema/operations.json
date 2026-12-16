@@ -62,5 +62,45 @@
     "input": "ChatInput",
     "output": "ChatResult",
     "mcp": null
+  },
+  {
+    "id": "describe_workspace",
+    "method": "POST",
+    "path": "/v1/workspace",
+    "input": "WorkspaceInput",
+    "output": "WorkspaceResult",
+    "mcp": null
+  },
+  {
+    "id": "list_report_reviews",
+    "method": "POST",
+    "path": "/v1/reviews/list",
+    "input": "ReviewQueueInput",
+    "output": "ReviewQueueResult",
+    "mcp": null
+  },
+  {
+    "id": "get_report_review",
+    "method": "POST",
+    "path": "/v1/reviews/detail",
+    "input": "ReviewDetailInput",
+    "output": "ReviewDetailResult",
+    "mcp": null
+  },
+  {
+    "id": "decide_report_review",
+    "method": "POST",
+    "path": "/v1/reviews/decide",
+    "input": "ReviewDecisionInput",
+    "output": "ReviewResult",
+    "mcp": null
+  },
+  {
+    "id": "plan_maintenance_tour",
+    "method": "POST",
+    "path": "/v1/maintenance/tour",
+    "input": "TourInput",
+    "output": "TourResult",
+    "mcp": null
   }
 ]

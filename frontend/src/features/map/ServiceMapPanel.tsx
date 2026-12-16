@@ -49,7 +49,7 @@ export function ServiceMapPanel({ selection, selectionScope = '', onChooseData, 
       {result.prepared.collection.features.length > 0 && <Suspense fallback={<p role="status">{t('Opening map…')}</p>}>
         <MapPanel key={JSON.stringify([scope, result.request_id])} data={result.prepared} bounds={selection.verifiedBounds}/>
       </Suspense>}
-      <p className="text-xs leading-6 text-muted">{t('Geometry is displayed as returned by the service. Display checks do not verify its location or current condition. No basemap is configured.')}</p>
+      <p className="text-xs leading-6 text-muted">{t('Geometry is displayed as returned by the service over an OSM basemap. A map does not verify current road conditions.')}</p>
       {result.data.next_cursor !== null && <p role="note" className="rounded-lg bg-[#fbf4e2] p-3 text-sm text-[#695329]">{t('Only part of the result was returned. Loading further pages is not available yet.')}</p>}
       {(result.prepared.unlocatedIds.length > 0 || result.prepared.rejectedIds.length > 0) && <div className="overflow-x-auto rounded-xl border border-line">
         <table className="w-full text-start text-sm"><caption className="p-3 text-start font-bold text-forest">{t('Records not shown on the map')}</caption>

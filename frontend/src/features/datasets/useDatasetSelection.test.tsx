@@ -2,11 +2,11 @@ import { act, renderHook } from '@testing-library/react';
 import { expect, it, vi } from 'vitest';
 import { createApiClient } from '../../api/client';
 import { deferred, errorReply, reply } from '../../test/fixtures';
-import { catalog, record } from './fixtures';
+import { catalog, record, workspace } from './fixtures';
 import { useDatasetSelection } from './useDatasetSelection';
 
 function setup(fetchImpl: typeof fetch) {
-  const client = createApiClient({ fetchImpl });
+  const client = createApiClient({ fetchImpl:async (url,init)=>String(url).endsWith('/v1/workspace')?reply(workspace()):fetchImpl(url,init) });
   return renderHook(() => useDatasetSelection(client));
 }
 it('loads on demand and requests fresh metadata without selecting a dataset automatically', async () => {

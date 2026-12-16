@@ -4,6 +4,8 @@ import { useLocale } from '../i18n';
 
 export function errorMessage(error: ApiError): string {
   switch (error.code) {
+    case 'AUTH_REQUIRED': return 'Reviewer access key is missing or incorrect.';
+    case 'CONFLICT': return 'This report already has a final decision. Refresh to view it.';
     case 'NOT_IMPLEMENTED': return 'This service is not implemented yet. No live result is available.';
     case 'SELECTION_REQUIRED': return 'Choose an approved dataset and study area before requesting an analysis.';
     case 'DATA_NOT_READY': return 'The selected data is not ready for analysis.';

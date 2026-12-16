@@ -1,6 +1,6 @@
-<mxfile host="app.diagrams.net" type="device" compressed="false">
-  <diagram id="architecture" name="Architecture — planned system">
-    <mxGraphModel dx="1600" dy="1000" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1580" pageHeight="990" math="0" shadow="0">
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile><diagram id="architecture" name="Architecture — planned system">
+    <mxGraphModel dx="1600" dy="1000" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1580" pageHeight="1415.0" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
@@ -10,10 +10,10 @@
         <mxCell id="ui" value="React + Vite&lt;br&gt;React Leaflet&lt;br&gt;Map / table / evidence" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#e8f0fb;strokeColor=#527db5;strokeWidth=1.5;fontFamily=Arial;fontSize=16;spacing=10;" vertex="1" parent="1">
           <mxGeometry x="300" y="130" width="280" height="115" as="geometry" />
         </mxCell>
-        <mxCell id="api" value="FastAPI&lt;br&gt;Schema + domain gates&lt;br&gt;API / service adapters" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#e8f0fb;strokeColor=#527db5;strokeWidth=1.5;fontFamily=Arial;fontSize=16;spacing=10;" vertex="1" parent="1">
+        <mxCell id="api" value="FastAPI runtime factory&lt;br&gt;9 validated operations&lt;br&gt;Readiness + safe domain errors" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#e8f0fb;strokeColor=#527db5;strokeWidth=1.5;fontFamily=Arial;fontSize=16;spacing=10;" vertex="1" parent="1">
           <mxGeometry x="700" y="130" width="300" height="115" as="geometry" />
         </mxCell>
-        <mxCell id="groq" value="Groq generation&lt;br&gt;Model selected later&lt;br&gt;No browser credentials" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f0eafd;strokeColor=#8b71b7;strokeWidth=1.5;fontFamily=Arial;fontSize=16;spacing=10;" vertex="1" parent="1">
+        <mxCell id="groq" value="Optional Groq tool proposals&lt;br&gt;Local MCP tools mode available&lt;br&gt;Server-side credentials only" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f0eafd;strokeColor=#8b71b7;strokeWidth=1.5;fontFamily=Arial;fontSize=16;spacing=10;" vertex="1" parent="1">
           <mxGeometry x="1170" y="130" width="330" height="115" as="geometry" />
         </mxCell>
         <mxCell id="host" value="Backend orchestrator&lt;br&gt;Local MCP client&lt;br&gt;Allowlist + budget&lt;br&gt;Versioned cache policy" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f0eafd;strokeColor=#8b71b7;strokeWidth=1.5;fontFamily=Arial;fontSize=16;spacing=10;" vertex="1" parent="1">
@@ -25,10 +25,10 @@
         <mxCell id="sources" value="Evidence sources — readiness gated&lt;br&gt;OSM snapshot / real field surveys&lt;br&gt;Historical studies with dates + locators&lt;br&gt;PCBS locality projections&lt;br&gt;GeoMOLG: restricted / optional" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#fff2d8;strokeColor=#b8892f;strokeWidth=1.5;fontFamily=Arial;fontSize=16;spacing=10;" vertex="1" parent="1">
           <mxGeometry x="40" y="335" width="460" height="170" as="geometry" />
         </mxCell>
-        <mxCell id="services" value="Deterministic Python services — unimplemented&lt;br&gt;GIS filtering + distance / cohort-specific screening&lt;br&gt;pgRouting graph / custom RAG retrieval&lt;br&gt;Source/version validation before response" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#e4f4ed;strokeColor=#3e8c70;strokeWidth=1.5;fontFamily=Arial;fontSize=16;spacing=10;" vertex="1" parent="1">
+        <mxCell id="services" value="Deterministic Python services&lt;br&gt;Source/version/area guards&lt;br&gt;Spatial queries / weighted priorities / directed routing" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#e4f4ed;strokeColor=#3e8c70;strokeWidth=1.5;fontFamily=Arial;fontSize=16;spacing=10;" vertex="1" parent="1">
           <mxGeometry x="700" y="575" width="800" height="135" as="geometry" />
         </mxCell>
-        <mxCell id="db" value="PostgreSQL 16: PostGIS + pgvector + pgRouting&lt;br&gt;Sources / lossless staging / assets / observations&lt;br&gt;Versioned graph / cited chunks / analysis runs / answer cache" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#e4f4ed;strokeColor=#3e8c70;strokeWidth=1.5;fontFamily=Arial;fontSize=16;spacing=10;" vertex="1" parent="1">
+        <mxCell id="db" value="PostgreSQL + PostGIS + pgvector + pgRouting&lt;br&gt;Immutable snapshots / pending submissions&lt;br&gt;Sources / vector corpus / versioned cache" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#e4f4ed;strokeColor=#3e8c70;strokeWidth=1.5;fontFamily=Arial;fontSize=16;spacing=10;" vertex="1" parent="1">
           <mxGeometry x="700" y="800" width="800" height="130" as="geometry" />
         </mxCell>
         <mxCell id="qgis" value="QGIS independent validation&lt;br&gt;CRS / counts / direction / geometry&lt;br&gt;Distance and network checks" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f1f4f7;strokeColor=#7d8b99;strokeWidth=1.5;fontFamily=Arial;fontSize=16;spacing=10;" vertex="1" parent="1">
@@ -102,10 +102,10 @@
             <mxPoint x="470" y="865" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="title" value="Mirqab | Planned architecture" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=Arial;fontSize=30;fontColor=#263b4b;" vertex="1" parent="1">
+        <mxCell id="title" value="Mirqab | Connected application architecture" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=Arial;fontSize=30;fontColor=#263b4b;" vertex="1" parent="1">
           <mxGeometry x="40" y="15" width="1500" height="45" as="geometry" />
         </mxCell>
-        <mxCell id="state" value="DESIGN ONLY: the delivered shell has no GIS, routing, AI, RAG or cache implementation." style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=Arial;fontSize=17;fontColor=#9b5c15;" vertex="1" parent="1">
+        <mxCell id="state" value="Local runtime: real historical/OSM data + isolated simulation. Groq requires credentials. No current field survey." style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=Arial;fontSize=17;fontColor=#9b5c15;" vertex="1" parent="1">
           <mxGeometry x="40" y="65" width="1500" height="35" as="geometry" />
         </mxCell>
         <mxCell id="l2" value="REST / JSON" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=Arial;fontSize=14;fontColor=#263b4b;" vertex="1" parent="1">
@@ -126,7 +126,7 @@
         <mxCell id="footer" value="No direct browser→DB/Groq/MCP. Raw sources stay immutable; historical and candidate evidence never become current by display." style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=Arial;fontSize=15;fontColor=#263b4b;" vertex="1" parent="1">
           <mxGeometry x="40" y="945" width="1500" height="30" as="geometry" />
         </mxCell>
-      </root>
+      <mxCell id="review-extension" value="Authenticated reviewer workspace&lt;br&gt;Bearer key → server reviewer identity → review service → append-only report_review&lt;br&gt;Public reports preserve original content; approved status/factors feed map and scoped assistant." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#edf3ec;strokeColor=#496653;fontColor=#243b32;fontSize=15;" vertex="1" parent="1"><mxGeometry x="40" y="1015.0" width="1500.0" height="140" as="geometry" /></mxCell><mxCell id="tour-presentation-extension" value="Maintenance tours + visual answers (implemented)&lt;br&gt;React map → POST /v1/maintenance/tour → approved reviews → PostGIS snap ≤75m → directed pgRouting matrix → exact order / priority → GeoJSON + metres&lt;br&gt;Separate OSM access graph; no field access certification. Assistant cards/follow-ups are server-grounded; full citations/provenance retained." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#edf3ec;strokeColor=#496653;fontColor=#243b32;fontSize=15;" vertex="1" parent="1"><mxGeometry as="geometry" x="40" y="1215.0" width="1500.0" height="150" /></mxCell></root>
     </mxGraphModel>
   </diagram>
-</mxfile>
+  </mxfile>

@@ -61,6 +61,6 @@ it('blocks unacquired datasets, unregistered sources and unreviewed field notes 
   expect(submissionBlocker(draft())).toContain('available dataset');
   expect(submissionBlocker(draft(), { ...dataset, state: 'not_acquired' })).toContain('available dataset');
   expect(submissionBlocker({ ...draft(), sourceId: 'TEST_ONLY_OTHER_SOURCE' }, dataset)).toContain('registered source');
-  expect(submissionBlocker({ ...draft(), origin: 'field' }, dataset)).toContain('Field-note submission');
+  expect(submissionBlocker({ ...draft(), origin: 'field' }, dataset)).toContain('field-notes dataset');
   expect(() => buildObservation({ ...draft(), origin: 'field' }, dataset, observationId)).toThrow();
 });
