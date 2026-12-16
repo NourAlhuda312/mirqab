@@ -2,8 +2,8 @@
 
 The Groq integration for selected reports and map areas is implemented and tested
 with the actual SDK over a mocked HTTP transport. The default local runtime still
-works without a provider key. A real Groq call has not been verified yet because
-no credentials are configured. Provider outages or invalid plans return a clearly
+works without a provider key. Real scoped Groq requests have now passed with locally configured credentials;
+see [the live verification record](GROQ_LIVE_CHECK.md). Provider outages or invalid plans return a clearly
 labelled local explanation from the same records rather than an invented answer.
 
 ## Whose API key?
@@ -103,5 +103,5 @@ redaction, follow-up expansion and scope reset. Build/schema/integrity checks an
 actual Arabic/mobile browser checks passed. No current report was changed by the
 browser check. Community raster tiles were blocked in automation.
 
-The live provider check remains pending a real key. Docker and independent QGIS
-acceptance limits from the project runbook remain unchanged.
+The live provider check passed; see [GROQ_LIVE_CHECK.md](GROQ_LIVE_CHECK.md).
+Docker and independent QGIS acceptance limits from the runbook remain unchanged.

@@ -14,7 +14,7 @@ See [the runbook](PROJECT_RUNBOOK.md) for operation, data, reproduction and limi
 | RAG | Local pinned multilingual model, 384-dimensional pgvector retrieval, cited source-row corpus; explicit lexical fallback mode |
 | Assistant | Read-only MCP tools, scope checks, evidence/provenance and persistent versioned cache; local mode works without a provider key |
 | Report review | Authenticated local reviewer; original/corrected location, evidence references, nearby duplicates, factors, final approval/rejection and audit time |
-| Groq | Scoped grounded explanation planner implemented; SDK transport/fallback tests pass; key absent and live provider call unverified |
+| Groq | Scoped grounded explanation planner implemented; SDK transport/fallback tests pass; live scoped provider calls verified with local credentials |
 | Packaging | Docker recipes and explicit migrations available; Docker execution unavailable on this machine |
 | Field/QGIS | No current field survey; reference extent is automatically derived; independent QGIS acceptance pending |
 
@@ -23,3 +23,5 @@ They do not describe the completion branch's current feature availability.
 No changes have been merged into `main` or either contributor's feature branch.
 
 See [report review](REVIEW_WORKFLOW.md) and [Groq setup and remaining generation work](GROQ_SETUP.md).
+
+[Live Groq verification](GROQ_LIVE_CHECK.md) records the actual priority/follow-up check.
