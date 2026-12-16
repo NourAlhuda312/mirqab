@@ -1538,6 +1538,67 @@
                   ],
                   "additionalProperties": false
                 }
+              },
+              "pending_reports": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "observation_id": {
+                      "type": "string"
+                    },
+                    "category": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "street": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "latitude": {
+                      "type": "number",
+                      "minimum": -90,
+                      "maximum": 90
+                    },
+                    "longitude": {
+                      "type": "number",
+                      "minimum": -180,
+                      "maximum": 180
+                    },
+                    "description": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "landmark": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "observation_id",
+                    "category",
+                    "street",
+                    "latitude",
+                    "longitude",
+                    "description",
+                    "landmark"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "street_names": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
               }
             },
             "required": [
@@ -3093,6 +3154,67 @@
                     "priority_index"
                   ],
                   "additionalProperties": false
+                }
+              },
+              "pending_reports": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "observation_id": {
+                      "type": "string"
+                    },
+                    "category": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "street": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "latitude": {
+                      "type": "number",
+                      "minimum": -90,
+                      "maximum": 90
+                    },
+                    "longitude": {
+                      "type": "number",
+                      "minimum": -180,
+                      "maximum": 180
+                    },
+                    "description": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "landmark": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "observation_id",
+                    "category",
+                    "street",
+                    "latitude",
+                    "longitude",
+                    "description",
+                    "landmark"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "street_names": {
+                "type": "array",
+                "items": {
+                  "type": "string"
                 }
               }
             },
@@ -4652,6 +4774,67 @@
                   ],
                   "additionalProperties": false
                 }
+              },
+              "pending_reports": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "observation_id": {
+                      "type": "string"
+                    },
+                    "category": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "street": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "latitude": {
+                      "type": "number",
+                      "minimum": -90,
+                      "maximum": 90
+                    },
+                    "longitude": {
+                      "type": "number",
+                      "minimum": -180,
+                      "maximum": 180
+                    },
+                    "description": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "landmark": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "observation_id",
+                    "category",
+                    "street",
+                    "latitude",
+                    "longitude",
+                    "description",
+                    "landmark"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "street_names": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
               }
             },
             "required": [
@@ -6207,6 +6390,67 @@
                     "priority_index"
                   ],
                   "additionalProperties": false
+                }
+              },
+              "pending_reports": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "observation_id": {
+                      "type": "string"
+                    },
+                    "category": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "street": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "latitude": {
+                      "type": "number",
+                      "minimum": -90,
+                      "maximum": 90
+                    },
+                    "longitude": {
+                      "type": "number",
+                      "minimum": -180,
+                      "maximum": 180
+                    },
+                    "description": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "landmark": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "observation_id",
+                    "category",
+                    "street",
+                    "latitude",
+                    "longitude",
+                    "description",
+                    "landmark"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "street_names": {
+                "type": "array",
+                "items": {
+                  "type": "string"
                 }
               }
             },
@@ -7766,6 +8010,67 @@
                   ],
                   "additionalProperties": false
                 }
+              },
+              "pending_reports": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "observation_id": {
+                      "type": "string"
+                    },
+                    "category": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "street": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "latitude": {
+                      "type": "number",
+                      "minimum": -90,
+                      "maximum": 90
+                    },
+                    "longitude": {
+                      "type": "number",
+                      "minimum": -180,
+                      "maximum": 180
+                    },
+                    "description": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "landmark": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "observation_id",
+                    "category",
+                    "street",
+                    "latitude",
+                    "longitude",
+                    "description",
+                    "landmark"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "street_names": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
               }
             },
             "required": [
@@ -9321,6 +9626,67 @@
                     "priority_index"
                   ],
                   "additionalProperties": false
+                }
+              },
+              "pending_reports": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "observation_id": {
+                      "type": "string"
+                    },
+                    "category": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "street": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "latitude": {
+                      "type": "number",
+                      "minimum": -90,
+                      "maximum": 90
+                    },
+                    "longitude": {
+                      "type": "number",
+                      "minimum": -180,
+                      "maximum": 180
+                    },
+                    "description": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "landmark": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "observation_id",
+                    "category",
+                    "street",
+                    "latitude",
+                    "longitude",
+                    "description",
+                    "landmark"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "street_names": {
+                "type": "array",
+                "items": {
+                  "type": "string"
                 }
               }
             },
@@ -10880,6 +11246,67 @@
                   ],
                   "additionalProperties": false
                 }
+              },
+              "pending_reports": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "observation_id": {
+                      "type": "string"
+                    },
+                    "category": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "street": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "latitude": {
+                      "type": "number",
+                      "minimum": -90,
+                      "maximum": 90
+                    },
+                    "longitude": {
+                      "type": "number",
+                      "minimum": -180,
+                      "maximum": 180
+                    },
+                    "description": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "landmark": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "observation_id",
+                    "category",
+                    "street",
+                    "latitude",
+                    "longitude",
+                    "description",
+                    "landmark"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "street_names": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
               }
             },
             "required": [
@@ -12435,6 +12862,67 @@
                     "priority_index"
                   ],
                   "additionalProperties": false
+                }
+              },
+              "pending_reports": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "observation_id": {
+                      "type": "string"
+                    },
+                    "category": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "street": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "latitude": {
+                      "type": "number",
+                      "minimum": -90,
+                      "maximum": 90
+                    },
+                    "longitude": {
+                      "type": "number",
+                      "minimum": -180,
+                      "maximum": 180
+                    },
+                    "description": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "landmark": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "observation_id",
+                    "category",
+                    "street",
+                    "latitude",
+                    "longitude",
+                    "description",
+                    "landmark"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "street_names": {
+                "type": "array",
+                "items": {
+                  "type": "string"
                 }
               }
             },
@@ -13994,6 +14482,67 @@
                   ],
                   "additionalProperties": false
                 }
+              },
+              "pending_reports": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "observation_id": {
+                      "type": "string"
+                    },
+                    "category": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "street": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "latitude": {
+                      "type": "number",
+                      "minimum": -90,
+                      "maximum": 90
+                    },
+                    "longitude": {
+                      "type": "number",
+                      "minimum": -180,
+                      "maximum": 180
+                    },
+                    "description": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "landmark": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "observation_id",
+                    "category",
+                    "street",
+                    "latitude",
+                    "longitude",
+                    "description",
+                    "landmark"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "street_names": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
               }
             },
             "required": [
@@ -15549,6 +16098,67 @@
                     "priority_index"
                   ],
                   "additionalProperties": false
+                }
+              },
+              "pending_reports": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "observation_id": {
+                      "type": "string"
+                    },
+                    "category": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "street": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "latitude": {
+                      "type": "number",
+                      "minimum": -90,
+                      "maximum": 90
+                    },
+                    "longitude": {
+                      "type": "number",
+                      "minimum": -180,
+                      "maximum": 180
+                    },
+                    "description": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "landmark": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "observation_id",
+                    "category",
+                    "street",
+                    "latitude",
+                    "longitude",
+                    "description",
+                    "landmark"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "street_names": {
+                "type": "array",
+                "items": {
+                  "type": "string"
                 }
               }
             },

@@ -34,9 +34,11 @@ $env:VITE_API_BASE_URL="http://127.0.0.1:8036"
 npm run dev -- --port 5196 --strictPort
 ```
 
-Open [the workspace](http://127.0.0.1:5196). Choose `simulation`, its version and
-the returned study area in Data selection to try all spatial operations. Choose
-`history` and explicitly include historical evidence to inspect the research.
+Open [the workspace](http://127.0.0.1:5196): the project map opens automatically.
+Use **Report a problem** for location, problem type, review and sending. Saved
+reports appear as pending review and persist after refresh. Research data choices
+and advanced source entry are under **Project administration**. See the
+[map-first user flow](docs/USER_FLOW.md).
 
 For a new checkout, use Python **3.12** and Node **22.12+**, run
 `scripts/setup_windows.ps1`, then `npm ci` in frontend. Windows activation is

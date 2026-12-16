@@ -36,7 +36,14 @@ The checkout's ignored `.venv312` junction points to its independent RAG
 environment, not the original contributor checkout. Do not move/delete the target
 as if it were an ordinary project subfolder.
 
-## Try the complete scenario
+## Everyday reporting
+
+The project map now opens automatically. Use **Report a problem** for three
+steps: location, problem, review/send. A saved report returns to the map as
+pending review and is read from the DB on refresh. GPS access is optional and
+requested only by the location button. See [the user flow](USER_FLOW.md).
+
+## Advanced research and GIS checks
 
 1. Enter the workspace, open **Data selection**, choose `simulation`, its version
    and the returned study area. The simulator is an explicit choice.

@@ -27,6 +27,13 @@ DATASET_SOURCES_SQL = """select source_id from geofix.dataset_source where datas
 
 
 def submit(c, a):
+    if a.get('raw_payload',{}).get('entry_mode')=='public_report':
+        if a['dataset_id']!='field-notes' or a['verification_status']!='unreviewed_field_observation' or a['latitude'] is None or a['longitude'] is None:
+            raise DomainError('INVALID_ARGUMENT','A public report needs a location and unreviewed field channel')
+        if not c.execute("""select 1 from geofix.study_area where dataset_id='osm'
+          and state='reviewed' and ST_Covers(geom,ST_SetSRID(ST_Point(%s,%s),4326))""",
+          (a['longitude'],a['latitude'])).fetchone():
+            raise DomainError('INVALID_ARGUMENT','Report is outside the project area')
     for lo, hi in (
         ("latitude", "longitude"),
         ("observed_period_start", "observed_period_end"),

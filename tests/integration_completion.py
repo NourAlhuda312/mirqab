@@ -186,3 +186,22 @@ def test_historical_assistant_uses_loaded_model_and_cited_mcp_handler(live):
         'question':'حالة الرصف مؤشر PCI','language':'ar'},'ChatResult')
     assert result['status']=='completed' and result['citations']
     assert result['data']['tool_trace'][0]['tool']=='retrieve_evidence'
+
+
+def test_public_report_remains_pending_and_is_read_back_for_the_map(live):
+    location=live['workspace']['observations'][0]
+    value=observation(live)
+    value.update(dataset_id='field-notes',dataset_version='field-notes-v1',source_id='FIELD-NOTES',
+                 verification_status='unreviewed_field_observation',georeference_status='candidate',
+                 latitude=location['latitude'],longitude=location['longitude'],category_raw='Pothole',
+                 raw_payload={'entry_mode':'public_report','description':'TEST ONLY PUBLIC REPORT','nearby_landmark':'TEST ONLY'})
+    post(live,'/v1/observations',value,'ObservationResult')
+    loaded=post(live,'/v1/workspace',{'dataset_version':'field-notes-v1'},'WorkspaceResult')
+    row=next(item for item in loaded['pending_reports'] if item['observation_id']==value['observation_id'])
+    assert row['category']=='Pothole' and row['description']=='TEST ONLY PUBLIC REPORT'
+    assert row['latitude']==value['latitude'] and row['longitude']==value['longitude']
+    with psycopg.connect(live['state']['owner_dsn']) as c:
+        assert c.execute('select count(*) from geofix.observation where observation_id=%s',(value['observation_id'],)).fetchone()[0]==0
+    outside={**value,'observation_id':'TEST_COMPLETION_'+uuid4().hex,'latitude':0,'longitude':0}
+    live['submitted'].append(outside['observation_id'])
+    assert live['client'].post('/v1/observations',json=outside).status_code==422

@@ -326,4 +326,14 @@ export interface WorkspaceResult {
     pci: number | null;
     priority_index: number | null;
   }[];
+  pending_reports?: {
+    observation_id: string;
+    category: string | null;
+    street: string | null;
+    latitude: number;
+    longitude: number;
+    description: string | null;
+    landmark: string | null;
+  }[];
+  street_names?: string[];
 }

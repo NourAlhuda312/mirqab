@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { apiClient, ApiError } from '../../api/client';
 import type { ApiClient, OperationOutput } from '../../api/client';
 import type { ReviewedMapSelection, VerifiedBounds } from '../map/model';
@@ -8,7 +8,8 @@ import type { DatasetCatalog, DatasetRecord } from './model';
 
 const empty: DatasetRecord[] = [];
 
-export function useDatasetSelection(client: ApiClient = apiClient) {
+export function useDatasetSelection(client: ApiClient = apiClient, autoStart=false) {
+  const manual=useRef(false);
   const request = useApiRequest<DatasetCatalog>('dataset-catalog');
   const [datasetId, setDatasetId] = useState('');
   const [version, setVersion] = useState('');
@@ -39,6 +40,15 @@ export function useDatasetSelection(client: ApiClient = apiClient) {
     setRevision(value => value + 1);
     return run(async signal => validateCatalog(await client.request('list_datasets', undefined, { signal, cache: 'no-store' })));
   }, [client, run]);
+  useEffect(()=>{if(autoStart && request.state.status==='idle')void load();},[autoStart,request.state.status,load]);
+  useEffect(()=>{
+    if(!autoStart||manual.current||datasetId)return;
+    const preferred=records.find(record=>record.dataset_id==='simulation'&&record.state==='simulation');
+    if(preferred){setDatasetId(preferred.dataset_id);setVersion(preferred.version);}
+  },[autoStart,records,datasetId]);
+  useEffect(()=>{
+    if(autoStart&&!manual.current&&!aoiId&&areas.length)setAoiId(areas[0].aoi_id);
+  },[autoStart,areas,aoiId]);
 
   // Preserve an explicit choice only while that exact ID/version remains in a valid catalogue.
   useEffect(() => {
@@ -49,9 +59,11 @@ export function useDatasetSelection(client: ApiClient = apiClient) {
   }, [records, datasetId, version, selected, request.state.status]);
 
   function chooseDataset(id: string) {
+    manual.current=true;
     setDatasetId(datasetIds.includes(id) ? id : ''); setVersion(''); setIncludeHistorical(false);
   }
   function chooseVersion(value: string) {
+    manual.current=true;
     setVersion(versions.includes(value) ? value : ''); setIncludeHistorical(false);
   }
   const ready=Boolean(selected && area && (selected.state!=='historical' || includeHistorical));

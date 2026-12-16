@@ -30,6 +30,18 @@ def describe(c,a):
       (select count(*) from geofix.observation where dataset_id=%s) observations,
       (select count(*) from geofix.pending_observation where dataset_id=%s) pending,
       (select count(*) from geofix.historical_assessment where dataset_id=%s) historical_assessments""",(key,key,key,key)).fetchone()
+    pending=c.execute("""select observation_id,payload->>'category_raw' category,
+      payload->>'road_name_raw' street,(payload->>'latitude')::float8 latitude,
+      (payload->>'longitude')::float8 longitude,
+      payload#>>'{raw_payload,description}' description,
+      payload#>>'{raw_payload,nearby_landmark}' landmark
+      from geofix.pending_observation where dataset_id=%s
+      and payload->>'latitude' is not null and payload->>'longitude' is not null
+      order by observation_id limit 500""",(key,)).fetchall()
+    streets=[row['name_raw'] for row in c.execute("""select distinct name_raw from geofix.asset
+      where dataset_id='osm' and asset_type in ('road','sidewalk') and name_raw is not null
+      and btrim(name_raw)<>'' order by name_raw limit 300""").fetchall()]
     return dict(dataset_id=key,dataset_version=dataset['version'],areas=areas,
                 networks=networks,observations=observations,assessments=assessments,counts=counts,
+                pending_reports=pending,street_names=streets,
                 warnings=['SIMULATION: generated conditions; no field survey.'] if dataset['state']=='simulation' else [])

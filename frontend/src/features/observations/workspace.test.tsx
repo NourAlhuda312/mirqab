@@ -7,12 +7,12 @@ import { reply } from '../../test/fixtures';
 import { catalog,workspace } from '../datasets/fixtures';
 import { dataset } from './fixtures';
 
-it('preserves the draft when visiting Settings to choose data and leaves the schematic issues untouched', async () => {
+it('preserves an advanced source-entry draft while visiting project administration', async () => {
   localStorage.setItem('mirqab.language', 'en');
   const fetchImpl = vi.fn<typeof fetch>().mockImplementation(async url => reply(String(url).endsWith('/v1/workspace')?workspace(dataset):catalog(dataset))); vi.stubGlobal('fetch', fetchImpl);
   render(<LocaleProvider><App/></LocaleProvider>);
-  await userEvent.click(screen.getByRole('button', { name: 'Enter the workspace' }));
-  await userEvent.click(screen.getByRole('button', { name: 'Add observation' }));
+  await userEvent.click(screen.getAllByRole('button', { name: 'Project administration' })[0]);
+  await userEvent.click(screen.getByRole('button', { name: 'Advanced source entry' }));
   await screen.findByRole('heading', { name: 'Small details. Better streets.' });
   expect(screen.queryByText('Priority watchlist')).toBeNull();
   await userEvent.click(screen.getByRole('radio', { name: /^Road/ }));
@@ -22,7 +22,7 @@ it('preserves the draft when visiting Settings to choose data and leaves the sch
   await screen.findByRole('option', { name: dataset.dataset_id });
   await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Dataset' }), dataset.dataset_id);
   await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Dataset version' }), dataset.version);
-  await userEvent.click(screen.getByRole('button', { name: 'Add observation' }));
+  await userEvent.click(screen.getByRole('button', { name: 'Advanced source entry' }));
   expect(screen.getByRole('heading', { name: 'Give your observation its context.' })).toBeTruthy();
   await userEvent.click(screen.getByRole('button', { name: 'Edit observation' }));
   expect((screen.getByLabelText('Road or place name') as HTMLInputElement).value).toBe('TEST_ONLY_RETAINED_DRAFT');
