@@ -18,9 +18,10 @@ def describe(c,a):
         network['vertices']=c.execute("""select vertex_id,ST_Y(geom) latitude,ST_X(geom) longitude
           from geofix.network_vertex where dataset_id=%s and network_version=%s order by vertex_id limit 200""",(key,network['network_version'])).fetchall()
     observations=c.execute("""select observation_id,asset_id,source_id,category_raw,severity,
+      (select name_raw from geofix.asset x where x.dataset_id=o.dataset_id and x.asset_id=o.asset_id) street,
       verification_status,latitude,longitude,source_station_raw,source_direction_raw,
       source_x,source_y,source_crs_raw,source_date_raw
-      from geofix.observation where dataset_id=%s order by observation_id limit 200""",(key,)).fetchall()
+      from geofix.observation o where dataset_id=%s order by observation_id limit 200""",(key,)).fetchall()
     assessments=c.execute("""select assessment_id,source_id,road_name_raw,source_direction_raw,
       source_station_raw,chainage_start_m::float8,chainage_end_m::float8,pci::float8,
       priority_index::float8,grain,method_version,source_locator,source_date_raw

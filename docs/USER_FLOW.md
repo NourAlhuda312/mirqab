@@ -49,3 +49,9 @@ remain in the advanced journey. Landing-page entry returns to the map.
 fields. No new HTTP operation, DB migration or verification-state promotion was
 needed. Live Groq, Docker and independent QGIS limits from the project runbook
 remain unchanged.
+
+## Contextual map questions
+
+For the subsequent selected-report/area assistant, street/category filters,
+priority explanation, review gap and current validation results, see
+[CONTEXTUAL_CHAT.md](CONTEXTUAL_CHAT.md).

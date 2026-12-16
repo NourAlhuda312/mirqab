@@ -1,0 +1,129 @@
+"""Read-only answers bound to server-resolved map reports, never client supplied facts."""
+import time
+from shared.domain import DomainError, citation, collection, feature, source_fields
+from gis.services import rank
+
+WEIGHTS = {'condition': .5, 'exposure': .25, 'accessibility': .25}
+CATEGORIES = {'Pothole': 'حفرة', 'Cracking': 'تشققات', 'Uneven paving': 'رصف غير مستوٍ',
+              'Obstruction': 'عائق', 'Surface wear': 'تآكل السطح', 'Other': 'مشكلة أخرى'}
+
+
+def respond(c, a, dataset):
+    start=time.monotonic()
+    result=answer(resolve(c,a,dataset),a)
+    result[1]['tool_trace'][0]['duration_ms']=int((time.monotonic()-start)*1000)
+    return result
+
+
+def resolve(c, a, dataset):
+    scope = a.get('map_context', {})
+    if a['include_historical'] or dataset != 'simulation':
+        raise DomainError('INVALID_ARGUMENT', 'Map report context cannot use historical evidence')
+    box = scope.get('bounds')
+    if box and not (-180 <= box[0] < box[2] <= 180 and -90 <= box[1] < box[3] <= 90):
+        raise DomainError('INVALID_ARGUMENT', 'Invalid map bounds')
+    rows = c.execute(f"""select o.observation_id id,o.asset_id,o.category_raw category,
+      x.name_raw street,o.latitude,o.longitude,o.verification_status evidence_class,
+      r.condition::float8,r.exposure::float8,r.accessibility::float8,r.evidence_id,
+      {source_fields},o.source_locator locator,null::text description
+      from geofix.observation o join geofix.asset x using(dataset_id,asset_id)
+      join geofix.study_area b on b.dataset_id=o.dataset_id
+      join geofix.source_document s on s.source_id=o.source_id
+      left join geofix.screening r on r.dataset_id=o.dataset_id and r.asset_id=o.asset_id
+        and r.cohort='synthetic_test_only'
+      where o.dataset_id=%s and b.aoi_id=%s and ST_Covers(b.geom,o.geom)
+      and o.verification_status='synthetic_test_only' order by o.observation_id limit 1001""",
+      (dataset, a['aoi_id'])).fetchall() if scope.get('include_simulation', True) else []
+    if scope.get('include_pending', True):
+        rows += c.execute(f"""select p.observation_id id,null::text asset_id,
+          p.payload->>'category_raw' category,p.payload->>'road_name_raw' street,
+          (p.payload->>'latitude')::float8 latitude,(p.payload->>'longitude')::float8 longitude,
+          'unreviewed_field_observation' evidence_class,null::float8 condition,
+          null::float8 exposure,null::float8 accessibility,null::text evidence_id,
+          {source_fields},p.observation_id locator,p.payload#>>'{{raw_payload,description}}' description
+          from geofix.pending_observation p join geofix.source_document s on s.source_id=p.source_id
+          join geofix.study_area b on b.dataset_id=%s and b.aoi_id=%s
+          where p.dataset_id='field-notes'
+          and ST_Covers(b.geom,ST_SetSRID(ST_MakePoint((p.payload->>'longitude')::float8,
+              (p.payload->>'latitude')::float8),4326)) order by p.observation_id limit 1001""",
+          (dataset, a['aoi_id'])).fetchall()
+    if len(rows) > 1000:
+        raise DomainError('INVALID_ARGUMENT', 'Narrow the project data before analysis')
+    def matches(r):
+        return (not scope.get('street') or (r['street'] or '') == scope['street']) and (
+            not scope.get('category') or (r['category'] or 'Other') == scope['category']) and (
+            not box or box[0] <= r['longitude'] <= box[2] and box[1] <= r['latitude'] <= box[3])
+    rows = [r for r in rows if matches(r)]
+    selected = scope.get('report_id')
+    if selected and not any(r['id'] == selected for r in rows):
+        raise DomainError('INVALID_ARGUMENT', 'Selected report is not in the active map scope')
+    return rows
+
+
+def answer(rows, a):
+    ar = a['language'] == 'ar'
+    scope = a.get('map_context', {})
+    selected = next((r for r in rows if r['id'] == scope.get('report_id')), None)
+    question = a['question'].lower()
+    priority = any(w in question for w in ('priorit', 'أولو', 'اولو', 'رتب', 'رتّب', 'ليش', 'why'))
+    text = []
+    pending = [r for r in rows if r['evidence_class'] == 'unreviewed_field_observation']
+    eligible = [r for r in rows if r['evidence_class'] == 'synthetic_test_only' and r.get('evidence_id')]
+    ranked, excluded = rank(eligible, WEIGHTS)
+    by_asset = {r['asset_id']: r for r in eligible}
+    if selected:
+        category = CATEGORIES.get(selected['category'], selected['category']) if ar else selected['category']
+        place = selected['street'] or ('شارع غير مسمّى' if ar else 'Unnamed street')
+        text.append(f"{category} — {place}.")
+        if selected in pending:
+            text.append('هذا البلاغ قيد المراجعة، ولم يُعتمد بعد. لا توجد له أولوية إصلاح محسوبة؛ يلزم التحقق من الموقع والحالة وعوامل التقييم أولًا. لا توجد شاشة اعتماد في النسخة الحالية.' if ar else
+                        'This report is pending review and has not been approved. No repair priority has been calculated: location, condition and assessment factors need checking first. This version has no approval screen.')
+        else:
+            text.append('هذه ملاحظة محاكاة، وليست بلاغًا ميدانيًا معتمدًا.' if ar else 'This is a simulated observation, not an approved field report.')
+        if selected.get('description'):
+            text.append(('الوصف المرسل: ' if ar else 'Submitted description: ') + selected['description'])
+    if any(w in question for w in ('approval', 'checking', 'اعتماد', 'نفحص', 'مراجعة')):
+        text.append('قبل الاعتماد: يفحص مسؤول المراجعة الموقع ونوع المشكلة، يقارن الصور أو أدلة المعاينة، يكشف البلاغات المكررة، ويسجل عوامل الحالة والاستخدام والوصول واسم المراجع وتاريخ القرار. هذه خطوات عمل مقترحة؛ شاشة المراجعة والاعتماد لم تُنفّذ بعد.' if ar else
+                    'Before approval: a reviewer checks location and problem type, inspects photos or inspection evidence, checks duplicates, and records condition, exposure and access factors plus reviewer and decision date. This is the proposed process; the review and approval screen is not implemented yet.')
+    text.append((f"ضمن فلاتر الخريطة الحالية: {len(rows)} ملاحظة؛ {len(pending)} قيد المراجعة و{len(rows)-len(pending)} تمثيلية." if ar else
+                 f"Within the active map filters: {len(rows)} observations; {len(pending)} pending review and {len(rows)-len(pending)} simulated."))
+    used = [selected] if selected else rows[:10]
+    if priority and not (selected and selected in pending):
+        item = next((i for i in ranked if selected and i['asset_id'] == selected['asset_id']), None) if selected else next(iter(ranked), None)
+        if item:
+            record = by_asset[item['asset_id']]
+            parts = item['components']
+            place = record['street'] or ('شارع غير مسمّى' if ar else 'Unnamed street')
+            text.append((f"ترتيب {'البلاغ المحدد' if selected else 'الملاحظة الأولى'}: {item['rank']} من {len(ranked)} ملاحظات قابلة للتقييم في النطاق؛ الدرجة {item['score']*100:.1f}/100، في {place}." if ar else
+                         f"{'Selected observation' if selected else 'First observation'}: rank {item['rank']} of {len(ranked)} eligible observations in scope; score {item['score']*100:.1f}/100, at {place}."))
+            labels = {'condition': 'حاجة الحالة للصيانة', 'exposure': 'التعرّض للاستخدام', 'accessibility': 'أثر الوصول'} if ar else {'condition': 'Condition need', 'exposure': 'Exposure', 'accessibility': 'Access impact'}
+            text.append(('حساب الدرجة (القيم من 0 إلى 1):' if ar else 'Score calculation (factors range from 0 to 1):'))
+            for key, weight in WEIGHTS.items():
+                text.append(f"• {labels[key]}: {record[key]:.2f} × {weight*100:.0f}% = {parts[key]*100:.1f}/100")
+            dominant = max(parts, key=parts.get)
+            text.append((f"أكبر مساهمة في الدرجة كانت من {labels[dominant]}. الترتيب مبني على مجموع العوامل، وليس نوع المشكلة وحده." if ar else
+                         f"The largest contribution came from {labels[dominant].lower()}. Ranking uses all weighted factors, not problem type alone."))
+            if len(ranked) > 1 and item['rank'] == 1:
+                gap = (item['score']-ranked[1]['score'])*100
+                text.append((f"يتقدم على التالي بـ{gap:.1f} نقطة؛ التعادل يُحسم بالمعرّف." if ar else f"It leads the next observation by {gap:.1f} points; ties use the identifier."))
+            elif item['rank'] > 1:
+                gap=(ranked[0]['score']-item['score'])*100
+                text.append((f"درجته أقل من الأول في هذا النطاق بـ{gap:.1f} نقطة." if ar else f"It is {gap:.1f} points below the first observation in this scope."))
+            text.append('هذه أولوية تمثيلية للمقارنة فقط، وليست قرار إصلاح بلدي؛ عوامل الحالة والاستخدام والوصول مولّدة للمحاكاة.' if ar else 'This is a simulation ranking for comparison, not a municipal repair decision; condition, exposure and access factors are generated.')
+            used = [record] + ([by_asset[ranked[1]['asset_id']]] if len(ranked)>1 and item['rank']==1 else [])
+        else:
+            text.append('لا توجد ملاحظات بعوامل مكتملة لحساب الأولوية ضمن هذا النطاق.' if ar else 'No observations in this scope have complete factors for priority scoring.')
+    elif not selected:
+        text.append('حدّد بلاغًا لعرض حالته، أو اسأل عن الأولوية ضمن هذه الفلاتر. الأسئلة الحرة مدعومة للحالة والعدد والأولوية؛ لا أستنتج تفاصيل غير موجودة في السجلات.' if ar else 'Select a report for its status, or ask about priority within these filters. Free-text questions support status, counts and priority; I cannot infer missing record details.')
+    warnings = ['إجابة محسوبة من سجلات الخريطة؛ دون توليد لغوي حر لهذه الإجابة.' if ar else 'Calculated from map records; no free-form generation for this answer.']
+    if excluded:
+        warnings.append('استُبعدت سجلات تنقصها عوامل التقييم.' if ar else 'Records with missing assessment factors were excluded.')
+    if not selected and len(rows)>10 and not priority:
+        warnings.append('المصادر المرفقة عيّنة لأول 10 سجلات؛ العدد يشمل كامل النطاق.' if ar else 'Attached sources cover the first 10 records; the count covers the full scope.')
+    return ('completed' if rows else 'insufficient_evidence', {
+        'answer': '\n'.join(text),
+        'features': collection(feature(r['id'], {'type':'Point','coordinates':[r['longitude'],r['latitude']]},
+                                       category=r['category'],state=r['evidence_class']) for r in used),
+        'unlocated_record_ids': [],
+        'tool_trace': [{'tool':'map_report_context','status':'completed' if rows else 'insufficient_evidence','duration_ms':0}],
+    }, [citation(r) for r in used], warnings)

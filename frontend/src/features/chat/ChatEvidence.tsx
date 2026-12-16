@@ -37,14 +37,14 @@ export function ChatEvidence({ result }: { result: ChatResult }) {
     ['Routing network version', p.network_version], ['Study area version', p.aoi_version],
   ] as const;
   return <div className="min-w-0">
-    <section aria-label={t('Sources')} className="mt-3 border-t border-line pt-2">
+    <details className="mt-3 border-t border-line pt-2"><summary className="min-h-11 cursor-pointer py-2 text-xs font-semibold">{t('View supporting sources')} ({result.citations.length})</summary><section aria-label={t('Sources')}>
       <h3 className="text-xs font-bold">{t('Sources')}</h3>
       {result.citations.length ? <ol aria-label={t('Cited evidence')} className="mt-1 min-w-0">{result.citations.map((citation, index) => <SourceCitation key={index} citation={citation}/>)}</ol>
         : <p className="mt-1 text-xs leading-6 text-muted">{t('No source references were returned. This answer cannot be checked against cited evidence.')}</p>}
       {historical && <p className="mt-2 rounded-lg bg-[#fbf4e2] px-2 py-1.5 text-[11px] leading-5 text-[#695329]">{t('Historical evidence does not establish current conditions. Publication year is separate from observation time.')}</p>}
-    </section>
+    </section></details>
     {result.warnings.length > 0 && <section aria-label={t('Source warnings')} className="mt-3 border-t border-line pt-2">
-      <h3 className="text-xs font-bold">{t('Source warnings')}</h3><ul className="mt-1 space-y-1">{result.warnings.map((warning, index) => <li key={index} dir="auto" className={`${sourceText} text-xs leading-6 text-muted`}>{warning}</li>)}</ul>
+      <h3 className="text-xs font-bold">{t('Source warnings')}</h3><ul className="mt-1 space-y-1">{[...new Set(result.warnings)].map((warning, index) => <li key={index} dir="auto" className={`${sourceText} text-xs leading-6 text-muted`}>{warning}</li>)}</ul>
     </section>}
     {(records.unlocatedIds.length > 0 || records.features.length > 0) && <details className="mt-3 border-t border-line pt-1">
       <summary className="min-h-11 cursor-pointer py-2 text-xs font-semibold">{t('Records in this response')}</summary>

@@ -201,16 +201,19 @@ class Services:
                 arguments=a,
                 access=self.access,
                 model=os.getenv("GROQ_MODEL") if os.getenv('MIRQAB_CHAT_MODE') != 'local_tools' else 'local-tools-no-llm',
-                prompt="extract-v1",
+                prompt="map-context-v2",
                 schema=API_VERSION,
                 threshold=os.getenv("MIRQAB_MIN_SIMILARITY"),
             )
-            hit = cache.lookup(c, context)
+            hit = cache.lookup(c, context) if not a.get("map_context") else None
             if hit:
                 return hit
-            status, data, citations, warnings = asyncio.run(
-                generate(a, versions, self.dsn)
-            )
+            if a.get('map_context') is not None:
+                from ai_engine.map_chat import respond
+                versions['method_version']='map-weighted-v1'
+                status, data, citations, warnings = respond(c,a,dataset)
+            else:
+                status, data, citations, warnings = asyncio.run(generate(a, versions, self.dsn))
         else:
             status, data, citations, warnings = spatial(c, op, a, dataset)
         result = dict(
@@ -226,8 +229,12 @@ class Services:
             ),
         )
         state=c.execute('select state from geofix.dataset where dataset_id=%s',(dataset,)).fetchone()
-        if state['state']=='simulation':
-            result['warnings'].insert(0,'SIMULATION: generated conditions and access assumptions; no field survey or verified real route.')
-        if op == "query_chat":
+        if state['state']=='simulation' and (op!='query_chat' or a.get('map_context') is None or any(row['evidence_class']=='synthetic_test_only' for row in citations)):
+            warning='SIMULATION: generated conditions and access assumptions; no field survey or verified real route.'
+            if op=='query_chat' and a.get('map_context') is not None and a['language']=='ar':
+                warning='بيانات محاكاة: الحالة وافتراضات الوصول مولّدة، دون مسح ميداني أو مسار واقعي متحقق منه.'
+            result['warnings'].insert(0,warning)
+        result["warnings"] = list(dict.fromkeys(result["warnings"]))
+        if op == "query_chat" and a.get("map_context") is None:
             cache.store(c, context, result)
         return result

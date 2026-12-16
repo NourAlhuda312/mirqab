@@ -54,6 +54,60 @@ def context(live):
     return {'dataset_version':live['state']['simulation_version'],'aoi_id':live['workspace']['areas'][0]['aoi_id']}
 
 
+def map_chat(live,**scope):
+    return {**context(live),'question':'Why priority?','language':'en','include_historical':False,
+            'map_context':{'include_simulation':True,'include_pending':True,**scope}}
+
+
+def test_map_context_selected_report_priority_and_citations(live):
+    selected=live['workspace']['observations'][0]
+    result=post(live,'/v1/chat/query',map_chat(live,report_id=selected['observation_id']),'ChatResult')
+    assert 'Score calculation' in result['data']['answer']
+    assert 'simulated' in result['data']['answer']
+    assert result['data']['features']['features'][0]['id']==selected['observation_id']
+    assert not result['provenance']['cache_hit']
+    assert len(result['citations'])<=2
+
+
+def test_map_context_filters_and_tampered_selection(live):
+    selected=live['workspace']['observations'][0]
+    result=post(live,'/v1/chat/query',map_chat(live,street='TEST_NO_SUCH_STREET'),'ChatResult')
+    assert result['status']=='insufficient_evidence'
+    assert result['data']['features']['features']==[]
+    wrong=map_chat(live,report_id=selected['observation_id'],include_simulation=False)
+    assert live['client'].post('/v1/chat/query',json=wrong).status_code==422
+    category=selected['category_raw']
+    lat,lon=selected['latitude'],selected['longitude']
+    result=post(live,'/v1/chat/query',map_chat(live,category=category,include_pending=False,
+        report_id=selected['observation_id'],bounds=[lon-.000001,lat-.000001,lon+.000001,lat+.000001]),'ChatResult')
+    assert result['data']['features']['features'][0]['id']==selected['observation_id']
+    assert all(f['properties']['category']==category for f in result['data']['features']['features'])
+    wrong=map_chat(live,bounds=[35.3,32.2,35.1,32.3])
+    assert live['client'].post('/v1/chat/query',json=wrong).status_code==422
+
+
+def test_map_pending_report_stays_unapproved_in_chat_and_survives_reload(live):
+    value=observation(live)
+    field=live['records']['field-notes']
+    field_workspace=post(live,'/v1/workspace',{'dataset_version':field['version']},'WorkspaceResult')
+    box=live['workspace']['areas'][0]['bounds']
+    value.update(dataset_id='field-notes',dataset_version=field['version'],source_id='FIELD-NOTES',
+                 verification_status='unreviewed_field_observation',georeference_status='candidate',
+                 latitude=(box[0][0]+box[1][0])/2,longitude=(box[0][1]+box[1][1])/2,
+                 raw_payload={'entry_mode':'public_report','description':'TEST_COMPLETION_CONTEXT'},
+                 road_name_raw='TEST_COMPLETION_STREET',asset_id=None)
+    post(live,'/v1/observations',value,'ObservationResult')
+    result=post(live,'/v1/chat/query',map_chat(live,report_id=value['observation_id']),'ChatResult')
+    assert 'pending review' in result['data']['answer']
+    assert 'No repair priority' in result['data']['answer']
+    assert result['citations'][0]['evidence_class']=='unreviewed_field_observation'
+    assert 'Score calculation' not in result['data']['answer']
+    again=post(live,'/v1/chat/query',map_chat(live,report_id=value['observation_id']),'ChatResult')
+    assert not again['provenance']['cache_hit']
+    refreshed=post(live,'/v1/workspace',{'dataset_version':field['version']},'WorkspaceResult')
+    assert any(row['observation_id']==value['observation_id'] for row in refreshed['pending_reports'])
+
+
 def observation(live):
     value=deepcopy(json.loads((ROOT/'tests/fixtures/requests.json').read_text(encoding='utf-8'))['create_observation'])
     value.update(observation_id='TEST_COMPLETION_'+uuid4().hex,dataset_id='simulation',

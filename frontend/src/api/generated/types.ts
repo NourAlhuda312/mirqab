@@ -33,6 +33,7 @@ export interface ApiSchemas {
   Health: Health;
   WorkspaceInput: WorkspaceInput;
   WorkspaceResult: WorkspaceResult;
+  MapChatContext: MapChatContext;
 }
 export interface Error {
   error: {
@@ -164,6 +165,19 @@ export interface ChatInput {
   aoi_id: string;
   language: 'ar' | 'en';
   include_historical: boolean;
+  map_context?: MapChatContext;
+}
+export interface MapChatContext {
+  report_id?: string;
+  street?: string;
+  category?: 'Pothole' | 'Cracking' | 'Uneven paving' | 'Obstruction' | 'Surface wear' | 'Other';
+  /**
+   * @minItems 4
+   * @maxItems 4
+   */
+  bounds?: [number, number, number, number];
+  include_simulation: boolean;
+  include_pending: boolean;
 }
 export interface SearchResult {
   request_id: string;
@@ -303,6 +317,7 @@ export interface WorkspaceResult {
     source_y?: number | null;
     source_crs_raw?: string | null;
     source_date_raw?: string | null;
+    street?: string | null;
   }[];
   counts: {
     assets: number;

@@ -1,7 +1,7 @@
 import { useEffect,useRef } from 'react';
 import { divIcon } from 'leaflet';
 import type { Map as LeafletMap } from 'leaflet';
-import { MapContainer,TileLayer,Marker,Popup,ZoomControl,useMap,useMapEvents } from 'react-leaflet';
+import { MapContainer,TileLayer,Marker,Popup,Rectangle,ZoomControl,useMap,useMapEvents } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
 import { useLocale } from '../../i18n';
 import type { VerifiedBounds } from '../map/model';
@@ -16,7 +16,7 @@ function Events({onPick,focus}:{onPick?:(point:Point)=>void;focus?:Point}){
  const map=useMap();useMapEvents({click:event=>onPick?.([event.latlng.lat,event.latlng.lng])});
  useEffect(()=>{map.invalidateSize();if(focus)map.setView(focus,17,{animate:false});},[map,focus]);return null;
 }
-export default function ReportMap({bounds,pins=[],selected,onPick,focus}:{bounds:VerifiedBounds;pins?:ReportPin[];selected?:Point;onPick?:(point:Point)=>void;focus?:Point}){
+export default function ReportMap({bounds,pins=[],selected,onPick,focus,onSelect,onArea,areaBounds,selectedId}:{bounds:VerifiedBounds;pins?:ReportPin[];selected?:Point;onPick?:(point:Point)=>void;focus?:Point;onSelect?:(pin:ReportPin)=>void;onArea?:(bounds:VerifiedBounds)=>void;areaBounds?:VerifiedBounds;selectedId?:string}){
  const {t}=useLocale();const map=useRef<LeafletMap|null>(null);
  const displayed=pins.reduce<VerifiedBounds>((box,pin)=>[[Math.min(box[0][0],pin.point[0]),Math.min(box[0][1],pin.point[1])],[Math.max(box[1][0],pin.point[0]),Math.max(box[1][1],pin.point[1])]],bounds);
  return <div dir="ltr" className="relative overflow-hidden rounded-2xl border border-line" aria-label={t(onPick?'Choose the problem location':'Reports map')}>
@@ -24,9 +24,11 @@ export default function ReportMap({bounds,pins=[],selected,onPick,focus}:{bounds
    <TileLayer url={import.meta.env.VITE_TILE_URL||'https://tile.openstreetmap.org/{z}/{x}/{y}.png'} attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> · ODbL' maxZoom={19}/>
    <ZoomControl position="topright" zoomInTitle={t('Zoom in')} zoomOutTitle={t('Zoom out')}/>
    <Events onPick={onPick} focus={focus}/>
-   {pins.map(item=><Marker key={item.id} position={item.point} icon={pin(item.category,item.pending)}><Popup><div className="space-y-2 text-start"><strong>{t(item.category)}</strong><p>{t(item.pending?'Pending review':'Simulation')}</p>{item.street&&<p>{item.street}</p>}{item.landmark&&<p>{item.landmark}</p>}{item.description&&<p>{item.description}</p>}</div></Popup></Marker>)}
+   {pins.map(item=><Marker key={item.id} position={item.point} title={`${t(item.category)} · ${t(item.pending?'Pending review':'Simulation')}`} zIndexOffset={item.id===selectedId?1000:0} icon={pin(item.category,item.pending,item.id===selectedId)} eventHandlers={{click:()=>onSelect?.(item),popupopen:()=>onSelect?.(item)}}><Popup><div className="space-y-2 text-start"><strong>{t(item.category)}</strong><p>{t(item.pending?'Pending review':'Simulation')}</p>{item.street&&<p>{item.street}</p>}{item.landmark&&<p>{item.landmark}</p>}{item.description&&<p>{item.description}</p>}{onSelect&&<button className="min-h-11 rounded-lg bg-forest px-3 text-white" onClick={()=>onSelect(item)}>{t('Select this report')}</button>}</div></Popup></Marker>)}
+   {areaBounds&&<Rectangle bounds={areaBounds} pathOptions={{color:'#243b32',weight:2,fillOpacity:.04,dashArray:'6 6'}} interactive={false}/>}
    {selected&&<Marker position={selected} icon={pin('Other',false,true)} draggable={!!onPick} eventHandlers={{dragend:event=>{const p=event.target.getLatLng();onPick?.([p.lat,p.lng]);}}}><Popup>{t('Selected location')}</Popup></Marker>}
   </MapContainer>
+  {onArea&&<button type="button" className="absolute bottom-7 start-3 z-[500] min-h-11 rounded-xl border border-line bg-white px-4 text-sm font-bold text-forest shadow" onClick={()=>{const b=map.current?.getBounds();if(b)onArea([[b.getSouth(),b.getWest()],[b.getNorth(),b.getEast()]]);}}>{t('Use visible map area')}</button>}
   {onPick&&<button type="button" className="absolute bottom-7 start-3 z-[500] min-h-11 rounded-xl border border-line bg-white px-4 text-sm font-bold text-forest shadow" onClick={()=>{const centre=map.current?.getCenter();if(centre)onPick([centre.lat,centre.lng]);}}>{t('Use the map centre')}</button>}
  </div>;
 }

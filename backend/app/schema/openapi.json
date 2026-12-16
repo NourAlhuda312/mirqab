@@ -1302,6 +1302,9 @@
           },
           "include_historical": {
             "type": "boolean"
+          },
+          "map_context": {
+            "$ref": "#/components/schemas/MapChatContext"
           }
         },
         "required": [
@@ -2019,6 +2022,12 @@
                     "string",
                     "null"
                   ]
+                },
+                "street": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
                 }
               },
               "required": [
@@ -2243,6 +2252,49 @@
           "observations",
           "counts",
           "warnings"
+        ],
+        "additionalProperties": false
+      },
+      "MapChatContext": {
+        "type": "object",
+        "properties": {
+          "report_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "street": {
+            "type": "string",
+            "maxLength": 300
+          },
+          "category": {
+            "enum": [
+              "Pothole",
+              "Cracking",
+              "Uneven paving",
+              "Obstruction",
+              "Surface wear",
+              "Other"
+            ]
+          },
+          "bounds": {
+            "type": "array",
+            "minItems": 4,
+            "maxItems": 4,
+            "items": {
+              "type": "number"
+            }
+          },
+          "include_simulation": {
+            "type": "boolean"
+          },
+          "include_pending": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "include_simulation",
+          "include_pending"
         ],
         "additionalProperties": false
       }

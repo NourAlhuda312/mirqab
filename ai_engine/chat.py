@@ -210,8 +210,12 @@ def render(results, trace, language):
         elif name == "rank_maintenance":
             first = d["ranked_items"][0]
             answer = (
-                "الأولوية الأولى " if ar else "First priority "
-            ) + f"{first['asset_id']} ({first['score']:.3f})"
+                ("الأولوية الأولى " if ar else "First priority ")
+                + f"{first['asset_id']} ({first['score']*100:.1f}/100)\n"
+                + ("مساهمات العوامل في الدرجة: " if ar else "Weighted factor contributions: ")
+                + ', '.join(f"{k}: {v*100:.1f}/100" for k,v in first['components'].items())
+                + ("\nترتيب تمثيلي، وليس قرار إصلاح معتمدًا. حدّد البلاغ على الخريطة لشرح حالته وأولويته ضمن النطاق." if ar else "\nSimulation ranking, not an approved repair decision. Select a map report to explain its status and scoped priority.")
+            )
         else:
             answer = ("عدد النتائج المعروضة " if ar else "Displayed matches ") + str(
                 len(features["features"])
