@@ -1,5 +1,6 @@
 """Read-only answers bound to server-resolved map reports, never client supplied facts."""
 import time
+import asyncio
 from shared.domain import DomainError, citation, collection, feature, source_fields
 from gis.services import rank
 
@@ -10,9 +11,13 @@ CATEGORIES = {'Pothole': 'حفرة', 'Cracking': 'تشققات', 'Uneven paving'
 
 def respond(c, a, dataset):
     start=time.monotonic()
-    result=answer(resolve(c,a,dataset),a)
+    rows=resolve(c,a,dataset)
+    from ai_engine.narrative import explain,intent
+    base_args=dict(a)
+    if intent(a)[1]:base_args['question']=a['question']+' priority'
+    result=answer(rows,base_args)
     result[1]['tool_trace'][0]['duration_ms']=int((time.monotonic()-start)*1000)
-    return result
+    return asyncio.run(explain(rows,a,result))
 
 
 def resolve(c, a, dataset):
@@ -43,7 +48,7 @@ def resolve(c, a, dataset):
           case when r.decision='approved' then 'reviewed_report_not_field_verified' else 'unreviewed_field_observation' end evidence_class,
           r.condition,r.exposure,r.accessibility,
           case when r.decision='approved' then p.observation_id else null end evidence_id,
-          r.reviewer_name,r.decided_at::text reviewed_at,
+          r.reviewer_name,r.decided_at::text reviewed_at,r.reason review_reason,r.evidence_summary,
           {source_fields},p.observation_id locator,p.payload#>>'{{raw_payload,description}}' description
           from geofix.pending_observation p left join geofix.report_review r using(observation_id)
           join geofix.source_document s on s.source_id=p.source_id

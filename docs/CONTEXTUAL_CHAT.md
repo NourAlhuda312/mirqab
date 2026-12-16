@@ -60,8 +60,9 @@ preserved rather than silently translated.
   neighbourhood membership are invented. The dropdown only lists names attached
   to mapped reports. No fuzzy geocoding or street-name extraction from chat yet.
 - Free text currently supports grounded status, counts, priority and review
-  guidance. This is a deterministic contextual assistant, not unrestricted
-  conversational reasoning. Groq generation is not used for contextual answers.
+  guidance. Local mode uses grounded narrative blocks. Optional Groq mode selects a
+  validated explanation plan from those blocks; arbitrary model claims are not
+  displayed. See [Groq setup](GROQ_SETUP.md).
 
 ## Review workflow
 

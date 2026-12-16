@@ -177,6 +177,10 @@ export interface ChatInput {
   language: 'ar' | 'en';
   include_historical: boolean;
   map_context?: MapChatContext;
+  /**
+   * @maxItems 4
+   */
+  previous_questions?: [] | [string] | [string, string] | [string, string, string] | [string, string, string, string];
 }
 export interface MapChatContext {
   report_id?: string;
@@ -263,6 +267,893 @@ export interface ChatResult {
       status: 'completed' | 'insufficient_evidence' | 'no_path';
       duration_ms: number;
     }[];
+    answer_mode?: 'local' | 'groq' | 'local_fallback';
+    generation_model?: string | null;
+    /**
+     * @maxItems 20
+     */
+    grounded_facts?:
+      | []
+      | [
+          {
+            id: string;
+            text: string;
+          }
+        ]
+      | [
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          }
+        ]
+      | [
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          }
+        ]
+      | [
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          }
+        ]
+      | [
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          }
+        ]
+      | [
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          }
+        ]
+      | [
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          }
+        ]
+      | [
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          }
+        ]
+      | [
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          }
+        ]
+      | [
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          }
+        ]
+      | [
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          }
+        ]
+      | [
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          }
+        ]
+      | [
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          }
+        ]
+      | [
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          }
+        ]
+      | [
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          }
+        ]
+      | [
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          }
+        ]
+      | [
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          }
+        ]
+      | [
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          }
+        ]
+      | [
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          }
+        ]
+      | [
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          },
+          {
+            id: string;
+            text: string;
+          }
+        ];
   };
   citations: Citation[];
   warnings: string[];

@@ -1770,6 +1770,15 @@
           },
           "map_context": {
             "$ref": "#/components/schemas/MapChatContext"
+          },
+          "previous_questions": {
+            "type": "array",
+            "maxItems": 4,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500
+            }
           }
         },
         "required": [
@@ -2154,6 +2163,39 @@
                     "tool",
                     "status",
                     "duration_ms"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "answer_mode": {
+                "enum": [
+                  "local",
+                  "groq",
+                  "local_fallback"
+                ]
+              },
+              "generation_model": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "grounded_facts": {
+                "type": "array",
+                "maxItems": 20,
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "text": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "text"
                   ],
                   "additionalProperties": false
                 }

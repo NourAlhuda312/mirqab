@@ -169,3 +169,6 @@ Existing local runtimes need migration 005 and a configured reviewer. Follow
 [the review setup](REVIEW_WORKFLOW.md); original reports are preserved.
 Groq credentials and the remaining synthesis step are described in
 [GROQ_SETUP.md](GROQ_SETUP.md).
+
+Selected-map Groq explanation planning and follow-up questions are implemented.
+See [GROQ_SETUP.md](GROQ_SETUP.md) for configuration, grounded claims and live-check limits.

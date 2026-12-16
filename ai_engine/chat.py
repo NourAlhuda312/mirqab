@@ -69,7 +69,7 @@ async def loop(client, a, v, dsn):
     env = {
         k: x
         for k, x in os.environ.items()
-        if k.startswith(("MIRQAB_", "EMBEDDING_", "HF_HOME"))
+        if k.startswith(("MIRQAB_", "EMBEDDING_", "HF_HOME")) and k not in ("MIRQAB_REVIEW_TOKEN","MIRQAB_REVIEWER_NAME")
     }
     env["MIRQAB_DSN"] = dsn
     params = StdioServerParameters(
@@ -156,7 +156,7 @@ async def local_tools(a,v,dsn):
         args={'dataset_version':a['dataset_version'],'aoi_id':a['aoi_id'],
               'include_historical':a['include_historical'],'limit':50}
     authorize(name,args,a,v)
-    env={k:x for k,x in os.environ.items() if k.startswith(('MIRQAB_','EMBEDDING_','HF_HOME'))}
+    env={k:x for k,x in os.environ.items() if k.startswith(('MIRQAB_','EMBEDDING_','HF_HOME')) and k not in ('MIRQAB_REVIEW_TOKEN','MIRQAB_REVIEWER_NAME')}
     env['MIRQAB_DSN']=dsn
     params=StdioServerParameters(command=sys.executable,args=['-m','mcp_server.server'],cwd=str(ROOT),env=env)
     start=time.monotonic()

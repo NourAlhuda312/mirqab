@@ -37,6 +37,7 @@ export function ChatEvidence({ result }: { result: ChatResult }) {
     ['Routing network version', p.network_version], ['Study area version', p.aoi_version],
   ] as const;
   return <div className="min-w-0">
+    {!!result.data.grounded_facts?.length&&<details className="mt-3 border-t border-line pt-1"><summary className="min-h-11 cursor-pointer py-2 text-xs font-semibold">{t('Grounded result details')}</summary><p className="mb-2 text-xs text-muted">{t('These facts and calculations come from the service, independently of the explanation wording.')}</p><div className="grid gap-3">{result.data.grounded_facts.map(fact=><p key={fact.id} dir="auto" className="whitespace-pre-wrap break-words text-xs leading-6">{fact.text}</p>)}</div></details>}
     <details className="mt-3 border-t border-line pt-2"><summary className="min-h-11 cursor-pointer py-2 text-xs font-semibold">{t('View supporting sources')} ({result.citations.length})</summary><section aria-label={t('Sources')}>
       <h3 className="text-xs font-bold">{t('Sources')}</h3>
       {result.citations.length ? <ol aria-label={t('Cited evidence')} className="mt-1 min-w-0">{result.citations.map((citation, index) => <SourceCitation key={index} citation={citation}/>)}</ol>

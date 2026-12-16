@@ -204,7 +204,7 @@ class Services:
                 arguments=a,
                 access=self.access,
                 model=os.getenv("GROQ_MODEL") if os.getenv('MIRQAB_CHAT_MODE') != 'local_tools' else 'local-tools-no-llm',
-                prompt="map-context-v2",
+                prompt="map-context-v3-grounded",
                 schema=API_VERSION,
                 threshold=os.getenv("MIRQAB_MIN_SIMILARITY"),
             )

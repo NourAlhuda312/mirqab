@@ -52,7 +52,7 @@ def test_approval_persists_idempotently_and_scopes_map_chat(live):
  metadata=post(live,'/v1/workspace',{'dataset_version':live['records']['field-notes']['version']},'WorkspaceResult')
  assert next(r for r in metadata['pending_reports'] if r['observation_id']==value['observation_id'])['review_state']=='approved'
  result=post(live,'/v1/chat/query',map_chat(live,report_id=value['observation_id'],include_simulation=False,include_pending=False,include_reviewed=True),'ChatResult')
- assert 'administratively approved' in result['data']['answer'];assert 'Score calculation' in result['data']['answer']
+ assert 'administratively approved' in result['data']['answer'];assert any('Score calculation' in fact['text'] for fact in result['data']['grounded_facts'])
  assert 'are generated' not in result['data']['answer'];assert result['citations'][0]['evidence_class']=='reviewed_report_not_field_verified'
 
 def test_duplicate_evidence_and_reasoned_rejection(live):

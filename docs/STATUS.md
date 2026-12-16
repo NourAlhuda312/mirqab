@@ -14,7 +14,7 @@ See [the runbook](PROJECT_RUNBOOK.md) for operation, data, reproduction and limi
 | RAG | Local pinned multilingual model, 384-dimensional pgvector retrieval, cited source-row corpus; explicit lexical fallback mode |
 | Assistant | Read-only MCP tools, scope checks, evidence/provenance and persistent versioned cache; local mode works without a provider key |
 | Report review | Authenticated local reviewer; original/corrected location, evidence references, nearby duplicates, factors, final approval/rejection and audit time |
-| Groq | Provider/tool orchestration code available; private credentials absent, live provider call unverified |
+| Groq | Scoped grounded explanation planner implemented; SDK transport/fallback tests pass; key absent and live provider call unverified |
 | Packaging | Docker recipes and explicit migrations available; Docker execution unavailable on this machine |
 | Field/QGIS | No current field survey; reference extent is automatically derived; independent QGIS acceptance pending |
 

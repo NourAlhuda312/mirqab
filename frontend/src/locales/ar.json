@@ -719,5 +719,10 @@
   "Evidence check": "فحص الأدلة",
   "Duplicate check": "فحص التكرار",
   "Checked": "تمّ الفحص",
-  "Not checked": "لم يُفحص"
+  "Not checked": "لم يُفحص",
+  "Grounded local explanation": "شرح محلي من السجلات",
+  "Groq-assisted grounded explanation": "شرح بمساعدة Groq من السجلات",
+  "Local explanation · Groq unavailable": "شرح محلي · تعذّر استخدام Groq",
+  "Grounded result details": "تفاصيل النتيجة المحسوبة",
+  "These facts and calculations come from the service, independently of the explanation wording.": "هذه الحقائق والحسابات تأتي من الخدمة، بصورة مستقلة عن صياغة الشرح."
 }

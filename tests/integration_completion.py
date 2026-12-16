@@ -59,11 +59,23 @@ def map_chat(live,**scope):
     return {**context(live),'question':'Why priority?','language':'en','include_historical':False,
             'map_context':{'include_simulation':True,'include_pending':True,**scope}}
 
+def test_grounded_followup_keeps_the_same_report_and_expands_actual_calculation(live):
+    selected=live['workspace']['observations'][0]['observation_id']
+    first_args=map_chat(live,report_id=selected)
+    first=post(live,'/v1/chat/query',first_args,'ChatResult')
+    second=post(live,'/v1/chat/query',{**first_args,'question':'Explain more','previous_questions':[first_args['question']]},'ChatResult')
+    assert first['data']['answer_mode']=='local'
+    assert second['data']['answer']!=first['data']['answer']
+    assert 'Score calculation' in second['data']['answer']
+    assert second['data']['features']==first['data']['features']
+    assert second['citations']==first['citations']
+    assert not second['provenance']['cache_hit']
+
 
 def test_map_context_selected_report_priority_and_citations(live):
     selected=live['workspace']['observations'][0]
     result=post(live,'/v1/chat/query',map_chat(live,report_id=selected['observation_id']),'ChatResult')
-    assert 'Score calculation' in result['data']['answer']
+    assert any('Score calculation' in fact['text'] for fact in result['data']['grounded_facts'])
     assert 'simulated' in result['data']['answer']
     assert result['data']['features']['features'][0]['id']==selected['observation_id']
     assert not result['provenance']['cache_hit']
@@ -100,7 +112,7 @@ def test_map_pending_report_stays_unapproved_in_chat_and_survives_reload(live):
     post(live,'/v1/observations',value,'ObservationResult')
     result=post(live,'/v1/chat/query',map_chat(live,report_id=value['observation_id']),'ChatResult')
     assert 'pending review' in result['data']['answer']
-    assert 'No repair priority' in result['data']['answer']
+    assert 'no calculated repair priority' in result['data']['answer']
     assert result['citations'][0]['evidence_class']=='unreviewed_field_observation'
     assert 'Score calculation' not in result['data']['answer']
     again=post(live,'/v1/chat/query',map_chat(live,report_id=value['observation_id']),'ChatResult')
