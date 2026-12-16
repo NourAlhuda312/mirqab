@@ -11,6 +11,9 @@ export interface OperationMap {
   retrieve_evidence: { input: ApiSchemas['RagInput']; output: ApiSchemas['RagResult'] };
   query_chat: { input: ApiSchemas['ChatInput']; output: ApiSchemas['ChatResult'] };
   describe_workspace: { input: ApiSchemas['WorkspaceInput']; output: ApiSchemas['WorkspaceResult'] };
+  list_report_reviews: { input: ApiSchemas['ReviewQueueInput']; output: ApiSchemas['ReviewQueueResult'] };
+  get_report_review: { input: ApiSchemas['ReviewDetailInput']; output: ApiSchemas['ReviewDetailResult'] };
+  decide_report_review: { input: ApiSchemas['ReviewDecisionInput']; output: ApiSchemas['ReviewResult'] };
 }
 export type OperationId = keyof OperationMap;
 export type OperationInput<K extends OperationId> = OperationMap[K]['input'];

@@ -83,5 +83,28 @@
   },
   "describe_workspace": {
     "dataset_version": "schema-test-only"
+  },
+  "list_report_reviews": {
+    "state": "pending_review",
+    "limit": 100
+  },
+  "get_report_review": {
+    "observation_id": "TEST_REVIEW_REPORT"
+  },
+  "decide_report_review": {
+    "decision_id": "e7220206-baa7-4e21-8f84-b6e9f5bdc2dc",
+    "observation_id": "TEST_REVIEW_REPORT",
+    "decision": "rejected",
+    "reason": "TEST_ONLY_REASON",
+    "location_checked": false,
+    "evidence_checked": false,
+    "duplicate_checked": false,
+    "evidence_summary": "",
+    "duplicate_of": null,
+    "latitude": null,
+    "longitude": null,
+    "condition": null,
+    "exposure": null,
+    "accessibility": null
   }
 }

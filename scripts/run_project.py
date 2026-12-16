@@ -52,6 +52,11 @@ def main():
               'API_ORIGIN':options.ui_origin,'MIRQAB_CHAT_MODE':options.chat_mode,'MIRQAB_RAG_MODE':state['rag_mode'],
               'MIRQAB_CORPUS':state['corpus_version'],'MIRQAB_CORPUS_DATASET':state['corpus_dataset'],
               'MIRQAB_NETWORK':state['network_version']}
+    review_file=options.runtime/'reviewer.private.json'
+    if review_file.exists():
+        review=json.loads(review_file.read_text(encoding='utf-8'))
+        os.environ.setdefault('MIRQAB_REVIEW_TOKEN',review['token'])
+        os.environ.setdefault('MIRQAB_REVIEWER_NAME',review['reviewer_name'])
     os.environ.update(settings)
     if state.get('embedding_model'):
         os.environ.update(EMBEDDING_MODEL=state['embedding_model'],EMBEDDING_REVISION=state['embedding_revision'],

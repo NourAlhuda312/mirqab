@@ -162,3 +162,10 @@ guards, pending writes/retries, chainage, nearby queries, priorities, routing,
 retrieval, MCP and cache. Its generated pending records are cleaned up. The
 older first-batch review is preserved on its separate branch/runtime and should
 be reproduced there, since the completion contract has intentionally evolved.
+
+## Administrative report review
+
+Existing local runtimes need migration 005 and a configured reviewer. Follow
+[the review setup](REVIEW_WORKFLOW.md); original reports are preserved.
+Groq credentials and the remaining synthesis step are described in
+[GROQ_SETUP.md](GROQ_SETUP.md).

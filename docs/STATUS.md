@@ -6,13 +6,14 @@ See [the runbook](PROJECT_RUNBOOK.md) for operation, data, reproduction and limi
 | Component | Current behavior |
 |---|---|
 | Interface | Arabic/English, RTL, original design, interactive landing and connected dataset/version/area selection |
-| Data | Real OSM extract, 146 historical source rows, separately labelled simulation, empty future field-note channel |
+| Data | Real OSM extract, 146 historical source rows, separately labelled simulation, field-note channel with review decisions |
 | Observations | Point/section/unknown chainage, native text/XY preservation, source and version guards, pending storage and matching retry receipts |
 | GIS | Scoped map/nearby queries, source reports, 130 historical assessments retained without invented locations |
 | Priorities | Explicit cohort and weights; source evidence; simulator factors are generated |
 | Routes | Actual directed pgRouting execution and metre costs on a simulation access graph |
 | RAG | Local pinned multilingual model, 384-dimensional pgvector retrieval, cited source-row corpus; explicit lexical fallback mode |
 | Assistant | Read-only MCP tools, scope checks, evidence/provenance and persistent versioned cache; local mode works without a provider key |
+| Report review | Authenticated local reviewer; original/corrected location, evidence references, nearby duplicates, factors, final approval/rejection and audit time |
 | Groq | Provider/tool orchestration code available; private credentials absent, live provider call unverified |
 | Packaging | Docker recipes and explicit migrations available; Docker execution unavailable on this machine |
 | Field/QGIS | No current field survey; reference extent is automatically derived; independent QGIS acceptance pending |
@@ -20,3 +21,5 @@ See [the runbook](PROJECT_RUNBOOK.md) for operation, data, reproduction and limi
 The original scaffold and first-batch review documents record earlier states.
 They do not describe the completion branch's current feature availability.
 No changes have been merged into `main` or either contributor's feature branch.
+
+See [report review](REVIEW_WORKFLOW.md) and [Groq setup and remaining generation work](GROQ_SETUP.md).

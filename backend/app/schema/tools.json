@@ -20,7 +20,8 @@
               "verified_current",
               "unverified_osm_map_feedback_not_maintenance_observation",
               "synthetic_test_only",
-              "unreviewed_field_observation"
+              "unreviewed_field_observation",
+              "reviewed_report_not_field_verified"
             ]
           },
           "Error": {
@@ -38,7 +39,9 @@
                       "INSUFFICIENT_EVIDENCE",
                       "PROVIDER_UNAVAILABLE",
                       "TIMEOUT",
-                      "NOT_FOUND"
+                      "NOT_FOUND",
+                      "AUTH_REQUIRED",
+                      "CONFLICT"
                     ]
                   },
                   "message": {
@@ -1589,6 +1592,13 @@
                         "string",
                         "null"
                       ]
+                    },
+                    "review_state": {
+                      "enum": [
+                        "pending_review",
+                        "approved",
+                        "rejected"
+                      ]
                     }
                   },
                   "required": [
@@ -1657,11 +1667,511 @@
               },
               "include_pending": {
                 "type": "boolean"
+              },
+              "include_reviewed": {
+                "type": "boolean"
               }
             },
             "required": [
               "include_simulation",
               "include_pending"
+            ],
+            "additionalProperties": false
+          },
+          "ReviewDecisionInput": {
+            "type": "object",
+            "properties": {
+              "decision_id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "observation_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "decision": {
+                "enum": [
+                  "approved",
+                  "rejected"
+                ]
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 2000
+              },
+              "location_checked": {
+                "type": "boolean"
+              },
+              "evidence_checked": {
+                "type": "boolean"
+              },
+              "duplicate_checked": {
+                "type": "boolean"
+              },
+              "evidence_summary": {
+                "type": "string",
+                "maxLength": 2000
+              },
+              "duplicate_of": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "latitude": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": -90,
+                "maximum": 90
+              },
+              "longitude": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": -180,
+                "maximum": 180
+              },
+              "condition": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "maximum": 1
+              },
+              "exposure": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "maximum": 1
+              },
+              "accessibility": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "maximum": 1
+              }
+            },
+            "required": [
+              "decision_id",
+              "observation_id",
+              "decision",
+              "reason",
+              "location_checked",
+              "evidence_checked",
+              "duplicate_checked",
+              "evidence_summary",
+              "duplicate_of",
+              "latitude",
+              "longitude",
+              "condition",
+              "exposure",
+              "accessibility"
+            ],
+            "additionalProperties": false
+          },
+          "ReviewDecision": {
+            "type": "object",
+            "properties": {
+              "decision_id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "decision": {
+                "enum": [
+                  "approved",
+                  "rejected"
+                ]
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 2000
+              },
+              "location_checked": {
+                "type": "boolean"
+              },
+              "evidence_checked": {
+                "type": "boolean"
+              },
+              "duplicate_checked": {
+                "type": "boolean"
+              },
+              "evidence_summary": {
+                "type": "string",
+                "maxLength": 2000
+              },
+              "duplicate_of": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "latitude": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": -90,
+                "maximum": 90
+              },
+              "longitude": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": -180,
+                "maximum": 180
+              },
+              "condition": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "maximum": 1
+              },
+              "exposure": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "maximum": 1
+              },
+              "accessibility": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "maximum": 1
+              },
+              "reviewer_name": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "decided_at": {
+                "type": "string",
+                "format": "date-time"
+              }
+            },
+            "required": [
+              "decision_id",
+              "decision",
+              "reason",
+              "location_checked",
+              "evidence_checked",
+              "duplicate_checked",
+              "evidence_summary",
+              "duplicate_of",
+              "latitude",
+              "longitude",
+              "condition",
+              "exposure",
+              "accessibility",
+              "reviewer_name",
+              "decided_at"
+            ],
+            "additionalProperties": false
+          },
+          "ReviewRecord": {
+            "type": "object",
+            "properties": {
+              "observation_id": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "source_id": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "category": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "street": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "latitude": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "longitude": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "description": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "landmark": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "source_locator": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "submitted_at": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "state": {
+                "enum": [
+                  "pending_review",
+                  "approved",
+                  "rejected"
+                ]
+              },
+              "review": {
+                "oneOf": [
+                  {
+                    "$ref": "#/$defs/ReviewDecision"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "observation_id",
+              "source_id",
+              "category",
+              "street",
+              "latitude",
+              "longitude",
+              "description",
+              "landmark",
+              "source_locator",
+              "submitted_at",
+              "state",
+              "review"
+            ],
+            "additionalProperties": false
+          },
+          "ReviewQueueInput": {
+            "type": "object",
+            "properties": {
+              "state": {
+                "enum": [
+                  "all",
+                  "pending_review",
+                  "approved",
+                  "rejected"
+                ]
+              },
+              "limit": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100
+              }
+            },
+            "required": [
+              "state",
+              "limit"
+            ],
+            "additionalProperties": false
+          },
+          "ReviewQueueResult": {
+            "type": "object",
+            "properties": {
+              "request_id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "reviewer_name": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "reports": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/ReviewRecord"
+                }
+              },
+              "has_more": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "request_id",
+              "reviewer_name",
+              "reports",
+              "has_more"
+            ],
+            "additionalProperties": false
+          },
+          "ReviewDetailInput": {
+            "type": "object",
+            "properties": {
+              "observation_id": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "latitude": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": -90,
+                "maximum": 90
+              },
+              "longitude": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": -180,
+                "maximum": 180
+              }
+            },
+            "required": [
+              "observation_id"
+            ],
+            "additionalProperties": false
+          },
+          "ReviewResult": {
+            "type": "object",
+            "properties": {
+              "request_id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "reviewer_name": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "report": {
+                "$ref": "#/$defs/ReviewRecord"
+              }
+            },
+            "required": [
+              "request_id",
+              "reviewer_name",
+              "report"
+            ],
+            "additionalProperties": false
+          },
+          "ReviewDetailResult": {
+            "type": "object",
+            "properties": {
+              "request_id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "reviewer_name": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "report": {
+                "$ref": "#/$defs/ReviewRecord"
+              },
+              "duplicate_candidates": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "observation_id": {
+                      "type": "string",
+                      "maxLength": 200
+                    },
+                    "category": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "street": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "state": {
+                      "enum": [
+                        "pending_review",
+                        "approved",
+                        "rejected"
+                      ]
+                    },
+                    "distance_m": {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "description": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "submitted_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  },
+                  "required": [
+                    "observation_id",
+                    "category",
+                    "street",
+                    "state",
+                    "distance_m",
+                    "description",
+                    "submitted_at"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "bounds": {
+                "oneOf": [
+                  {
+                    "type": "array",
+                    "minItems": 2,
+                    "maxItems": 2,
+                    "items": {
+                      "type": "array",
+                      "minItems": 2,
+                      "maxItems": 2,
+                      "items": {
+                        "type": "number"
+                      }
+                    }
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "request_id",
+              "reviewer_name",
+              "report",
+              "duplicate_candidates",
+              "bounds"
             ],
             "additionalProperties": false
           }
@@ -1689,7 +2199,8 @@
               "verified_current",
               "unverified_osm_map_feedback_not_maintenance_observation",
               "synthetic_test_only",
-              "unreviewed_field_observation"
+              "unreviewed_field_observation",
+              "reviewed_report_not_field_verified"
             ]
           },
           "Error": {
@@ -1707,7 +2218,9 @@
                       "INSUFFICIENT_EVIDENCE",
                       "PROVIDER_UNAVAILABLE",
                       "TIMEOUT",
-                      "NOT_FOUND"
+                      "NOT_FOUND",
+                      "AUTH_REQUIRED",
+                      "CONFLICT"
                     ]
                   },
                   "message": {
@@ -3258,6 +3771,13 @@
                         "string",
                         "null"
                       ]
+                    },
+                    "review_state": {
+                      "enum": [
+                        "pending_review",
+                        "approved",
+                        "rejected"
+                      ]
                     }
                   },
                   "required": [
@@ -3326,11 +3846,511 @@
               },
               "include_pending": {
                 "type": "boolean"
+              },
+              "include_reviewed": {
+                "type": "boolean"
               }
             },
             "required": [
               "include_simulation",
               "include_pending"
+            ],
+            "additionalProperties": false
+          },
+          "ReviewDecisionInput": {
+            "type": "object",
+            "properties": {
+              "decision_id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "observation_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "decision": {
+                "enum": [
+                  "approved",
+                  "rejected"
+                ]
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 2000
+              },
+              "location_checked": {
+                "type": "boolean"
+              },
+              "evidence_checked": {
+                "type": "boolean"
+              },
+              "duplicate_checked": {
+                "type": "boolean"
+              },
+              "evidence_summary": {
+                "type": "string",
+                "maxLength": 2000
+              },
+              "duplicate_of": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "latitude": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": -90,
+                "maximum": 90
+              },
+              "longitude": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": -180,
+                "maximum": 180
+              },
+              "condition": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "maximum": 1
+              },
+              "exposure": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "maximum": 1
+              },
+              "accessibility": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "maximum": 1
+              }
+            },
+            "required": [
+              "decision_id",
+              "observation_id",
+              "decision",
+              "reason",
+              "location_checked",
+              "evidence_checked",
+              "duplicate_checked",
+              "evidence_summary",
+              "duplicate_of",
+              "latitude",
+              "longitude",
+              "condition",
+              "exposure",
+              "accessibility"
+            ],
+            "additionalProperties": false
+          },
+          "ReviewDecision": {
+            "type": "object",
+            "properties": {
+              "decision_id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "decision": {
+                "enum": [
+                  "approved",
+                  "rejected"
+                ]
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 2000
+              },
+              "location_checked": {
+                "type": "boolean"
+              },
+              "evidence_checked": {
+                "type": "boolean"
+              },
+              "duplicate_checked": {
+                "type": "boolean"
+              },
+              "evidence_summary": {
+                "type": "string",
+                "maxLength": 2000
+              },
+              "duplicate_of": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "latitude": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": -90,
+                "maximum": 90
+              },
+              "longitude": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": -180,
+                "maximum": 180
+              },
+              "condition": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "maximum": 1
+              },
+              "exposure": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "maximum": 1
+              },
+              "accessibility": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "maximum": 1
+              },
+              "reviewer_name": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "decided_at": {
+                "type": "string",
+                "format": "date-time"
+              }
+            },
+            "required": [
+              "decision_id",
+              "decision",
+              "reason",
+              "location_checked",
+              "evidence_checked",
+              "duplicate_checked",
+              "evidence_summary",
+              "duplicate_of",
+              "latitude",
+              "longitude",
+              "condition",
+              "exposure",
+              "accessibility",
+              "reviewer_name",
+              "decided_at"
+            ],
+            "additionalProperties": false
+          },
+          "ReviewRecord": {
+            "type": "object",
+            "properties": {
+              "observation_id": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "source_id": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "category": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "street": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "latitude": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "longitude": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "description": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "landmark": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "source_locator": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "submitted_at": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "state": {
+                "enum": [
+                  "pending_review",
+                  "approved",
+                  "rejected"
+                ]
+              },
+              "review": {
+                "oneOf": [
+                  {
+                    "$ref": "#/$defs/ReviewDecision"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "observation_id",
+              "source_id",
+              "category",
+              "street",
+              "latitude",
+              "longitude",
+              "description",
+              "landmark",
+              "source_locator",
+              "submitted_at",
+              "state",
+              "review"
+            ],
+            "additionalProperties": false
+          },
+          "ReviewQueueInput": {
+            "type": "object",
+            "properties": {
+              "state": {
+                "enum": [
+                  "all",
+                  "pending_review",
+                  "approved",
+                  "rejected"
+                ]
+              },
+              "limit": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100
+              }
+            },
+            "required": [
+              "state",
+              "limit"
+            ],
+            "additionalProperties": false
+          },
+          "ReviewQueueResult": {
+            "type": "object",
+            "properties": {
+              "request_id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "reviewer_name": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "reports": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/ReviewRecord"
+                }
+              },
+              "has_more": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "request_id",
+              "reviewer_name",
+              "reports",
+              "has_more"
+            ],
+            "additionalProperties": false
+          },
+          "ReviewDetailInput": {
+            "type": "object",
+            "properties": {
+              "observation_id": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "latitude": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": -90,
+                "maximum": 90
+              },
+              "longitude": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": -180,
+                "maximum": 180
+              }
+            },
+            "required": [
+              "observation_id"
+            ],
+            "additionalProperties": false
+          },
+          "ReviewResult": {
+            "type": "object",
+            "properties": {
+              "request_id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "reviewer_name": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "report": {
+                "$ref": "#/$defs/ReviewRecord"
+              }
+            },
+            "required": [
+              "request_id",
+              "reviewer_name",
+              "report"
+            ],
+            "additionalProperties": false
+          },
+          "ReviewDetailResult": {
+            "type": "object",
+            "properties": {
+              "request_id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "reviewer_name": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "report": {
+                "$ref": "#/$defs/ReviewRecord"
+              },
+              "duplicate_candidates": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "observation_id": {
+                      "type": "string",
+                      "maxLength": 200
+                    },
+                    "category": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "street": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "state": {
+                      "enum": [
+                        "pending_review",
+                        "approved",
+                        "rejected"
+                      ]
+                    },
+                    "distance_m": {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "description": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "submitted_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  },
+                  "required": [
+                    "observation_id",
+                    "category",
+                    "street",
+                    "state",
+                    "distance_m",
+                    "description",
+                    "submitted_at"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "bounds": {
+                "oneOf": [
+                  {
+                    "type": "array",
+                    "minItems": 2,
+                    "maxItems": 2,
+                    "items": {
+                      "type": "array",
+                      "minItems": 2,
+                      "maxItems": 2,
+                      "items": {
+                        "type": "number"
+                      }
+                    }
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "request_id",
+              "reviewer_name",
+              "report",
+              "duplicate_candidates",
+              "bounds"
             ],
             "additionalProperties": false
           }
@@ -3360,7 +4380,8 @@
               "verified_current",
               "unverified_osm_map_feedback_not_maintenance_observation",
               "synthetic_test_only",
-              "unreviewed_field_observation"
+              "unreviewed_field_observation",
+              "reviewed_report_not_field_verified"
             ]
           },
           "Error": {
@@ -3378,7 +4399,9 @@
                       "INSUFFICIENT_EVIDENCE",
                       "PROVIDER_UNAVAILABLE",
                       "TIMEOUT",
-                      "NOT_FOUND"
+                      "NOT_FOUND",
+                      "AUTH_REQUIRED",
+                      "CONFLICT"
                     ]
                   },
                   "message": {
@@ -4929,6 +5952,13 @@
                         "string",
                         "null"
                       ]
+                    },
+                    "review_state": {
+                      "enum": [
+                        "pending_review",
+                        "approved",
+                        "rejected"
+                      ]
                     }
                   },
                   "required": [
@@ -4997,11 +6027,511 @@
               },
               "include_pending": {
                 "type": "boolean"
+              },
+              "include_reviewed": {
+                "type": "boolean"
               }
             },
             "required": [
               "include_simulation",
               "include_pending"
+            ],
+            "additionalProperties": false
+          },
+          "ReviewDecisionInput": {
+            "type": "object",
+            "properties": {
+              "decision_id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "observation_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "decision": {
+                "enum": [
+                  "approved",
+                  "rejected"
+                ]
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 2000
+              },
+              "location_checked": {
+                "type": "boolean"
+              },
+              "evidence_checked": {
+                "type": "boolean"
+              },
+              "duplicate_checked": {
+                "type": "boolean"
+              },
+              "evidence_summary": {
+                "type": "string",
+                "maxLength": 2000
+              },
+              "duplicate_of": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "latitude": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": -90,
+                "maximum": 90
+              },
+              "longitude": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": -180,
+                "maximum": 180
+              },
+              "condition": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "maximum": 1
+              },
+              "exposure": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "maximum": 1
+              },
+              "accessibility": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "maximum": 1
+              }
+            },
+            "required": [
+              "decision_id",
+              "observation_id",
+              "decision",
+              "reason",
+              "location_checked",
+              "evidence_checked",
+              "duplicate_checked",
+              "evidence_summary",
+              "duplicate_of",
+              "latitude",
+              "longitude",
+              "condition",
+              "exposure",
+              "accessibility"
+            ],
+            "additionalProperties": false
+          },
+          "ReviewDecision": {
+            "type": "object",
+            "properties": {
+              "decision_id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "decision": {
+                "enum": [
+                  "approved",
+                  "rejected"
+                ]
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 2000
+              },
+              "location_checked": {
+                "type": "boolean"
+              },
+              "evidence_checked": {
+                "type": "boolean"
+              },
+              "duplicate_checked": {
+                "type": "boolean"
+              },
+              "evidence_summary": {
+                "type": "string",
+                "maxLength": 2000
+              },
+              "duplicate_of": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "latitude": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": -90,
+                "maximum": 90
+              },
+              "longitude": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": -180,
+                "maximum": 180
+              },
+              "condition": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "maximum": 1
+              },
+              "exposure": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "maximum": 1
+              },
+              "accessibility": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "maximum": 1
+              },
+              "reviewer_name": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "decided_at": {
+                "type": "string",
+                "format": "date-time"
+              }
+            },
+            "required": [
+              "decision_id",
+              "decision",
+              "reason",
+              "location_checked",
+              "evidence_checked",
+              "duplicate_checked",
+              "evidence_summary",
+              "duplicate_of",
+              "latitude",
+              "longitude",
+              "condition",
+              "exposure",
+              "accessibility",
+              "reviewer_name",
+              "decided_at"
+            ],
+            "additionalProperties": false
+          },
+          "ReviewRecord": {
+            "type": "object",
+            "properties": {
+              "observation_id": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "source_id": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "category": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "street": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "latitude": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "longitude": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "description": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "landmark": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "source_locator": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "submitted_at": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "state": {
+                "enum": [
+                  "pending_review",
+                  "approved",
+                  "rejected"
+                ]
+              },
+              "review": {
+                "oneOf": [
+                  {
+                    "$ref": "#/$defs/ReviewDecision"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "observation_id",
+              "source_id",
+              "category",
+              "street",
+              "latitude",
+              "longitude",
+              "description",
+              "landmark",
+              "source_locator",
+              "submitted_at",
+              "state",
+              "review"
+            ],
+            "additionalProperties": false
+          },
+          "ReviewQueueInput": {
+            "type": "object",
+            "properties": {
+              "state": {
+                "enum": [
+                  "all",
+                  "pending_review",
+                  "approved",
+                  "rejected"
+                ]
+              },
+              "limit": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100
+              }
+            },
+            "required": [
+              "state",
+              "limit"
+            ],
+            "additionalProperties": false
+          },
+          "ReviewQueueResult": {
+            "type": "object",
+            "properties": {
+              "request_id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "reviewer_name": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "reports": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/ReviewRecord"
+                }
+              },
+              "has_more": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "request_id",
+              "reviewer_name",
+              "reports",
+              "has_more"
+            ],
+            "additionalProperties": false
+          },
+          "ReviewDetailInput": {
+            "type": "object",
+            "properties": {
+              "observation_id": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "latitude": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": -90,
+                "maximum": 90
+              },
+              "longitude": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": -180,
+                "maximum": 180
+              }
+            },
+            "required": [
+              "observation_id"
+            ],
+            "additionalProperties": false
+          },
+          "ReviewResult": {
+            "type": "object",
+            "properties": {
+              "request_id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "reviewer_name": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "report": {
+                "$ref": "#/$defs/ReviewRecord"
+              }
+            },
+            "required": [
+              "request_id",
+              "reviewer_name",
+              "report"
+            ],
+            "additionalProperties": false
+          },
+          "ReviewDetailResult": {
+            "type": "object",
+            "properties": {
+              "request_id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "reviewer_name": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "report": {
+                "$ref": "#/$defs/ReviewRecord"
+              },
+              "duplicate_candidates": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "observation_id": {
+                      "type": "string",
+                      "maxLength": 200
+                    },
+                    "category": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "street": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "state": {
+                      "enum": [
+                        "pending_review",
+                        "approved",
+                        "rejected"
+                      ]
+                    },
+                    "distance_m": {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "description": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "submitted_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  },
+                  "required": [
+                    "observation_id",
+                    "category",
+                    "street",
+                    "state",
+                    "distance_m",
+                    "description",
+                    "submitted_at"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "bounds": {
+                "oneOf": [
+                  {
+                    "type": "array",
+                    "minItems": 2,
+                    "maxItems": 2,
+                    "items": {
+                      "type": "array",
+                      "minItems": 2,
+                      "maxItems": 2,
+                      "items": {
+                        "type": "number"
+                      }
+                    }
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "request_id",
+              "reviewer_name",
+              "report",
+              "duplicate_candidates",
+              "bounds"
             ],
             "additionalProperties": false
           }
@@ -5029,7 +6559,8 @@
               "verified_current",
               "unverified_osm_map_feedback_not_maintenance_observation",
               "synthetic_test_only",
-              "unreviewed_field_observation"
+              "unreviewed_field_observation",
+              "reviewed_report_not_field_verified"
             ]
           },
           "Error": {
@@ -5047,7 +6578,9 @@
                       "INSUFFICIENT_EVIDENCE",
                       "PROVIDER_UNAVAILABLE",
                       "TIMEOUT",
-                      "NOT_FOUND"
+                      "NOT_FOUND",
+                      "AUTH_REQUIRED",
+                      "CONFLICT"
                     ]
                   },
                   "message": {
@@ -6598,6 +8131,13 @@
                         "string",
                         "null"
                       ]
+                    },
+                    "review_state": {
+                      "enum": [
+                        "pending_review",
+                        "approved",
+                        "rejected"
+                      ]
                     }
                   },
                   "required": [
@@ -6666,11 +8206,511 @@
               },
               "include_pending": {
                 "type": "boolean"
+              },
+              "include_reviewed": {
+                "type": "boolean"
               }
             },
             "required": [
               "include_simulation",
               "include_pending"
+            ],
+            "additionalProperties": false
+          },
+          "ReviewDecisionInput": {
+            "type": "object",
+            "properties": {
+              "decision_id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "observation_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "decision": {
+                "enum": [
+                  "approved",
+                  "rejected"
+                ]
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 2000
+              },
+              "location_checked": {
+                "type": "boolean"
+              },
+              "evidence_checked": {
+                "type": "boolean"
+              },
+              "duplicate_checked": {
+                "type": "boolean"
+              },
+              "evidence_summary": {
+                "type": "string",
+                "maxLength": 2000
+              },
+              "duplicate_of": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "latitude": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": -90,
+                "maximum": 90
+              },
+              "longitude": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": -180,
+                "maximum": 180
+              },
+              "condition": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "maximum": 1
+              },
+              "exposure": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "maximum": 1
+              },
+              "accessibility": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "maximum": 1
+              }
+            },
+            "required": [
+              "decision_id",
+              "observation_id",
+              "decision",
+              "reason",
+              "location_checked",
+              "evidence_checked",
+              "duplicate_checked",
+              "evidence_summary",
+              "duplicate_of",
+              "latitude",
+              "longitude",
+              "condition",
+              "exposure",
+              "accessibility"
+            ],
+            "additionalProperties": false
+          },
+          "ReviewDecision": {
+            "type": "object",
+            "properties": {
+              "decision_id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "decision": {
+                "enum": [
+                  "approved",
+                  "rejected"
+                ]
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 2000
+              },
+              "location_checked": {
+                "type": "boolean"
+              },
+              "evidence_checked": {
+                "type": "boolean"
+              },
+              "duplicate_checked": {
+                "type": "boolean"
+              },
+              "evidence_summary": {
+                "type": "string",
+                "maxLength": 2000
+              },
+              "duplicate_of": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "latitude": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": -90,
+                "maximum": 90
+              },
+              "longitude": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": -180,
+                "maximum": 180
+              },
+              "condition": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "maximum": 1
+              },
+              "exposure": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "maximum": 1
+              },
+              "accessibility": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "maximum": 1
+              },
+              "reviewer_name": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "decided_at": {
+                "type": "string",
+                "format": "date-time"
+              }
+            },
+            "required": [
+              "decision_id",
+              "decision",
+              "reason",
+              "location_checked",
+              "evidence_checked",
+              "duplicate_checked",
+              "evidence_summary",
+              "duplicate_of",
+              "latitude",
+              "longitude",
+              "condition",
+              "exposure",
+              "accessibility",
+              "reviewer_name",
+              "decided_at"
+            ],
+            "additionalProperties": false
+          },
+          "ReviewRecord": {
+            "type": "object",
+            "properties": {
+              "observation_id": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "source_id": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "category": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "street": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "latitude": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "longitude": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "description": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "landmark": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "source_locator": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "submitted_at": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "state": {
+                "enum": [
+                  "pending_review",
+                  "approved",
+                  "rejected"
+                ]
+              },
+              "review": {
+                "oneOf": [
+                  {
+                    "$ref": "#/$defs/ReviewDecision"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "observation_id",
+              "source_id",
+              "category",
+              "street",
+              "latitude",
+              "longitude",
+              "description",
+              "landmark",
+              "source_locator",
+              "submitted_at",
+              "state",
+              "review"
+            ],
+            "additionalProperties": false
+          },
+          "ReviewQueueInput": {
+            "type": "object",
+            "properties": {
+              "state": {
+                "enum": [
+                  "all",
+                  "pending_review",
+                  "approved",
+                  "rejected"
+                ]
+              },
+              "limit": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100
+              }
+            },
+            "required": [
+              "state",
+              "limit"
+            ],
+            "additionalProperties": false
+          },
+          "ReviewQueueResult": {
+            "type": "object",
+            "properties": {
+              "request_id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "reviewer_name": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "reports": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/ReviewRecord"
+                }
+              },
+              "has_more": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "request_id",
+              "reviewer_name",
+              "reports",
+              "has_more"
+            ],
+            "additionalProperties": false
+          },
+          "ReviewDetailInput": {
+            "type": "object",
+            "properties": {
+              "observation_id": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "latitude": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": -90,
+                "maximum": 90
+              },
+              "longitude": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": -180,
+                "maximum": 180
+              }
+            },
+            "required": [
+              "observation_id"
+            ],
+            "additionalProperties": false
+          },
+          "ReviewResult": {
+            "type": "object",
+            "properties": {
+              "request_id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "reviewer_name": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "report": {
+                "$ref": "#/$defs/ReviewRecord"
+              }
+            },
+            "required": [
+              "request_id",
+              "reviewer_name",
+              "report"
+            ],
+            "additionalProperties": false
+          },
+          "ReviewDetailResult": {
+            "type": "object",
+            "properties": {
+              "request_id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "reviewer_name": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "report": {
+                "$ref": "#/$defs/ReviewRecord"
+              },
+              "duplicate_candidates": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "observation_id": {
+                      "type": "string",
+                      "maxLength": 200
+                    },
+                    "category": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "street": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "state": {
+                      "enum": [
+                        "pending_review",
+                        "approved",
+                        "rejected"
+                      ]
+                    },
+                    "distance_m": {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "description": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "submitted_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  },
+                  "required": [
+                    "observation_id",
+                    "category",
+                    "street",
+                    "state",
+                    "distance_m",
+                    "description",
+                    "submitted_at"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "bounds": {
+                "oneOf": [
+                  {
+                    "type": "array",
+                    "minItems": 2,
+                    "maxItems": 2,
+                    "items": {
+                      "type": "array",
+                      "minItems": 2,
+                      "maxItems": 2,
+                      "items": {
+                        "type": "number"
+                      }
+                    }
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "request_id",
+              "reviewer_name",
+              "report",
+              "duplicate_candidates",
+              "bounds"
             ],
             "additionalProperties": false
           }
@@ -6700,7 +8740,8 @@
               "verified_current",
               "unverified_osm_map_feedback_not_maintenance_observation",
               "synthetic_test_only",
-              "unreviewed_field_observation"
+              "unreviewed_field_observation",
+              "reviewed_report_not_field_verified"
             ]
           },
           "Error": {
@@ -6718,7 +8759,9 @@
                       "INSUFFICIENT_EVIDENCE",
                       "PROVIDER_UNAVAILABLE",
                       "TIMEOUT",
-                      "NOT_FOUND"
+                      "NOT_FOUND",
+                      "AUTH_REQUIRED",
+                      "CONFLICT"
                     ]
                   },
                   "message": {
@@ -8269,6 +10312,13 @@
                         "string",
                         "null"
                       ]
+                    },
+                    "review_state": {
+                      "enum": [
+                        "pending_review",
+                        "approved",
+                        "rejected"
+                      ]
                     }
                   },
                   "required": [
@@ -8337,11 +10387,511 @@
               },
               "include_pending": {
                 "type": "boolean"
+              },
+              "include_reviewed": {
+                "type": "boolean"
               }
             },
             "required": [
               "include_simulation",
               "include_pending"
+            ],
+            "additionalProperties": false
+          },
+          "ReviewDecisionInput": {
+            "type": "object",
+            "properties": {
+              "decision_id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "observation_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "decision": {
+                "enum": [
+                  "approved",
+                  "rejected"
+                ]
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 2000
+              },
+              "location_checked": {
+                "type": "boolean"
+              },
+              "evidence_checked": {
+                "type": "boolean"
+              },
+              "duplicate_checked": {
+                "type": "boolean"
+              },
+              "evidence_summary": {
+                "type": "string",
+                "maxLength": 2000
+              },
+              "duplicate_of": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "latitude": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": -90,
+                "maximum": 90
+              },
+              "longitude": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": -180,
+                "maximum": 180
+              },
+              "condition": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "maximum": 1
+              },
+              "exposure": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "maximum": 1
+              },
+              "accessibility": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "maximum": 1
+              }
+            },
+            "required": [
+              "decision_id",
+              "observation_id",
+              "decision",
+              "reason",
+              "location_checked",
+              "evidence_checked",
+              "duplicate_checked",
+              "evidence_summary",
+              "duplicate_of",
+              "latitude",
+              "longitude",
+              "condition",
+              "exposure",
+              "accessibility"
+            ],
+            "additionalProperties": false
+          },
+          "ReviewDecision": {
+            "type": "object",
+            "properties": {
+              "decision_id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "decision": {
+                "enum": [
+                  "approved",
+                  "rejected"
+                ]
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 2000
+              },
+              "location_checked": {
+                "type": "boolean"
+              },
+              "evidence_checked": {
+                "type": "boolean"
+              },
+              "duplicate_checked": {
+                "type": "boolean"
+              },
+              "evidence_summary": {
+                "type": "string",
+                "maxLength": 2000
+              },
+              "duplicate_of": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "latitude": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": -90,
+                "maximum": 90
+              },
+              "longitude": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": -180,
+                "maximum": 180
+              },
+              "condition": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "maximum": 1
+              },
+              "exposure": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "maximum": 1
+              },
+              "accessibility": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "maximum": 1
+              },
+              "reviewer_name": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "decided_at": {
+                "type": "string",
+                "format": "date-time"
+              }
+            },
+            "required": [
+              "decision_id",
+              "decision",
+              "reason",
+              "location_checked",
+              "evidence_checked",
+              "duplicate_checked",
+              "evidence_summary",
+              "duplicate_of",
+              "latitude",
+              "longitude",
+              "condition",
+              "exposure",
+              "accessibility",
+              "reviewer_name",
+              "decided_at"
+            ],
+            "additionalProperties": false
+          },
+          "ReviewRecord": {
+            "type": "object",
+            "properties": {
+              "observation_id": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "source_id": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "category": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "street": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "latitude": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "longitude": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "description": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "landmark": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "source_locator": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "submitted_at": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "state": {
+                "enum": [
+                  "pending_review",
+                  "approved",
+                  "rejected"
+                ]
+              },
+              "review": {
+                "oneOf": [
+                  {
+                    "$ref": "#/$defs/ReviewDecision"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "observation_id",
+              "source_id",
+              "category",
+              "street",
+              "latitude",
+              "longitude",
+              "description",
+              "landmark",
+              "source_locator",
+              "submitted_at",
+              "state",
+              "review"
+            ],
+            "additionalProperties": false
+          },
+          "ReviewQueueInput": {
+            "type": "object",
+            "properties": {
+              "state": {
+                "enum": [
+                  "all",
+                  "pending_review",
+                  "approved",
+                  "rejected"
+                ]
+              },
+              "limit": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100
+              }
+            },
+            "required": [
+              "state",
+              "limit"
+            ],
+            "additionalProperties": false
+          },
+          "ReviewQueueResult": {
+            "type": "object",
+            "properties": {
+              "request_id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "reviewer_name": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "reports": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/ReviewRecord"
+                }
+              },
+              "has_more": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "request_id",
+              "reviewer_name",
+              "reports",
+              "has_more"
+            ],
+            "additionalProperties": false
+          },
+          "ReviewDetailInput": {
+            "type": "object",
+            "properties": {
+              "observation_id": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "latitude": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": -90,
+                "maximum": 90
+              },
+              "longitude": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": -180,
+                "maximum": 180
+              }
+            },
+            "required": [
+              "observation_id"
+            ],
+            "additionalProperties": false
+          },
+          "ReviewResult": {
+            "type": "object",
+            "properties": {
+              "request_id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "reviewer_name": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "report": {
+                "$ref": "#/$defs/ReviewRecord"
+              }
+            },
+            "required": [
+              "request_id",
+              "reviewer_name",
+              "report"
+            ],
+            "additionalProperties": false
+          },
+          "ReviewDetailResult": {
+            "type": "object",
+            "properties": {
+              "request_id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "reviewer_name": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "report": {
+                "$ref": "#/$defs/ReviewRecord"
+              },
+              "duplicate_candidates": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "observation_id": {
+                      "type": "string",
+                      "maxLength": 200
+                    },
+                    "category": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "street": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "state": {
+                      "enum": [
+                        "pending_review",
+                        "approved",
+                        "rejected"
+                      ]
+                    },
+                    "distance_m": {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "description": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "submitted_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  },
+                  "required": [
+                    "observation_id",
+                    "category",
+                    "street",
+                    "state",
+                    "distance_m",
+                    "description",
+                    "submitted_at"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "bounds": {
+                "oneOf": [
+                  {
+                    "type": "array",
+                    "minItems": 2,
+                    "maxItems": 2,
+                    "items": {
+                      "type": "array",
+                      "minItems": 2,
+                      "maxItems": 2,
+                      "items": {
+                        "type": "number"
+                      }
+                    }
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "request_id",
+              "reviewer_name",
+              "report",
+              "duplicate_candidates",
+              "bounds"
             ],
             "additionalProperties": false
           }
@@ -8369,7 +10919,8 @@
               "verified_current",
               "unverified_osm_map_feedback_not_maintenance_observation",
               "synthetic_test_only",
-              "unreviewed_field_observation"
+              "unreviewed_field_observation",
+              "reviewed_report_not_field_verified"
             ]
           },
           "Error": {
@@ -8387,7 +10938,9 @@
                       "INSUFFICIENT_EVIDENCE",
                       "PROVIDER_UNAVAILABLE",
                       "TIMEOUT",
-                      "NOT_FOUND"
+                      "NOT_FOUND",
+                      "AUTH_REQUIRED",
+                      "CONFLICT"
                     ]
                   },
                   "message": {
@@ -9938,6 +12491,13 @@
                         "string",
                         "null"
                       ]
+                    },
+                    "review_state": {
+                      "enum": [
+                        "pending_review",
+                        "approved",
+                        "rejected"
+                      ]
                     }
                   },
                   "required": [
@@ -10006,11 +12566,511 @@
               },
               "include_pending": {
                 "type": "boolean"
+              },
+              "include_reviewed": {
+                "type": "boolean"
               }
             },
             "required": [
               "include_simulation",
               "include_pending"
+            ],
+            "additionalProperties": false
+          },
+          "ReviewDecisionInput": {
+            "type": "object",
+            "properties": {
+              "decision_id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "observation_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "decision": {
+                "enum": [
+                  "approved",
+                  "rejected"
+                ]
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 2000
+              },
+              "location_checked": {
+                "type": "boolean"
+              },
+              "evidence_checked": {
+                "type": "boolean"
+              },
+              "duplicate_checked": {
+                "type": "boolean"
+              },
+              "evidence_summary": {
+                "type": "string",
+                "maxLength": 2000
+              },
+              "duplicate_of": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "latitude": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": -90,
+                "maximum": 90
+              },
+              "longitude": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": -180,
+                "maximum": 180
+              },
+              "condition": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "maximum": 1
+              },
+              "exposure": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "maximum": 1
+              },
+              "accessibility": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "maximum": 1
+              }
+            },
+            "required": [
+              "decision_id",
+              "observation_id",
+              "decision",
+              "reason",
+              "location_checked",
+              "evidence_checked",
+              "duplicate_checked",
+              "evidence_summary",
+              "duplicate_of",
+              "latitude",
+              "longitude",
+              "condition",
+              "exposure",
+              "accessibility"
+            ],
+            "additionalProperties": false
+          },
+          "ReviewDecision": {
+            "type": "object",
+            "properties": {
+              "decision_id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "decision": {
+                "enum": [
+                  "approved",
+                  "rejected"
+                ]
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 2000
+              },
+              "location_checked": {
+                "type": "boolean"
+              },
+              "evidence_checked": {
+                "type": "boolean"
+              },
+              "duplicate_checked": {
+                "type": "boolean"
+              },
+              "evidence_summary": {
+                "type": "string",
+                "maxLength": 2000
+              },
+              "duplicate_of": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "latitude": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": -90,
+                "maximum": 90
+              },
+              "longitude": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": -180,
+                "maximum": 180
+              },
+              "condition": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "maximum": 1
+              },
+              "exposure": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "maximum": 1
+              },
+              "accessibility": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "maximum": 1
+              },
+              "reviewer_name": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "decided_at": {
+                "type": "string",
+                "format": "date-time"
+              }
+            },
+            "required": [
+              "decision_id",
+              "decision",
+              "reason",
+              "location_checked",
+              "evidence_checked",
+              "duplicate_checked",
+              "evidence_summary",
+              "duplicate_of",
+              "latitude",
+              "longitude",
+              "condition",
+              "exposure",
+              "accessibility",
+              "reviewer_name",
+              "decided_at"
+            ],
+            "additionalProperties": false
+          },
+          "ReviewRecord": {
+            "type": "object",
+            "properties": {
+              "observation_id": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "source_id": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "category": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "street": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "latitude": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "longitude": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "description": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "landmark": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "source_locator": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "submitted_at": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "state": {
+                "enum": [
+                  "pending_review",
+                  "approved",
+                  "rejected"
+                ]
+              },
+              "review": {
+                "oneOf": [
+                  {
+                    "$ref": "#/$defs/ReviewDecision"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "observation_id",
+              "source_id",
+              "category",
+              "street",
+              "latitude",
+              "longitude",
+              "description",
+              "landmark",
+              "source_locator",
+              "submitted_at",
+              "state",
+              "review"
+            ],
+            "additionalProperties": false
+          },
+          "ReviewQueueInput": {
+            "type": "object",
+            "properties": {
+              "state": {
+                "enum": [
+                  "all",
+                  "pending_review",
+                  "approved",
+                  "rejected"
+                ]
+              },
+              "limit": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100
+              }
+            },
+            "required": [
+              "state",
+              "limit"
+            ],
+            "additionalProperties": false
+          },
+          "ReviewQueueResult": {
+            "type": "object",
+            "properties": {
+              "request_id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "reviewer_name": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "reports": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/ReviewRecord"
+                }
+              },
+              "has_more": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "request_id",
+              "reviewer_name",
+              "reports",
+              "has_more"
+            ],
+            "additionalProperties": false
+          },
+          "ReviewDetailInput": {
+            "type": "object",
+            "properties": {
+              "observation_id": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "latitude": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": -90,
+                "maximum": 90
+              },
+              "longitude": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": -180,
+                "maximum": 180
+              }
+            },
+            "required": [
+              "observation_id"
+            ],
+            "additionalProperties": false
+          },
+          "ReviewResult": {
+            "type": "object",
+            "properties": {
+              "request_id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "reviewer_name": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "report": {
+                "$ref": "#/$defs/ReviewRecord"
+              }
+            },
+            "required": [
+              "request_id",
+              "reviewer_name",
+              "report"
+            ],
+            "additionalProperties": false
+          },
+          "ReviewDetailResult": {
+            "type": "object",
+            "properties": {
+              "request_id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "reviewer_name": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "report": {
+                "$ref": "#/$defs/ReviewRecord"
+              },
+              "duplicate_candidates": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "observation_id": {
+                      "type": "string",
+                      "maxLength": 200
+                    },
+                    "category": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "street": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "state": {
+                      "enum": [
+                        "pending_review",
+                        "approved",
+                        "rejected"
+                      ]
+                    },
+                    "distance_m": {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "description": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "submitted_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  },
+                  "required": [
+                    "observation_id",
+                    "category",
+                    "street",
+                    "state",
+                    "distance_m",
+                    "description",
+                    "submitted_at"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "bounds": {
+                "oneOf": [
+                  {
+                    "type": "array",
+                    "minItems": 2,
+                    "maxItems": 2,
+                    "items": {
+                      "type": "array",
+                      "minItems": 2,
+                      "maxItems": 2,
+                      "items": {
+                        "type": "number"
+                      }
+                    }
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "request_id",
+              "reviewer_name",
+              "report",
+              "duplicate_candidates",
+              "bounds"
             ],
             "additionalProperties": false
           }
@@ -10040,7 +13100,8 @@
               "verified_current",
               "unverified_osm_map_feedback_not_maintenance_observation",
               "synthetic_test_only",
-              "unreviewed_field_observation"
+              "unreviewed_field_observation",
+              "reviewed_report_not_field_verified"
             ]
           },
           "Error": {
@@ -10058,7 +13119,9 @@
                       "INSUFFICIENT_EVIDENCE",
                       "PROVIDER_UNAVAILABLE",
                       "TIMEOUT",
-                      "NOT_FOUND"
+                      "NOT_FOUND",
+                      "AUTH_REQUIRED",
+                      "CONFLICT"
                     ]
                   },
                   "message": {
@@ -11609,6 +14672,13 @@
                         "string",
                         "null"
                       ]
+                    },
+                    "review_state": {
+                      "enum": [
+                        "pending_review",
+                        "approved",
+                        "rejected"
+                      ]
                     }
                   },
                   "required": [
@@ -11677,11 +14747,511 @@
               },
               "include_pending": {
                 "type": "boolean"
+              },
+              "include_reviewed": {
+                "type": "boolean"
               }
             },
             "required": [
               "include_simulation",
               "include_pending"
+            ],
+            "additionalProperties": false
+          },
+          "ReviewDecisionInput": {
+            "type": "object",
+            "properties": {
+              "decision_id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "observation_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "decision": {
+                "enum": [
+                  "approved",
+                  "rejected"
+                ]
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 2000
+              },
+              "location_checked": {
+                "type": "boolean"
+              },
+              "evidence_checked": {
+                "type": "boolean"
+              },
+              "duplicate_checked": {
+                "type": "boolean"
+              },
+              "evidence_summary": {
+                "type": "string",
+                "maxLength": 2000
+              },
+              "duplicate_of": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "latitude": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": -90,
+                "maximum": 90
+              },
+              "longitude": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": -180,
+                "maximum": 180
+              },
+              "condition": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "maximum": 1
+              },
+              "exposure": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "maximum": 1
+              },
+              "accessibility": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "maximum": 1
+              }
+            },
+            "required": [
+              "decision_id",
+              "observation_id",
+              "decision",
+              "reason",
+              "location_checked",
+              "evidence_checked",
+              "duplicate_checked",
+              "evidence_summary",
+              "duplicate_of",
+              "latitude",
+              "longitude",
+              "condition",
+              "exposure",
+              "accessibility"
+            ],
+            "additionalProperties": false
+          },
+          "ReviewDecision": {
+            "type": "object",
+            "properties": {
+              "decision_id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "decision": {
+                "enum": [
+                  "approved",
+                  "rejected"
+                ]
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 2000
+              },
+              "location_checked": {
+                "type": "boolean"
+              },
+              "evidence_checked": {
+                "type": "boolean"
+              },
+              "duplicate_checked": {
+                "type": "boolean"
+              },
+              "evidence_summary": {
+                "type": "string",
+                "maxLength": 2000
+              },
+              "duplicate_of": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "latitude": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": -90,
+                "maximum": 90
+              },
+              "longitude": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": -180,
+                "maximum": 180
+              },
+              "condition": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "maximum": 1
+              },
+              "exposure": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "maximum": 1
+              },
+              "accessibility": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "maximum": 1
+              },
+              "reviewer_name": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "decided_at": {
+                "type": "string",
+                "format": "date-time"
+              }
+            },
+            "required": [
+              "decision_id",
+              "decision",
+              "reason",
+              "location_checked",
+              "evidence_checked",
+              "duplicate_checked",
+              "evidence_summary",
+              "duplicate_of",
+              "latitude",
+              "longitude",
+              "condition",
+              "exposure",
+              "accessibility",
+              "reviewer_name",
+              "decided_at"
+            ],
+            "additionalProperties": false
+          },
+          "ReviewRecord": {
+            "type": "object",
+            "properties": {
+              "observation_id": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "source_id": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "category": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "street": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "latitude": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "longitude": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "description": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "landmark": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "source_locator": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "submitted_at": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "state": {
+                "enum": [
+                  "pending_review",
+                  "approved",
+                  "rejected"
+                ]
+              },
+              "review": {
+                "oneOf": [
+                  {
+                    "$ref": "#/$defs/ReviewDecision"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "observation_id",
+              "source_id",
+              "category",
+              "street",
+              "latitude",
+              "longitude",
+              "description",
+              "landmark",
+              "source_locator",
+              "submitted_at",
+              "state",
+              "review"
+            ],
+            "additionalProperties": false
+          },
+          "ReviewQueueInput": {
+            "type": "object",
+            "properties": {
+              "state": {
+                "enum": [
+                  "all",
+                  "pending_review",
+                  "approved",
+                  "rejected"
+                ]
+              },
+              "limit": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100
+              }
+            },
+            "required": [
+              "state",
+              "limit"
+            ],
+            "additionalProperties": false
+          },
+          "ReviewQueueResult": {
+            "type": "object",
+            "properties": {
+              "request_id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "reviewer_name": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "reports": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/ReviewRecord"
+                }
+              },
+              "has_more": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "request_id",
+              "reviewer_name",
+              "reports",
+              "has_more"
+            ],
+            "additionalProperties": false
+          },
+          "ReviewDetailInput": {
+            "type": "object",
+            "properties": {
+              "observation_id": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "latitude": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": -90,
+                "maximum": 90
+              },
+              "longitude": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": -180,
+                "maximum": 180
+              }
+            },
+            "required": [
+              "observation_id"
+            ],
+            "additionalProperties": false
+          },
+          "ReviewResult": {
+            "type": "object",
+            "properties": {
+              "request_id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "reviewer_name": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "report": {
+                "$ref": "#/$defs/ReviewRecord"
+              }
+            },
+            "required": [
+              "request_id",
+              "reviewer_name",
+              "report"
+            ],
+            "additionalProperties": false
+          },
+          "ReviewDetailResult": {
+            "type": "object",
+            "properties": {
+              "request_id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "reviewer_name": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "report": {
+                "$ref": "#/$defs/ReviewRecord"
+              },
+              "duplicate_candidates": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "observation_id": {
+                      "type": "string",
+                      "maxLength": 200
+                    },
+                    "category": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "street": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "state": {
+                      "enum": [
+                        "pending_review",
+                        "approved",
+                        "rejected"
+                      ]
+                    },
+                    "distance_m": {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "description": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "submitted_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  },
+                  "required": [
+                    "observation_id",
+                    "category",
+                    "street",
+                    "state",
+                    "distance_m",
+                    "description",
+                    "submitted_at"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "bounds": {
+                "oneOf": [
+                  {
+                    "type": "array",
+                    "minItems": 2,
+                    "maxItems": 2,
+                    "items": {
+                      "type": "array",
+                      "minItems": 2,
+                      "maxItems": 2,
+                      "items": {
+                        "type": "number"
+                      }
+                    }
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "request_id",
+              "reviewer_name",
+              "report",
+              "duplicate_candidates",
+              "bounds"
             ],
             "additionalProperties": false
           }
@@ -11709,7 +15279,8 @@
               "verified_current",
               "unverified_osm_map_feedback_not_maintenance_observation",
               "synthetic_test_only",
-              "unreviewed_field_observation"
+              "unreviewed_field_observation",
+              "reviewed_report_not_field_verified"
             ]
           },
           "Error": {
@@ -11727,7 +15298,9 @@
                       "INSUFFICIENT_EVIDENCE",
                       "PROVIDER_UNAVAILABLE",
                       "TIMEOUT",
-                      "NOT_FOUND"
+                      "NOT_FOUND",
+                      "AUTH_REQUIRED",
+                      "CONFLICT"
                     ]
                   },
                   "message": {
@@ -13278,6 +16851,13 @@
                         "string",
                         "null"
                       ]
+                    },
+                    "review_state": {
+                      "enum": [
+                        "pending_review",
+                        "approved",
+                        "rejected"
+                      ]
                     }
                   },
                   "required": [
@@ -13346,11 +16926,511 @@
               },
               "include_pending": {
                 "type": "boolean"
+              },
+              "include_reviewed": {
+                "type": "boolean"
               }
             },
             "required": [
               "include_simulation",
               "include_pending"
+            ],
+            "additionalProperties": false
+          },
+          "ReviewDecisionInput": {
+            "type": "object",
+            "properties": {
+              "decision_id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "observation_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "decision": {
+                "enum": [
+                  "approved",
+                  "rejected"
+                ]
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 2000
+              },
+              "location_checked": {
+                "type": "boolean"
+              },
+              "evidence_checked": {
+                "type": "boolean"
+              },
+              "duplicate_checked": {
+                "type": "boolean"
+              },
+              "evidence_summary": {
+                "type": "string",
+                "maxLength": 2000
+              },
+              "duplicate_of": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "latitude": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": -90,
+                "maximum": 90
+              },
+              "longitude": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": -180,
+                "maximum": 180
+              },
+              "condition": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "maximum": 1
+              },
+              "exposure": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "maximum": 1
+              },
+              "accessibility": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "maximum": 1
+              }
+            },
+            "required": [
+              "decision_id",
+              "observation_id",
+              "decision",
+              "reason",
+              "location_checked",
+              "evidence_checked",
+              "duplicate_checked",
+              "evidence_summary",
+              "duplicate_of",
+              "latitude",
+              "longitude",
+              "condition",
+              "exposure",
+              "accessibility"
+            ],
+            "additionalProperties": false
+          },
+          "ReviewDecision": {
+            "type": "object",
+            "properties": {
+              "decision_id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "decision": {
+                "enum": [
+                  "approved",
+                  "rejected"
+                ]
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 2000
+              },
+              "location_checked": {
+                "type": "boolean"
+              },
+              "evidence_checked": {
+                "type": "boolean"
+              },
+              "duplicate_checked": {
+                "type": "boolean"
+              },
+              "evidence_summary": {
+                "type": "string",
+                "maxLength": 2000
+              },
+              "duplicate_of": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "latitude": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": -90,
+                "maximum": 90
+              },
+              "longitude": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": -180,
+                "maximum": 180
+              },
+              "condition": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "maximum": 1
+              },
+              "exposure": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "maximum": 1
+              },
+              "accessibility": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "maximum": 1
+              },
+              "reviewer_name": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "decided_at": {
+                "type": "string",
+                "format": "date-time"
+              }
+            },
+            "required": [
+              "decision_id",
+              "decision",
+              "reason",
+              "location_checked",
+              "evidence_checked",
+              "duplicate_checked",
+              "evidence_summary",
+              "duplicate_of",
+              "latitude",
+              "longitude",
+              "condition",
+              "exposure",
+              "accessibility",
+              "reviewer_name",
+              "decided_at"
+            ],
+            "additionalProperties": false
+          },
+          "ReviewRecord": {
+            "type": "object",
+            "properties": {
+              "observation_id": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "source_id": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "category": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "street": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "latitude": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "longitude": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "description": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "landmark": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "source_locator": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "submitted_at": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "state": {
+                "enum": [
+                  "pending_review",
+                  "approved",
+                  "rejected"
+                ]
+              },
+              "review": {
+                "oneOf": [
+                  {
+                    "$ref": "#/$defs/ReviewDecision"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "observation_id",
+              "source_id",
+              "category",
+              "street",
+              "latitude",
+              "longitude",
+              "description",
+              "landmark",
+              "source_locator",
+              "submitted_at",
+              "state",
+              "review"
+            ],
+            "additionalProperties": false
+          },
+          "ReviewQueueInput": {
+            "type": "object",
+            "properties": {
+              "state": {
+                "enum": [
+                  "all",
+                  "pending_review",
+                  "approved",
+                  "rejected"
+                ]
+              },
+              "limit": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100
+              }
+            },
+            "required": [
+              "state",
+              "limit"
+            ],
+            "additionalProperties": false
+          },
+          "ReviewQueueResult": {
+            "type": "object",
+            "properties": {
+              "request_id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "reviewer_name": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "reports": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/ReviewRecord"
+                }
+              },
+              "has_more": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "request_id",
+              "reviewer_name",
+              "reports",
+              "has_more"
+            ],
+            "additionalProperties": false
+          },
+          "ReviewDetailInput": {
+            "type": "object",
+            "properties": {
+              "observation_id": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "latitude": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": -90,
+                "maximum": 90
+              },
+              "longitude": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": -180,
+                "maximum": 180
+              }
+            },
+            "required": [
+              "observation_id"
+            ],
+            "additionalProperties": false
+          },
+          "ReviewResult": {
+            "type": "object",
+            "properties": {
+              "request_id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "reviewer_name": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "report": {
+                "$ref": "#/$defs/ReviewRecord"
+              }
+            },
+            "required": [
+              "request_id",
+              "reviewer_name",
+              "report"
+            ],
+            "additionalProperties": false
+          },
+          "ReviewDetailResult": {
+            "type": "object",
+            "properties": {
+              "request_id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "reviewer_name": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "report": {
+                "$ref": "#/$defs/ReviewRecord"
+              },
+              "duplicate_candidates": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "observation_id": {
+                      "type": "string",
+                      "maxLength": 200
+                    },
+                    "category": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "street": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "state": {
+                      "enum": [
+                        "pending_review",
+                        "approved",
+                        "rejected"
+                      ]
+                    },
+                    "distance_m": {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "description": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "submitted_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  },
+                  "required": [
+                    "observation_id",
+                    "category",
+                    "street",
+                    "state",
+                    "distance_m",
+                    "description",
+                    "submitted_at"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "bounds": {
+                "oneOf": [
+                  {
+                    "type": "array",
+                    "minItems": 2,
+                    "maxItems": 2,
+                    "items": {
+                      "type": "array",
+                      "minItems": 2,
+                      "maxItems": 2,
+                      "items": {
+                        "type": "number"
+                      }
+                    }
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "request_id",
+              "reviewer_name",
+              "report",
+              "duplicate_candidates",
+              "bounds"
             ],
             "additionalProperties": false
           }
@@ -13380,7 +17460,8 @@
               "verified_current",
               "unverified_osm_map_feedback_not_maintenance_observation",
               "synthetic_test_only",
-              "unreviewed_field_observation"
+              "unreviewed_field_observation",
+              "reviewed_report_not_field_verified"
             ]
           },
           "Error": {
@@ -13398,7 +17479,9 @@
                       "INSUFFICIENT_EVIDENCE",
                       "PROVIDER_UNAVAILABLE",
                       "TIMEOUT",
-                      "NOT_FOUND"
+                      "NOT_FOUND",
+                      "AUTH_REQUIRED",
+                      "CONFLICT"
                     ]
                   },
                   "message": {
@@ -14949,6 +19032,13 @@
                         "string",
                         "null"
                       ]
+                    },
+                    "review_state": {
+                      "enum": [
+                        "pending_review",
+                        "approved",
+                        "rejected"
+                      ]
                     }
                   },
                   "required": [
@@ -15017,11 +19107,511 @@
               },
               "include_pending": {
                 "type": "boolean"
+              },
+              "include_reviewed": {
+                "type": "boolean"
               }
             },
             "required": [
               "include_simulation",
               "include_pending"
+            ],
+            "additionalProperties": false
+          },
+          "ReviewDecisionInput": {
+            "type": "object",
+            "properties": {
+              "decision_id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "observation_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "decision": {
+                "enum": [
+                  "approved",
+                  "rejected"
+                ]
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 2000
+              },
+              "location_checked": {
+                "type": "boolean"
+              },
+              "evidence_checked": {
+                "type": "boolean"
+              },
+              "duplicate_checked": {
+                "type": "boolean"
+              },
+              "evidence_summary": {
+                "type": "string",
+                "maxLength": 2000
+              },
+              "duplicate_of": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "latitude": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": -90,
+                "maximum": 90
+              },
+              "longitude": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": -180,
+                "maximum": 180
+              },
+              "condition": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "maximum": 1
+              },
+              "exposure": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "maximum": 1
+              },
+              "accessibility": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "maximum": 1
+              }
+            },
+            "required": [
+              "decision_id",
+              "observation_id",
+              "decision",
+              "reason",
+              "location_checked",
+              "evidence_checked",
+              "duplicate_checked",
+              "evidence_summary",
+              "duplicate_of",
+              "latitude",
+              "longitude",
+              "condition",
+              "exposure",
+              "accessibility"
+            ],
+            "additionalProperties": false
+          },
+          "ReviewDecision": {
+            "type": "object",
+            "properties": {
+              "decision_id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "decision": {
+                "enum": [
+                  "approved",
+                  "rejected"
+                ]
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 2000
+              },
+              "location_checked": {
+                "type": "boolean"
+              },
+              "evidence_checked": {
+                "type": "boolean"
+              },
+              "duplicate_checked": {
+                "type": "boolean"
+              },
+              "evidence_summary": {
+                "type": "string",
+                "maxLength": 2000
+              },
+              "duplicate_of": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "latitude": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": -90,
+                "maximum": 90
+              },
+              "longitude": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": -180,
+                "maximum": 180
+              },
+              "condition": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "maximum": 1
+              },
+              "exposure": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "maximum": 1
+              },
+              "accessibility": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "maximum": 1
+              },
+              "reviewer_name": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "decided_at": {
+                "type": "string",
+                "format": "date-time"
+              }
+            },
+            "required": [
+              "decision_id",
+              "decision",
+              "reason",
+              "location_checked",
+              "evidence_checked",
+              "duplicate_checked",
+              "evidence_summary",
+              "duplicate_of",
+              "latitude",
+              "longitude",
+              "condition",
+              "exposure",
+              "accessibility",
+              "reviewer_name",
+              "decided_at"
+            ],
+            "additionalProperties": false
+          },
+          "ReviewRecord": {
+            "type": "object",
+            "properties": {
+              "observation_id": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "source_id": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "category": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "street": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "latitude": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "longitude": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "description": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "landmark": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "source_locator": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "submitted_at": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "state": {
+                "enum": [
+                  "pending_review",
+                  "approved",
+                  "rejected"
+                ]
+              },
+              "review": {
+                "oneOf": [
+                  {
+                    "$ref": "#/$defs/ReviewDecision"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "observation_id",
+              "source_id",
+              "category",
+              "street",
+              "latitude",
+              "longitude",
+              "description",
+              "landmark",
+              "source_locator",
+              "submitted_at",
+              "state",
+              "review"
+            ],
+            "additionalProperties": false
+          },
+          "ReviewQueueInput": {
+            "type": "object",
+            "properties": {
+              "state": {
+                "enum": [
+                  "all",
+                  "pending_review",
+                  "approved",
+                  "rejected"
+                ]
+              },
+              "limit": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100
+              }
+            },
+            "required": [
+              "state",
+              "limit"
+            ],
+            "additionalProperties": false
+          },
+          "ReviewQueueResult": {
+            "type": "object",
+            "properties": {
+              "request_id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "reviewer_name": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "reports": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/ReviewRecord"
+                }
+              },
+              "has_more": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "request_id",
+              "reviewer_name",
+              "reports",
+              "has_more"
+            ],
+            "additionalProperties": false
+          },
+          "ReviewDetailInput": {
+            "type": "object",
+            "properties": {
+              "observation_id": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "latitude": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": -90,
+                "maximum": 90
+              },
+              "longitude": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": -180,
+                "maximum": 180
+              }
+            },
+            "required": [
+              "observation_id"
+            ],
+            "additionalProperties": false
+          },
+          "ReviewResult": {
+            "type": "object",
+            "properties": {
+              "request_id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "reviewer_name": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "report": {
+                "$ref": "#/$defs/ReviewRecord"
+              }
+            },
+            "required": [
+              "request_id",
+              "reviewer_name",
+              "report"
+            ],
+            "additionalProperties": false
+          },
+          "ReviewDetailResult": {
+            "type": "object",
+            "properties": {
+              "request_id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "reviewer_name": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "report": {
+                "$ref": "#/$defs/ReviewRecord"
+              },
+              "duplicate_candidates": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "observation_id": {
+                      "type": "string",
+                      "maxLength": 200
+                    },
+                    "category": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "street": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "state": {
+                      "enum": [
+                        "pending_review",
+                        "approved",
+                        "rejected"
+                      ]
+                    },
+                    "distance_m": {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "description": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "submitted_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  },
+                  "required": [
+                    "observation_id",
+                    "category",
+                    "street",
+                    "state",
+                    "distance_m",
+                    "description",
+                    "submitted_at"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "bounds": {
+                "oneOf": [
+                  {
+                    "type": "array",
+                    "minItems": 2,
+                    "maxItems": 2,
+                    "items": {
+                      "type": "array",
+                      "minItems": 2,
+                      "maxItems": 2,
+                      "items": {
+                        "type": "number"
+                      }
+                    }
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "request_id",
+              "reviewer_name",
+              "report",
+              "duplicate_candidates",
+              "bounds"
             ],
             "additionalProperties": false
           }
@@ -15049,7 +19639,8 @@
               "verified_current",
               "unverified_osm_map_feedback_not_maintenance_observation",
               "synthetic_test_only",
-              "unreviewed_field_observation"
+              "unreviewed_field_observation",
+              "reviewed_report_not_field_verified"
             ]
           },
           "Error": {
@@ -15067,7 +19658,9 @@
                       "INSUFFICIENT_EVIDENCE",
                       "PROVIDER_UNAVAILABLE",
                       "TIMEOUT",
-                      "NOT_FOUND"
+                      "NOT_FOUND",
+                      "AUTH_REQUIRED",
+                      "CONFLICT"
                     ]
                   },
                   "message": {
@@ -16618,6 +21211,13 @@
                         "string",
                         "null"
                       ]
+                    },
+                    "review_state": {
+                      "enum": [
+                        "pending_review",
+                        "approved",
+                        "rejected"
+                      ]
                     }
                   },
                   "required": [
@@ -16686,11 +21286,511 @@
               },
               "include_pending": {
                 "type": "boolean"
+              },
+              "include_reviewed": {
+                "type": "boolean"
               }
             },
             "required": [
               "include_simulation",
               "include_pending"
+            ],
+            "additionalProperties": false
+          },
+          "ReviewDecisionInput": {
+            "type": "object",
+            "properties": {
+              "decision_id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "observation_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "decision": {
+                "enum": [
+                  "approved",
+                  "rejected"
+                ]
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 2000
+              },
+              "location_checked": {
+                "type": "boolean"
+              },
+              "evidence_checked": {
+                "type": "boolean"
+              },
+              "duplicate_checked": {
+                "type": "boolean"
+              },
+              "evidence_summary": {
+                "type": "string",
+                "maxLength": 2000
+              },
+              "duplicate_of": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "latitude": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": -90,
+                "maximum": 90
+              },
+              "longitude": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": -180,
+                "maximum": 180
+              },
+              "condition": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "maximum": 1
+              },
+              "exposure": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "maximum": 1
+              },
+              "accessibility": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "maximum": 1
+              }
+            },
+            "required": [
+              "decision_id",
+              "observation_id",
+              "decision",
+              "reason",
+              "location_checked",
+              "evidence_checked",
+              "duplicate_checked",
+              "evidence_summary",
+              "duplicate_of",
+              "latitude",
+              "longitude",
+              "condition",
+              "exposure",
+              "accessibility"
+            ],
+            "additionalProperties": false
+          },
+          "ReviewDecision": {
+            "type": "object",
+            "properties": {
+              "decision_id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "decision": {
+                "enum": [
+                  "approved",
+                  "rejected"
+                ]
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 2000
+              },
+              "location_checked": {
+                "type": "boolean"
+              },
+              "evidence_checked": {
+                "type": "boolean"
+              },
+              "duplicate_checked": {
+                "type": "boolean"
+              },
+              "evidence_summary": {
+                "type": "string",
+                "maxLength": 2000
+              },
+              "duplicate_of": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "latitude": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": -90,
+                "maximum": 90
+              },
+              "longitude": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": -180,
+                "maximum": 180
+              },
+              "condition": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "maximum": 1
+              },
+              "exposure": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "maximum": 1
+              },
+              "accessibility": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "maximum": 1
+              },
+              "reviewer_name": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "decided_at": {
+                "type": "string",
+                "format": "date-time"
+              }
+            },
+            "required": [
+              "decision_id",
+              "decision",
+              "reason",
+              "location_checked",
+              "evidence_checked",
+              "duplicate_checked",
+              "evidence_summary",
+              "duplicate_of",
+              "latitude",
+              "longitude",
+              "condition",
+              "exposure",
+              "accessibility",
+              "reviewer_name",
+              "decided_at"
+            ],
+            "additionalProperties": false
+          },
+          "ReviewRecord": {
+            "type": "object",
+            "properties": {
+              "observation_id": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "source_id": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "category": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "street": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "latitude": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "longitude": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "description": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "landmark": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "source_locator": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "submitted_at": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "state": {
+                "enum": [
+                  "pending_review",
+                  "approved",
+                  "rejected"
+                ]
+              },
+              "review": {
+                "oneOf": [
+                  {
+                    "$ref": "#/$defs/ReviewDecision"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "observation_id",
+              "source_id",
+              "category",
+              "street",
+              "latitude",
+              "longitude",
+              "description",
+              "landmark",
+              "source_locator",
+              "submitted_at",
+              "state",
+              "review"
+            ],
+            "additionalProperties": false
+          },
+          "ReviewQueueInput": {
+            "type": "object",
+            "properties": {
+              "state": {
+                "enum": [
+                  "all",
+                  "pending_review",
+                  "approved",
+                  "rejected"
+                ]
+              },
+              "limit": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100
+              }
+            },
+            "required": [
+              "state",
+              "limit"
+            ],
+            "additionalProperties": false
+          },
+          "ReviewQueueResult": {
+            "type": "object",
+            "properties": {
+              "request_id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "reviewer_name": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "reports": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/ReviewRecord"
+                }
+              },
+              "has_more": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "request_id",
+              "reviewer_name",
+              "reports",
+              "has_more"
+            ],
+            "additionalProperties": false
+          },
+          "ReviewDetailInput": {
+            "type": "object",
+            "properties": {
+              "observation_id": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "latitude": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": -90,
+                "maximum": 90
+              },
+              "longitude": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": -180,
+                "maximum": 180
+              }
+            },
+            "required": [
+              "observation_id"
+            ],
+            "additionalProperties": false
+          },
+          "ReviewResult": {
+            "type": "object",
+            "properties": {
+              "request_id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "reviewer_name": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "report": {
+                "$ref": "#/$defs/ReviewRecord"
+              }
+            },
+            "required": [
+              "request_id",
+              "reviewer_name",
+              "report"
+            ],
+            "additionalProperties": false
+          },
+          "ReviewDetailResult": {
+            "type": "object",
+            "properties": {
+              "request_id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "reviewer_name": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "report": {
+                "$ref": "#/$defs/ReviewRecord"
+              },
+              "duplicate_candidates": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "observation_id": {
+                      "type": "string",
+                      "maxLength": 200
+                    },
+                    "category": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "street": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "state": {
+                      "enum": [
+                        "pending_review",
+                        "approved",
+                        "rejected"
+                      ]
+                    },
+                    "distance_m": {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "description": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "submitted_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  },
+                  "required": [
+                    "observation_id",
+                    "category",
+                    "street",
+                    "state",
+                    "distance_m",
+                    "description",
+                    "submitted_at"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "bounds": {
+                "oneOf": [
+                  {
+                    "type": "array",
+                    "minItems": 2,
+                    "maxItems": 2,
+                    "items": {
+                      "type": "array",
+                      "minItems": 2,
+                      "maxItems": 2,
+                      "items": {
+                        "type": "number"
+                      }
+                    }
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "request_id",
+              "reviewer_name",
+              "report",
+              "duplicate_candidates",
+              "bounds"
             ],
             "additionalProperties": false
           }

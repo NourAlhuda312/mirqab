@@ -5,6 +5,8 @@ translate an implementation's own exceptions into ServiceFailure at this boundar
 """
 
 ERROR_POLICY: dict[str, tuple[int, str]] = {
+    'AUTH_REQUIRED': (401, 'Reviewer access is required.'),
+    'CONFLICT': (409, 'The record already has a different final decision.'),
     'NOT_IMPLEMENTED': (501, 'The requested service is not configured or implemented.'),
     'INVALID_ARGUMENT': (422, 'Arguments do not match the service requirements.'),
     'DATA_NOT_READY': (503, 'The selected data is not ready.'),

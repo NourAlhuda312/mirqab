@@ -31,12 +31,12 @@ def describe(c,a):
       (select count(*) from geofix.observation where dataset_id=%s) observations,
       (select count(*) from geofix.pending_observation where dataset_id=%s) pending,
       (select count(*) from geofix.historical_assessment where dataset_id=%s) historical_assessments""",(key,key,key,key)).fetchone()
-    pending=c.execute("""select observation_id,payload->>'category_raw' category,
-      payload->>'road_name_raw' street,(payload->>'latitude')::float8 latitude,
-      (payload->>'longitude')::float8 longitude,
+    pending=c.execute("""select p.observation_id,coalesce(r.decision,'pending_review') review_state,payload->>'category_raw' category,
+      payload->>'road_name_raw' street,coalesce(r.latitude,(payload->>'latitude')::float8) latitude,
+      coalesce(r.longitude,(payload->>'longitude')::float8) longitude,
       payload#>>'{raw_payload,description}' description,
       payload#>>'{raw_payload,nearby_landmark}' landmark
-      from geofix.pending_observation where dataset_id=%s
+      from geofix.pending_observation p left join geofix.report_review r using(observation_id) where p.dataset_id=%s
       and payload->>'latitude' is not null and payload->>'longitude' is not null
       order by observation_id limit 500""",(key,)).fetchall()
     streets=[row['name_raw'] for row in c.execute("""select distinct name_raw from geofix.asset

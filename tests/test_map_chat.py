@@ -32,8 +32,8 @@ def test_selected_priority_explains_actual_components_and_filtered_rank():
 
 class DB:
     def __init__(self,rows):self.rows=rows
-    def execute(self,*args):return self
-    def fetchall(self):return deepcopy(self.rows)
+    def execute(self,*args):self.sql=args[0];return self
+    def fetchall(self):return [] if 'pending_observation' in self.sql else deepcopy(self.rows)
 
 def test_street_category_area_and_hidden_layers_enforced_server_side():
     db=DB([row('a')])
@@ -45,7 +45,7 @@ def test_street_category_area_and_hidden_layers_enforced_server_side():
     assert resolve(db,a,'simulation')==[]
     a['map_context'].update(category='Pothole',bounds=[35.24,32.21,35.25,32.23])
     assert resolve(db,a,'simulation')==[]
-    a['map_context'].update(include_simulation=False)
+    a['map_context'].update(include_simulation=False,include_reviewed=False)
     assert resolve(db,a,'simulation')==[]
 
 def test_rejects_forged_selected_report_and_reversed_bounds():
@@ -62,3 +62,12 @@ def test_arabic_and_no_results_no_invented_priority():
     result=answer([row('a')],a)
     assert 'حاجة الحالة للصيانة' in result[1]['answer']
     for citation in result[2]:validate('Citation',citation)
+
+def test_reviewed_priority_uses_reviewer_factors_without_mixing_simulation():
+    approved=row('approved');approved.update(evidence_class='reviewed_report_not_field_verified',reviewer_name='TEST_REVIEWER',reviewed_at='2026-12-16T00:00:00Z')
+    result=answer([row('simulation'),approved],args(report_id='approved'))
+    assert 'rank 1 of 1' in result[1]['answer']
+    assert 'administratively approved by TEST_REVIEWER' in result[1]['answer']
+    assert 'reviewer-entered' in result[1]['answer']
+    assert 'are generated' not in result[1]['answer']
+    assert result[2][0]['evidence_class']=='reviewed_report_not_field_verified'

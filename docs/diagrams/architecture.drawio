@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='utf-8'?>
 <mxfile><diagram id="architecture" name="Architecture — planned system">
-    <mxGraphModel dx="1600" dy="1000" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1580" pageHeight="990" math="0" shadow="0">
+    <mxGraphModel dx="1600" dy="1000" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1580" pageHeight="1195.0" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
@@ -126,7 +126,7 @@
         <mxCell id="footer" value="No direct browser→DB/Groq/MCP. Raw sources stay immutable; historical and candidate evidence never become current by display." style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=Arial;fontSize=15;fontColor=#263b4b;" vertex="1" parent="1">
           <mxGeometry x="40" y="945" width="1500" height="30" as="geometry" />
         </mxCell>
-      </root>
+      <mxCell id="review-extension" value="Authenticated reviewer workspace&lt;br&gt;Bearer key → server reviewer identity → review service → append-only report_review&lt;br&gt;Public reports preserve original content; approved status/factors feed map and scoped assistant." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#edf3ec;strokeColor=#496653;fontColor=#243b32;fontSize=15;" vertex="1" parent="1"><mxGeometry x="40" y="1015.0" width="1500.0" height="140" as="geometry" /></mxCell></root>
     </mxGraphModel>
   </diagram>
   </mxfile>

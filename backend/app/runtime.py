@@ -15,7 +15,7 @@ from shared.validation import OPERATIONS
 
 ALL_OPERATIONS = frozenset(operation['id'] for operation in OPERATIONS)
 REQUIRED_TABLES = ('dataset', 'source_document', 'staging_record', 'asset',
-                   'observation', 'study_area', 'pending_observation','dataset_source',
+                   'report_review','observation', 'study_area', 'pending_observation','dataset_source',
                    'historical_assessment','document_passage','network_review',
                    'screening','network_edge','network_vertex','answer_cache','analysis_run')
 

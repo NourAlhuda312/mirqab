@@ -40,6 +40,7 @@ def live():
     finally:
         client.close()
         with psycopg.connect(state['owner_dsn']) as c:
+            c.execute('delete from geofix.report_review where observation_id=any(%s)',(result['submitted'],))
             c.execute('delete from geofix.pending_observation where observation_id=any(%s)',(result['submitted'],))
 
 

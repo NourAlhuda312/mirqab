@@ -63,15 +63,12 @@ preserved rather than silently translated.
   guidance. This is a deterministic contextual assistant, not unrestricted
   conversational reasoning. Groq generation is not used for contextual answers.
 
-## Review gap
+## Review workflow
 
-Pending reports are visible on the map and Issues page. There is no current
-approval UI, reviewer authentication, approval API or review decision audit log.
-Project administration and chat say this explicitly. The next review workflow
-needs a reviewer to check location/evidence and duplicates, record assessment
-factors and decision reasons, then approve, reject or request clarification.
-An actual reviewer and decision time must be recorded; saving a report must never
-stand in for inspection. Repair ranking requires reviewed complete factors.
+Administrative report approval/rejection, authenticated local reviewer access and
+append-only decisions are now implemented. Approved reports are a separate cohort
+from simulation. See [REVIEW_WORKFLOW.md](REVIEW_WORKFLOW.md) for the current
+behavior and subsequent validation record.
 
 This delivery adds no multi-stop routing, verified-current survey, fabricated
 coordinates, or changes to the historical chainage/direction records.

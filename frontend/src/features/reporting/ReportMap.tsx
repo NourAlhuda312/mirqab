@@ -7,10 +7,10 @@ import { useLocale } from '../../i18n';
 import type { VerifiedBounds } from '../map/model';
 
 export type Point=[number,number];
-export type ReportPin={id:string;point:Point;category:string;pending:boolean;street?:string|null;description?:string|null;landmark?:string|null};
+export type ReportPin={id:string;point:Point;category:string;pending:boolean;state?:'pending_review'|'approved'|'rejected';street?:string|null;description?:string|null;landmark?:string|null};
 const symbols:Record<string,string>={Pothole:'◉',Cracking:'ϟ','Uneven paving':'▥',Obstruction:'⊘','Surface wear':'◌',Other:'•'};
-function pin(category:string,pending=false,selected=false){
-  return divIcon({className:'mirqab-report-pin',html:`<span style="display:grid;place-items:center;width:34px;height:34px;border-radius:14px 14px 14px 3px;transform:rotate(-45deg);background:${selected?'#243b32':pending?'#fff':'#ad573d'};border:${pending?'2px dashed #243b32':'2px solid white'};box-shadow:0 3px 10px #243b3233;color:${pending?'#243b32':'white'}"><b style="transform:rotate(45deg);font-size:21px">${symbols[category]||'•'}</b></span>`,iconSize:[34,34],iconAnchor:[17,34]});
+function pin(category:string,pending=false,selected=false,approved=false){
+  return divIcon({className:'mirqab-report-pin',html:`<span style="display:grid;place-items:center;width:34px;height:34px;border-radius:14px 14px 14px 3px;transform:rotate(-45deg);background:${selected?'#243b32':approved?'#456d53':pending?'#fff':'#ad573d'};border:${pending?'2px dashed #243b32':'2px solid white'};box-shadow:0 3px 10px #243b3233;color:${pending?'#243b32':'white'}"><b style="transform:rotate(45deg);font-size:21px">${symbols[category]||'•'}</b></span>`,iconSize:[34,34],iconAnchor:[17,34]});
 }
 function Events({onPick,focus}:{onPick?:(point:Point)=>void;focus?:Point}){
  const map=useMap();useMapEvents({click:event=>onPick?.([event.latlng.lat,event.latlng.lng])});
@@ -24,7 +24,7 @@ export default function ReportMap({bounds,pins=[],selected,onPick,focus,onSelect
    <TileLayer url={import.meta.env.VITE_TILE_URL||'https://tile.openstreetmap.org/{z}/{x}/{y}.png'} attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> · ODbL' maxZoom={19}/>
    <ZoomControl position="topright" zoomInTitle={t('Zoom in')} zoomOutTitle={t('Zoom out')}/>
    <Events onPick={onPick} focus={focus}/>
-   {pins.map(item=><Marker key={item.id} position={item.point} title={`${t(item.category)} · ${t(item.pending?'Pending review':'Simulation')}`} zIndexOffset={item.id===selectedId?1000:0} icon={pin(item.category,item.pending,item.id===selectedId)} eventHandlers={{click:()=>onSelect?.(item),popupopen:()=>onSelect?.(item)}}><Popup><div className="space-y-2 text-start"><strong>{t(item.category)}</strong><p>{t(item.pending?'Pending review':'Simulation')}</p>{item.street&&<p>{item.street}</p>}{item.landmark&&<p>{item.landmark}</p>}{item.description&&<p>{item.description}</p>}{onSelect&&<button className="min-h-11 rounded-lg bg-forest px-3 text-white" onClick={()=>onSelect(item)}>{t('Select this report')}</button>}</div></Popup></Marker>)}
+   {pins.map(item=><Marker key={item.id} position={item.point} title={`${t(item.category)} · ${t(item.state==='approved'?'Approved report':item.pending?'Pending review':'Simulation')}`} zIndexOffset={item.id===selectedId?1000:0} icon={pin(item.category,item.pending,item.id===selectedId,item.state==='approved')} eventHandlers={{click:()=>onSelect?.(item),popupopen:()=>onSelect?.(item)}}><Popup><div className="space-y-2 text-start"><strong>{t(item.category)}</strong><p>{t(item.state==='approved'?'Approved report':item.pending?'Pending review':'Simulation')}</p>{item.street&&<p>{item.street}</p>}{item.landmark&&<p>{item.landmark}</p>}{item.description&&<p>{item.description}</p>}{onSelect&&<button className="min-h-11 rounded-lg bg-forest px-3 text-white" onClick={()=>onSelect(item)}>{t('Select this report')}</button>}</div></Popup></Marker>)}
    {areaBounds&&<Rectangle bounds={areaBounds} pathOptions={{color:'#243b32',weight:2,fillOpacity:.04,dashArray:'6 6'}} interactive={false}/>}
    {selected&&<Marker position={selected} icon={pin('Other',false,true)} draggable={!!onPick} eventHandlers={{dragend:event=>{const p=event.target.getLatLng();onPick?.([p.lat,p.lng]);}}}><Popup>{t('Selected location')}</Popup></Marker>}
   </MapContainer>

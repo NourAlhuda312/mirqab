@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='utf-8'?>
 <mxfile><diagram id="sequence" name="Sequence — query, cache and tools">
-    <mxGraphModel dx="1600" dy="1000" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1550" pageHeight="1440" math="0" shadow="0">
+    <mxGraphModel dx="1600" dy="1000" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1550" pageHeight="1650.0" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
@@ -256,7 +256,7 @@
         <mxCell id="footer" value="Tool/provider timeout or validation failure → typed error; never store a failed or unsupported response as a successful answer." style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=Arial;fontSize=14;fontColor=#263b4b;" vertex="1" parent="1">
           <mxGeometry x="20" y="1400" width="1510" height="30" as="geometry" />
         </mxCell>
-      </root>
+      <mxCell id="review-extension" value="Report review sequence&lt;br&gt;Reviewer selects report → checks point/evidence/nearby duplicates → submits UUID decision&lt;br&gt;Authenticate → advisory transaction lock → validate → insert once → receipt → refresh map/chat&lt;br&gt;Exact retry returns the same decision; competing final decision returns 409." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#edf3ec;strokeColor=#496653;fontColor=#243b32;fontSize=15;" vertex="1" parent="1"><mxGeometry x="40" y="1470.0" width="1470.0" height="140" as="geometry" /></mxCell></root>
     </mxGraphModel>
   </diagram>
   </mxfile>

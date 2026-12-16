@@ -12,6 +12,7 @@ export const evidenceLabels: Record<Citation['evidence_class'], string> = {
   verified_current: 'Current verification reported by the service',
   unverified_osm_map_feedback_not_maintenance_observation: 'OSM feedback · not a maintenance observation',
   synthetic_test_only: 'Synthetic · test only',
+  reviewed_report_not_field_verified:'Reviewed report · field verification not established',
   unreviewed_field_observation:'Unreviewed field observation',
 };
 

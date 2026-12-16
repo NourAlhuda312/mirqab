@@ -82,6 +82,7 @@ def prepare(options):
             for name in ('001_core.sql','002_review.sql'):
                 c.execute((ROOT/'database/migrations'/name).read_text(encoding='utf-8'))
         c.execute((ROOT/'database/migrations/004_completion.sql').read_text(encoding='utf-8'))
+        c.execute((ROOT/'database/migrations/005_report_review.sql').read_text(encoding='utf-8'))
         if c.execute("select 1 from pg_available_extensions where name='vector'").fetchone():
             c.execute('CREATE EXTENSION vector')
             c.execute((ROOT/'database/migrations/003_vector.sql').read_text(encoding='utf-8'))

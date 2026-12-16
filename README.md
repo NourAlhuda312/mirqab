@@ -83,3 +83,11 @@ unknown locations are not fabricated. OSM is © OpenStreetMap contributors under
 [ODbL](https://www.openstreetmap.org/copyright); tile usage follows the
 [provider policy](https://operations.osmfoundation.org/policies/tiles/).
 GeoMOLG is restricted. No public software license has been selected.
+
+## Report review
+
+Open **Report review** for authenticated local approval/rejection, evidence and
+duplicate checks, priority factors and reviewer/date history. Approved reports
+are distinct from simulation and field verification. See
+[review setup and workflow](docs/REVIEW_WORKFLOW.md) and
+[Groq configuration and remaining generation work](docs/GROQ_SETUP.md).
