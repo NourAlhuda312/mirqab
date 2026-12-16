@@ -1,3 +1,4 @@
+import type { ChatContext } from './components/ChatAssistant';
 import { PublicWorkspace } from './features/reporting/PublicWorkspace';
 import { LiveWorkspace } from './features/workspace/LiveWorkspace';
 import { ServiceMapPanel } from './features/map/ServiceMapPanel';
@@ -418,6 +419,7 @@ export default function App() {
   const [observationOpened, setObservationOpened] = useState(false);
   const [serviceMapMode, setServiceMapMode] = useState(false);
   const [chatOpen, setChatOpen] = useState(false);
+  const [publicChat,setPublicChat]=useState<ChatContext>();
   const [page, P] = useState('Map View'),
     [selected, S] = useState<string | null>(issues[0].id),
     [query, Q] = useState(''),
@@ -567,7 +569,7 @@ export default function App() {
     URL.revokeObjectURL(url);
     N('Issue report downloaded.');
   }
-  if (page === 'Landing') return <><LandingPage onEnter={() => go('Map View')} onAsk={() => setChatOpen(true)} /><ChatAssistant context={selection.chatContext} selectionScope={selection.scope} open={chatOpen} onClose={() => setChatOpen(false)} /></>;
+  if (page === 'Landing') return <><LandingPage onEnter={() => go('Map View')} onAsk={() => setChatOpen(true)} /><ChatAssistant context={publicPage?publicChat:selection.chatContext} selectionScope={publicPage?JSON.stringify(publicChat):selection.scope} open={chatOpen} onClose={() => setChatOpen(false)} /></>;
   return <div className="min-h-screen bg-cream text-charcoal">
     {tx(mobile && <button aria-label={tx("Close navigation")} className="fixed inset-0 z-40 bg-black/40 lg:hidden" onClick={() => M(false)} />)}
     <aside aria-label={tx("Main navigation")} className={`fixed inset-y-0 start-0 z-50 flex w-[228px] flex-col overflow-y-auto bg-forest text-[#f8f8ee] ${mobile ? 'flex' : 'hidden lg:flex'}`}>
@@ -615,7 +617,7 @@ export default function App() {
               })}><option value="">{tx("All campus areas")}</option>{tx(filterFields[3][2].map(a => <option key={a} value={a}>{tx(a)}</option>))}</select></label><button aria-expanded={filterOpen} onClick={() => FO(!filterOpen)} className={secondary}><Icon name="filter" size={17} />{tx(" Filters")}{tx(active > 0 && <span className="rounded-full bg-forest px-1.5 text-xs text-white">{tx(active)}</span>)}</button></div>)}
         </div>
         {!publicPage && liveWorkspace && <LiveWorkspace key={selection.scope} selection={selection} page={page} onChooseData={() => go('Settings')}/>}
-        <PublicWorkspace selection={selection} page={page} onNavigate={go}/>
+        <PublicWorkspace selection={selection} page={page} onNavigate={go} onContext={setPublicChat}/>
         {observationOpened && <div hidden={!observationEntry}><Suspense fallback={<p role="status">{tx('Opening observation journey…')}</p>}>
           <ObservationJourney dataset={selection.selected} selectionScope={selection.scope} active={observationEntry} onChooseData={() => go('Settings')}/>
         </Suspense></div>}
@@ -720,7 +722,7 @@ export default function App() {
           N(`${issue.id} marked as reviewed.`);
         }}><Icon name="check" size={17} />{tx(issue.status === 'Resolved' ? 'Already resolved' : reviewed.includes(issue.id) ? 'Reviewed' : 'Mark as reviewed')}</button><button className={primary} onClick={() => batch.includes(issue.id) ? go('Maintenance Plans') : add(issue)}><Icon name="plus" size={17} />{tx(batch.includes(issue.id) ? 'Open maintenance plan' : 'Add to maintenance plan')}</button></div></Dialog>)}
     {page !== 'Add observation' && <button type="button" aria-label={tx("Open Mirqab assistant")} aria-expanded={chatOpen} onClick={() => setChatOpen(true)} className="fixed bottom-5 end-5 z-40 inline-flex min-h-14 items-center gap-2 rounded-2xl border border-[#567161] bg-forest px-4 text-sm font-bold text-white shadow-xl hover:bg-[#35574a]"><Icon name="chat" size={23} /><span className="hidden sm:inline">{tx("Ask Mirqab")}</span></button>}
-    <ChatAssistant context={selection.chatContext} selectionScope={selection.scope} open={chatOpen} onClose={() => setChatOpen(false)} />
+    <ChatAssistant context={publicPage?publicChat:selection.chatContext} selectionScope={publicPage?JSON.stringify(publicChat):selection.scope} open={chatOpen} onClose={() => setChatOpen(false)} />
     {tx(notice && <div role="status" className="fixed end-3 bottom-24 z-[60] max-w-[calc(100%-24px)] rounded-xl bg-forest px-4 py-3 text-sm font-semibold text-white shadow-lg">{tx(notice)}</div>)}
   </div>;
 }

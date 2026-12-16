@@ -4,6 +4,7 @@ import type { ApiClient,OperationOutput } from '../../api/client';
 import { useApiRequest } from '../../hooks/useApiRequest';
 import { RequestFeedback } from '../../components/RequestFeedback';
 import { useLocale } from '../../i18n';
+import type { ChatContext } from '../../components/ChatAssistant';
 import type { DatasetSelection } from '../datasets/useDatasetSelection';
 import type { VerifiedBounds } from '../map/model';
 import { usableSelection } from '../map/model';
@@ -11,7 +12,7 @@ import { SimpleReport,inBounds } from './SimpleReport';
 import type { Point,ReportPin } from './ReportMap';
 const ReportMap=lazy(()=>import('./ReportMap'));
 type Workspace=OperationOutput<'describe_workspace'>;
-export function PublicWorkspace({selection,page,onNavigate,client=apiClient}:{selection:DatasetSelection;page:string;onNavigate:(page:string)=>void;client?:ApiClient}){
+export function PublicWorkspace({selection,page,onNavigate,onContext,client=apiClient}:{selection:DatasetSelection;page:string;onNavigate:(page:string)=>void;onContext?:(context:ChatContext)=>void;client?:ApiClient}){
  const {t}=useLocale();const catalog='data' in selection.state?selection.state.data.datasets:[];
  const simulation=catalog.find(value=>value.dataset_id==='simulation'&&value.state==='simulation');
  const field=catalog.find(value=>value.dataset_id==='field-notes'&&value.source_ids.includes('FIELD-NOTES'));
@@ -30,6 +31,7 @@ export function PublicWorkspace({selection,page,onNavigate,client=apiClient}:{se
  useEffect(()=>{load();},[load,refresh]);
  const data='data' in request.state?request.state.data:undefined;const area=data?.map.areas[0];const bounds=area?.bounds as VerifiedBounds|undefined;
  const valid=!!bounds&&!!simulation&&usableSelection({context:{dataset_version:simulation.version,aoi_id:area!.aoi_id,include_historical:false},verifiedBounds:bounds});
+ useEffect(()=>{if(valid&&simulation&&area)onContext?.({dataset_version:simulation.version,aoi_id:area.aoi_id,include_historical:false});},[valid,simulation,area,onContext]);
  const initial:ReportPin[]=data?.map.observations.filter(row=>row.latitude!==null&&row.longitude!==null).map(row=>({id:row.observation_id,point:[row.latitude!,row.longitude!],category:row.category_raw||'Other',pending:false}))??[];
  const stored:ReportPin[]=(data?.field?.pending_reports??[]).map(row=>({id:row.observation_id,point:[row.latitude,row.longitude],category:row.category||'Other',pending:true,street:row.street,description:row.description,landmark:row.landmark}));
  const pending=[...new Map([...stored,...confirmed].map(row=>[row.id,row])).values()].filter(row=>bounds&&inBounds(row.point,bounds));
