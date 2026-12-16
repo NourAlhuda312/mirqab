@@ -45,7 +45,8 @@ def resolve(c, a, dataset):
           p.payload->>'category_raw' category,p.payload->>'road_name_raw' street,
           coalesce(r.latitude,(p.payload->>'latitude')::float8) latitude,
           coalesce(r.longitude,(p.payload->>'longitude')::float8) longitude,
-          case when r.decision='approved' then 'reviewed_report_not_field_verified' else 'unreviewed_field_observation' end evidence_class,
+          case when r.decision='approved' and p.payload->>'verification_status'='synthetic_test_only' then 'synthetic_test_only'
+            when r.decision='approved' then 'reviewed_report_not_field_verified' else 'unreviewed_field_observation' end evidence_class,
           r.condition,r.exposure,r.accessibility,
           case when r.decision='approved' then p.observation_id else null end evidence_id,
           r.reviewer_name,r.decided_at::text reviewed_at,r.reason review_reason,r.evidence_summary,

@@ -20,8 +20,10 @@ from the tour. Selection and routes are transient; report/review records persist
   an approximate large-fleet vehicle-routing claim.
 
 Only administratively approved `field-notes` reports with complete review factors
-inside the returned OSM study area qualify. Pending, rejected, simulated and
-historical observations are rejected. Approval is not a field-survey certificate.
+inside the returned OSM study area qualify. Pending, rejected, ordinary simulation and historical observations are rejected.
+A separately labelled set of administratively approved synthetic test reports is
+allowed only as its own tour. Mixing those reports with real submissions is
+rejected. Approval is not a field-survey certificate.
 The prepared instance currently has only one genuine approved user submission;
 another genuine report must be reviewed before a normal multi-stop tour is possible.
 Automated/browser tests use temporary, explicitly marked fixtures, then remove only
@@ -93,3 +95,12 @@ Browser checks on three temporary OSM-node fixtures showed 650 m priority-first,
 642 m shortest open tour and 865 m shortest round trip (rounded display values).
 Arabic and English controls/order/distance and actual route geometry were checked.
 These numbers describe test fixtures, not a municipal maintenance plan.
+
+## Persistent test-only comparison
+
+Three user-requested synthetic reports are now prepared on the local runtime.
+They retain `synthetic_test_only` classification after technical approval, use
+a separate registered course source, and are isolated from real-report priority
+cohorts. See [the test-only comparison](TOUR_DEMO.md). The earlier three temporary
+browser fixtures described above were removed; these are a different explicit set
+requested to remain available.

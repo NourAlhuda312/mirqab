@@ -51,7 +51,9 @@ def plan(c,a):
     rows=c.execute(f"""select p.observation_id,r.decision_id::text review_decision_id,
       r.latitude,r.longitude,r.condition,r.exposure,r.accessibility,
       p.payload->>'category_raw' category,p.payload->>'road_name_raw' street,
-      {source_fields},p.observation_id locator,'reviewed_report_not_field_verified' evidence_class
+      {source_fields},p.observation_id locator,
+      case when p.payload->>'verification_status'='synthetic_test_only' then 'synthetic_test_only'
+        else 'reviewed_report_not_field_verified' end evidence_class
       from geofix.pending_observation p join geofix.report_review r using(observation_id)
       join geofix.source_document s on s.source_id=p.source_id
       join geofix.study_area b on b.dataset_id=%s and b.aoi_id=%s
@@ -59,6 +61,9 @@ def plan(c,a):
       and ST_Covers(b.geom,ST_SetSRID(ST_Point(r.longitude,r.latitude),4326))
       order by p.observation_id""",(*scope,a['observation_ids'])).fetchall()
     if len(rows)!=len(a['observation_ids']):raise DomainError('INVALID_ARGUMENT','Every selected report must be approved and in the project area')
+    classes={r['evidence_class'] for r in rows}
+    if len(classes)>1:raise DomainError('INVALID_ARGUMENT','Synthetic test reports must be planned separately from real submissions')
+    synthetic=classes=={'synthetic_test_only'}
     network_source=c.execute(f"select {source_fields},%s::text locator,'osm_mapped_attribute_not_field_verified' evidence_class from geofix.source_document s where s.source_id='OSM'",(a['network_version'],)).fetchone()
     if not network_source:raise DomainError('DATA_NOT_READY')
     stops=[];excluded=[]
@@ -89,7 +94,7 @@ def plan(c,a):
             ordered_stops=list(ordered),legs=list(legs),excluded=excluded,total_distance_m=distance,
             connection_distance_m=sum(s['connection_distance_m'] for s in stops),
             features=features or collection()),citations=[citation(r) for r in rows]+[citation(network_source)],
-          warnings=['OSM-derived provisional access graph; no current field access or turn-restriction certification.',
+          warnings=(['TEST ONLY: synthetic report conditions and factors; approval is for the routing demonstration, not a field survey.'] if synthetic else [])+['OSM-derived provisional access graph; no current field access or turn-restriction certification.',
                     'Distance covers the graph only. Dashed report-to-junction connections are not verified travel paths and are excluded from the distance.'],
           provenance=dict(dataset_version=dataset['version'],method_version='maintenance-tour-v1',network_version=a['network_version'],
             aoi_version=area['version'],corpus_version=None,embedding_version=None,computed_at=datetime.now(UTC).isoformat(),cache_hit=False))
