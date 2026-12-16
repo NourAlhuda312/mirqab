@@ -1736,6 +1736,9 @@
                   "approved",
                   "rejected"
                 ]
+              },
+              "test_only": {
+                "type": "boolean"
               }
             },
             "required": [

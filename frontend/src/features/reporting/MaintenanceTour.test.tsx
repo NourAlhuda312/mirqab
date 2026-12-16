@@ -22,7 +22,15 @@ it('requires two stops and submits selected IDs, fixed start and objective to th
  await waitFor(()=>expect(onResult.mock.lastCall?.[0]?.status).toBe('completed'));
  await userEvent.selectOptions(screen.getByLabelText('Tour objective'),'distance');await waitFor(()=>expect(onResult.mock.lastCall?.[0]).toBeUndefined());
 });
+it('shows a clear explanation and blocks mixed test and regular stops', async () => {
+ const {fetchImpl}=view([{...pins[0],testOnly:true},pins[1]]);
+ expect(screen.getByRole('alert').textContent).toContain('This tour mixes test and regular reports.');
+ const calculate=screen.getByRole('button',{name:'Calculate maintenance tour'}) as HTMLButtonElement;
+ expect(calculate.disabled).toBe(true);
+ await userEvent.click(calculate);
+ expect(fetchImpl).not.toHaveBeenCalled();
+});
 it('does not allow planning with only one approved report',()=>{
  view([pins[0]]);expect((screen.getByRole('button',{name:'Calculate maintenance tour'}) as HTMLButtonElement).disabled).toBe(true);
- expect(screen.getByText('At least two approved reports are needed. Pending reports and simulations cannot be included.')).toBeTruthy();
+ expect(screen.getByText('Choose at least two approved reports from the same group: regular or test.')).toBeTruthy();
 });

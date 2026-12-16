@@ -1744,6 +1744,9 @@
                         "approved",
                         "rejected"
                       ]
+                    },
+                    "test_only": {
+                      "type": "boolean"
                     }
                   },
                   "required": [
@@ -4334,6 +4337,9 @@
                         "approved",
                         "rejected"
                       ]
+                    },
+                    "test_only": {
+                      "type": "boolean"
                     }
                   },
                   "required": [
@@ -6926,6 +6932,9 @@
                         "approved",
                         "rejected"
                       ]
+                    },
+                    "test_only": {
+                      "type": "boolean"
                     }
                   },
                   "required": [
@@ -9516,6 +9525,9 @@
                         "approved",
                         "rejected"
                       ]
+                    },
+                    "test_only": {
+                      "type": "boolean"
                     }
                   },
                   "required": [
@@ -12108,6 +12120,9 @@
                         "approved",
                         "rejected"
                       ]
+                    },
+                    "test_only": {
+                      "type": "boolean"
                     }
                   },
                   "required": [
@@ -14698,6 +14713,9 @@
                         "approved",
                         "rejected"
                       ]
+                    },
+                    "test_only": {
+                      "type": "boolean"
                     }
                   },
                   "required": [
@@ -17290,6 +17308,9 @@
                         "approved",
                         "rejected"
                       ]
+                    },
+                    "test_only": {
+                      "type": "boolean"
                     }
                   },
                   "required": [
@@ -19880,6 +19901,9 @@
                         "approved",
                         "rejected"
                       ]
+                    },
+                    "test_only": {
+                      "type": "boolean"
                     }
                   },
                   "required": [
@@ -22472,6 +22496,9 @@
                         "approved",
                         "rejected"
                       ]
+                    },
+                    "test_only": {
+                      "type": "boolean"
                     }
                   },
                   "required": [
@@ -25062,6 +25089,9 @@
                         "approved",
                         "rejected"
                       ]
+                    },
+                    "test_only": {
+                      "type": "boolean"
                     }
                   },
                   "required": [

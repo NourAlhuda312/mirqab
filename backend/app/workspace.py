@@ -35,7 +35,8 @@ def describe(c,a):
       payload->>'road_name_raw' street,coalesce(r.latitude,(payload->>'latitude')::float8) latitude,
       coalesce(r.longitude,(payload->>'longitude')::float8) longitude,
       payload#>>'{raw_payload,description}' description,
-      payload#>>'{raw_payload,nearby_landmark}' landmark
+      payload#>>'{raw_payload,nearby_landmark}' landmark,
+      coalesce(payload->>'verification_status'='synthetic_test_only',false) test_only
       from geofix.pending_observation p left join geofix.report_review r using(observation_id) where p.dataset_id=%s
       and payload->>'latitude' is not null and payload->>'longitude' is not null
       order by observation_id limit 500""",(key,)).fetchall()

@@ -1366,6 +1366,7 @@ export interface WorkspaceResult {
     description: string | null;
     landmark: string | null;
     review_state?: 'pending_review' | 'approved' | 'rejected';
+    test_only?: boolean;
   }[];
   street_names?: string[];
 }

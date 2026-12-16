@@ -761,5 +761,10 @@
   "Explore the answer": "خلّينا نستكشف أكثر",
   "Full explanation": "الشرح الكامل",
   "Route sources": "مصادر الجولة",
-  "Street": "الشارع"
+  "Street": "الشارع",
+  "Test report for the presentation": "بلاغ تجريبي للعرض",
+  "Test report · simulated conditions": "بلاغ تجريبي · الحالة تمثيلية",
+  "Test report": "بلاغ تجريبي",
+  "This tour mixes test and regular reports. Remove one group, or filter by the test tour street.": "الجولة فيها بلاغات تجريبية وبلاغات عادية. احذفي إحدى المجموعتين، أو اختاري «اختبار جولة الصيانة فقط» من فلتر الشارع.",
+  "Choose at least two approved reports from the same group: regular or test.": "الجولة تحتاج بلاغين معتمدين على الأقل. لازم تكون البلاغات من نفس المجموعة، عادية أو معتمدة للاختبار."
 }

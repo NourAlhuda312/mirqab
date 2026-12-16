@@ -38,6 +38,7 @@ def packet(rows,a):
     ranked,excluded=rank(eligible,WEIGHTS)
     current=next((i for i in ranked if selected and i['asset_id']==selected['asset_id']),None) if selected else next(iter(ranked),None)
     record=selected or (next((r for r in eligible if current and r['asset_id']==current['asset_id']),None))
+    approved_test = bool(record and record['evidence_class'] == 'synthetic_test_only' and record.get('reviewed_at'))
     blocks={};topics={}
     def add(key,topic,plain,expanded=None):
         blocks[key]={'plain':plain,'expanded':expanded or plain};topics[key]=topic
@@ -63,6 +64,10 @@ def packet(rows,a):
             add('status','Administrative approval, reviewer and time, not a field survey',
                 f"البلاغ معتمد إداريًا بالاسم المسجّل «{record.get('reviewer_name') or '—'}»، ووقت القرار {record.get('reviewed_at') or '—'}. هذا بيوثّق المراجعة، لكنه لحاله ما بيثبت مسحًا ميدانيًا أو تنفيذ الإصلاح." if ar else
                 f"The report was administratively approved under the recorded reviewer name {record.get('reviewer_name') or '—'}, at {record.get('reviewed_at') or '—'}. This records the review; it does not establish a field survey or a completed repair.")
+        elif approved_test:
+            add('status','Technical approval of simulated conditions',
+                'هذا البلاغ التمثيلي معتمد لاختبار سير العمل. الموقع من الخريطة، وعوامل الأولوية هنا قيم تجريبية.' if ar else
+                'This simulated report was approved for the workflow demonstration. Its location comes from the map and its priority factors are test values.')
         else:
             add('status','Simulation must never become a current verified report',
                 'هاي ملاحظة محاكاة بعوامل مولّدة، وليست بلاغًا ميدانيًا معتمدًا أو إثباتًا لحالة الطريق الحالية.' if ar else
@@ -73,7 +78,7 @@ def packet(rows,a):
         add('checks','What a reviewer must verify',
             'الخطوة العملية هي فحص الموقع والأدلة والتكرار في شاشة مراجعة البلاغات، وتوثيق السبب وعوامل الحالة والاستخدام والوصول. المساعد ما بيوافق على البلاغات بدل المراجع.' if ar else
             'The next practical step is to check location, evidence and duplicates in Report review and record the reason and condition, exposure and access factors. The assistant cannot approve a report on the reviewer’s behalf.')
-        if state=='reviewed_report_not_field_verified' and (record.get('review_reason') or record.get('evidence_summary')):
+        if (state=='reviewed_report_not_field_verified' or approved_test) and (record.get('review_reason') or record.get('evidence_summary')):
             add('review_basis','Recorded decision reason and evidence reference, quoted without inferring a survey',
                 f"سبب القرار كما سجّله المراجع: «{record.get('review_reason') or 'غير مذكور'}». مرجع الأدلة المسجّل: «{record.get('evidence_summary') or 'غير مذكور'}». هذا نقل للسجل، وليس تحققًا مستقلًا من الدليل." if ar else
                 f"Recorded decision reason: “{record.get('review_reason') or 'Not supplied'}”. Recorded evidence reference: “{record.get('evidence_summary') or 'Not supplied'}”. This quotes the record; it is not an independent verification of that evidence.")
@@ -123,6 +128,8 @@ def packet(rows,a):
     kind='identity' if identity else 'priority' if priority and current else 'status' if selected else 'scope'
     status_kind=('pending' if selected['evidence_class']=='unreviewed_field_observation' else 'reviewed' if selected['evidence_class']=='reviewed_report_not_field_verified' else 'simulation') if selected else 'scope'
     status_label=({'pending':'قيد المراجعة','reviewed':'معتمد إداريًا','simulation':'محاكاة','scope':'نتائج النطاق'} if ar else {'pending':'Pending review','reviewed':'Administratively approved','simulation':'Simulation','scope':'Scoped results'})[status_kind]
+    if selected and approved_test:
+        status_label='معتمد للاختبار' if ar else 'Approved for testing'
     metrics=[];factors=[]
     if kind=='priority':
         summary=(f"{labels[top]} هي أكبر مساهمة في الدرجة." if ar else f"{labels[top].capitalize()} makes the largest contribution to the score.")

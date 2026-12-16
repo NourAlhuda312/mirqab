@@ -18,6 +18,7 @@ export function SimpleReport({bounds,dataset,streets,onSaved,onCancel,client=api
  const {t}=useLocale();const [step,setStep]=useState(0);const [point,setPoint]=useState<Point>();
  const [category,setCategory]=useState('');const [kind,setKind]=useState<'road'|'sidewalk'>('road');
  const [street,setStreet]=useState('');const [landmark,setLandmark]=useState('');const [description,setDescription]=useState('');
+ const [testOnly,setTestOnly]=useState(false);
  const [error,setError]=useState('');const [locating,setLocating]=useState(false);const [method,setMethod]=useState('map');
  const [id]=useState(()=>crypto.randomUUID());const lock=useRef(false);
  const request=useApiRequest<{id:string}>('public-report-'+id);const busy=request.state.status==='loading';
@@ -33,11 +34,15 @@ export function SimpleReport({bounds,dataset,streets,onSaved,onCancel,client=api
  async function send(){
   if(!point||!category||lock.current)return;lock.current=true;
   try{
-   const draft={...emptyDraft(),kind,origin:'field' as const,sourceId:'FIELD-NOTES',sourceLocator:'User map report',roadName:street,category,latitude:String(point[0]),longitude:String(point[1])};
+   const draft={...emptyDraft(),kind,origin:'field' as const,sourceId:'FIELD-NOTES',sourceLocator:testOnly?'Presentation test only':'User map report',roadName:street,category,latitude:String(point[0]),longitude:String(point[1])};
    const payload=buildObservation(draft,dataset,id);
-   payload.raw_payload={...payload.raw_payload,entry_mode:'public_report',description,nearby_landmark:landmark,location_method:method};
+   const reportDescription=testOnly?[t('Test report · simulated conditions'),description.trim()].filter(Boolean).join(' — '):description;
+   if(testOnly)payload.verification_status='synthetic_test_only';
+   payload.raw_payload={...payload.raw_payload,entry_mode:'public_report',description:reportDescription,
+     nearby_landmark:landmark,location_method:method,
+     ...(testOnly?{test_only:true,evidence_origin:'simulation'}:{})};
    const outcome=await request.run(async signal=>{const receipt=await client.request('create_observation',payload,{signal});if(receipt.observation_id!==id||receipt.state!=='pending_review')throw new ApiError('INVALID_RESPONSE');return {id:receipt.observation_id};});
-   if(outcome?.status==='success')onSaved({id:outcome.data.id,point,category,pending:true,street,landmark,description});
+   if(outcome?.status==='success')onSaved({id:outcome.data.id,point,category,pending:true,street,landmark,description:reportDescription,testOnly});
   }finally{lock.current=false;}
  }
  return <section className="rounded-2xl border border-line bg-white p-4 shadow-sm sm:p-6" aria-label={t('Report a problem')}>
@@ -52,9 +57,10 @@ export function SimpleReport({bounds,dataset,streets,onSaved,onCancel,client=api
   </div>}
   {step===1&&<div className="space-y-4"><div className="flex gap-2" role="group" aria-label={t('Problem place')}>{(['road','sidewalk'] as const).map(value=><button className={button+(kind===value?' ring-2 ring-forest':'')} aria-pressed={kind===value} key={value} onClick={()=>setKind(value)}>{t(value==='road'?'Road':'Sidewalk')}</button>)}</div>
    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3" role="group" aria-label={t('Problem type')}>{kinds.map((value,index)=><button className={'min-h-24 rounded-2xl border p-4 text-start font-bold '+(category===value?'border-forest bg-[#edf3ec] text-forest':'border-line text-forest')} aria-pressed={category===value} key={value} onClick={()=>setCategory(value)}><span aria-hidden="true" className="mb-2 block text-2xl">{['◉','ϟ','▥','⊘','◌','•'][index]}</span>{t(value)}</button>)}</div>
+   <label className="flex min-h-11 items-center gap-2 text-sm font-semibold text-forest"><input type="checkbox" checked={testOnly} onChange={event=>setTestOnly(event.target.checked)}/>{t('Test report for the presentation')}</label>
    <label className="grid gap-2 text-sm font-semibold text-forest">{t('Anything else? (optional)')}<textarea className="min-h-24 rounded-xl border border-line p-3" maxLength={1000} value={description} onChange={event=>setDescription(event.target.value)}/></label>
   </div>}
-  {step===2&&point&&<div className="space-y-4"><div className="rounded-xl bg-cream p-4"><strong className="text-lg text-forest">{t(category)}</strong><p>{t(kind==='road'?'Road':'Sidewalk')}{street?' · '+street:''}</p>{landmark&&<p>{landmark}</p>}{description&&<p className="mt-2">{description}</p>}</div>
+  {step===2&&point&&<div className="space-y-4"><div className="rounded-xl bg-cream p-4"><strong className="text-lg text-forest">{t(category)}</strong>{testOnly&&<p className="text-sm font-bold text-[#695329]">{t('Test report · simulated conditions')}</p>}<p>{t(kind==='road'?'Road':'Sidewalk')}{street?' · '+street:''}</p>{landmark&&<p>{landmark}</p>}{description&&<p className="mt-2">{description}</p>}</div>
    <Suspense fallback={<p>{t('Opening map…')}</p>}><ReportMap bounds={bounds} selected={point} focus={point}/></Suspense>
    <p className="text-sm leading-7 text-muted">{t('After saving, your report will appear on the map as pending review.')}</p>
   </div>}
