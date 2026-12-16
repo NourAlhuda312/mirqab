@@ -15,18 +15,18 @@ def build():
     paths = {"/healthz": {"get": {"operationId": "healthz", "summary": "Process liveness only; no database or feature readiness", "responses": {"200": {"description": "Scaffold process alive", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Health"}}}}}}}}
     for op in OPERATIONS:
         responses = {}
-        for code, model, desc in [("200", op["output"], "PLANNED success; never returned by scaffold"), ("400", "Error", "Malformed JSON"), ("422", "Error", "Invalid arguments"), ("501", "Error", "Feature unimplemented"), ("503", "Error", "PLANNED dependency/data not ready")]:
+        for code, model, desc in [("200", op["output"], "Success when configured services and evidence are ready"), ("400", "Error", "Malformed JSON"), ("422", "Error", "Invalid arguments"), ("501", "Error", "Feature unimplemented"), ("503", "Error", "PLANNED dependency/data not ready")]:
             responses[code] = {"description": desc, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/" + model}}}}
-        node = {"operationId": op["id"], "summary": "UNIMPLEMENTED: " + op["id"], "x-implementation-status": "unimplemented", "responses": responses}
+        node = {"operationId": op["id"], "summary": "" + op["id"], "x-implementation-status": "requires-configured-services", "responses": responses}
         if op["input"]:
             node["requestBody"] = {"required": True, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/" + op["input"]}}}}
         paths[op["path"]] = {op["method"].lower(): node}
-    api = {"openapi": "3.1.0", "info": {"title": "Mirqab API", "version": "0.1.0", "description": "Design baseline; only health is implemented. Valid feature requests return 501."}, "servers": [{"url": "http://localhost:8000"}], "paths": paths, "components": {"schemas": convert(DEFINITIONS)}}
+    api = {"openapi": "3.1.0", "info": {"title": "Mirqab API", "version": "0.1.0", "description": "Shared API; availability depends on runtime configuration and evidence readiness."}, "servers": [{"url": "http://localhost:8000"}], "paths": paths, "components": {"schemas": convert(DEFINITIONS)}}
     tools = []
     for op in OPERATIONS:
         if not op["mcp"]:
             continue
-        tools.append({"name": op["mcp"], "description": "UNIMPLEMENTED read-only Mirqab tool: " + op["id"], "inputSchema": {"type": "object", **schema(op["input"])}, "outputSchema": {"type": "object", "$schema": "https://json-schema.org/draft/2020-12/schema", "oneOf": [{"$ref": "#/$defs/" + op["output"]}, {"$ref": "#/$defs/Error"}], "$defs": DEFINITIONS}, "annotations": {"readOnlyHint": True, "destructiveHint": False, "openWorldHint": False}})
+        tools.append({"name": op["mcp"], "description": "Read-only Mirqab tool: " + op["id"], "inputSchema": {"type": "object", **schema(op["input"])}, "outputSchema": {"type": "object", "$schema": "https://json-schema.org/draft/2020-12/schema", "oneOf": [{"$ref": "#/$defs/" + op["output"]}, {"$ref": "#/$defs/Error"}], "$defs": DEFINITIONS}, "annotations": {"readOnlyHint": True, "destructiveHint": False, "openWorldHint": False}})
     return api, {"contract_version": "0.1.0", "transport": "stdio", "tools": tools}
 
 if __name__ == "__main__":

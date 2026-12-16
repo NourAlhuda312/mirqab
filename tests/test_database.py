@@ -14,7 +14,9 @@ def db():
         pytest.skip("Set MIRQAB_TEST_DSN on a disposable database")
     with psycopg.connect(dsn) as c:
         try:
-            for file in sorted(Path("database/migrations").glob("00[12]*.sql")):
+            for file in sorted(Path("database/migrations").glob("*.sql")):
+                if file.name=='003_vector.sql':
+                    continue
                 c.execute(file.read_text())
             yield c
         finally:

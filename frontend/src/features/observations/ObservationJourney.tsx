@@ -136,10 +136,13 @@ export function ObservationJourney({ dataset, selectionScope, active, onChooseDa
             </>}
             {step === 1 && <>
               <fieldset><legend>{t('Where does the evidence come from?')}</legend><div className="journey-choice-grid">
-                {choice('origin', 'field', 'Field visit', 'A note from an actual visit', <span>↗</span>)}
-                {choice('origin', 'historical_document', 'Historical document', 'A dated report, thesis or record', <span>≡</span>)}
+                {dataset?.state === 'simulation' ? choice('origin','simulation','Simulation','Generated example; no actual visit',<span>◇</span>) : <>
+                  {choice('origin', 'field', 'Field visit', 'A note from an actual visit', <span>↗</span>)}
+                  {choice('origin', 'historical_document', 'Historical document', 'A dated report, thesis or record', <span>≡</span>)}
+                </>}
               </div>{errors.origin && <p id="observation-origin-error" className="journey-field-error">{t(errors.origin)}</p>}</fieldset>
-              {draft.origin === 'field' && <p role="note" className="journey-note">{t('Field-note submission is being prepared. You can review this draft without sending it.')}</p>}
+              {draft.origin === 'field' && <p role="note" className="journey-note">{t('An actual visit stays unreviewed until checked. Do not submit a simulated visit as field evidence.')}</p>}
+              {dataset?.state === 'simulation' && <p role="note" className="journey-note">{t('Simulation only. This record does not describe a field visit or current road conditions.')}</p>}
               <div className="journey-source-box"><div><strong>{t('Attach it to its evidence')}</strong><p>{dataset ? <bdi>{dataset.dataset_id} · {dataset.version}</bdi> : t('No data version selected')}</p></div><button type="button" onClick={onChooseData}>{t('Choose data version')}</button></div>
               <div className="journey-two-col"><div className="journey-field"><label htmlFor="observation-sourceId">{t('Source identifier')}</label>
                 <select id="observation-sourceId" value={draft.sourceId} disabled={!dataset?.source_ids.length} onChange={e => update('sourceId', e.target.value)}><option value="">{t('Choose a registered source')}</option>{dataset?.source_ids.map(id => <option key={id} value={id}>{id}</option>)}</select>

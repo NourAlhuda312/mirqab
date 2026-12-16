@@ -33,6 +33,8 @@ def authorize(name, args, a, v):
 
 
 async def generate(a, v, dsn):
+    if os.getenv('MIRQAB_CHAT_MODE')=='local_tools':
+        return await local_tools(a,v,dsn)
     if not os.getenv("GROQ_API_KEY") or not os.getenv("GROQ_MODEL"):
         raise DomainError("PROVIDER_UNAVAILABLE", "Missing provider configuration")
     try:
@@ -108,7 +110,7 @@ async def loop(client, a, v, dsn):
                 args = json.loads(t.function.arguments)
                 authorize(name, args, a, v)
                 start = time.monotonic()
-                reply = await session.call_tool(name, args)
+                reply = await call_read_tool(session,name,args,dsn)
                 if reply.isError:
                     raise DomainError()
                 payload = reply.structuredContent
@@ -136,6 +138,50 @@ async def loop(client, a, v, dsn):
                 if payload["status"] == "completed" and payload["citations"]:
                     results.append((name, payload))
     return render(results, trace, a["language"])
+
+
+async def local_tools(a,v,dsn):
+    """A labelled offline assistant using the same read-only MCP services."""
+    if a['include_historical'] and v.get('corpus_version'):
+        name='retrieve_evidence'
+        args={'corpus_version':v['corpus_version'],'language':a['language'],
+              'question':a['question'],'top_k':3}
+    elif any(word in a['question'].lower() for word in ('priority','priorit','أولو','اولو')):
+        name='rank_maintenance'
+        args={'dataset_version':a['dataset_version'],'aoi_id':a['aoi_id'],
+              'cohort':'synthetic_test_only','method_version':'weighted-v1',
+              'weights':{'condition':0.5,'exposure':0.25,'accessibility':0.25},'limit':10}
+    else:
+        name='search_assets'
+        args={'dataset_version':a['dataset_version'],'aoi_id':a['aoi_id'],
+              'include_historical':a['include_historical'],'limit':50}
+    authorize(name,args,a,v)
+    env={k:x for k,x in os.environ.items() if k.startswith(('MIRQAB_','EMBEDDING_','HF_HOME'))}
+    env['MIRQAB_DSN']=dsn
+    params=StdioServerParameters(command=sys.executable,args=['-m','mcp_server.server'],cwd=str(ROOT),env=env)
+    start=time.monotonic()
+    async with asyncio.timeout(25), stdio_client(params) as streams, ClientSession(*streams) as session:
+        await session.initialize()
+        reply=await call_read_tool(session,name,args,dsn)
+        if reply.isError:
+            raise DomainError()
+        payload=reply.structuredContent
+        validate(operations[name]['output'],payload)
+    trace=[{'tool':name,'status':payload['status'],'duration_ms':int((time.monotonic()-start)*1000)}]
+    result=render([(name,payload)] if payload['status']=='completed' and payload['citations'] else [],trace,a['language'])
+    result[3].append('Offline assistant: deterministic MCP tools; Groq generation is not active.')
+    return result
+
+
+async def call_read_tool(session,name,args,dsn):
+    if name=='retrieve_evidence':
+        # Reuse the already loaded model through the same validated MCP handler.
+        # Other tools retain the real stdio transport. No second model process.
+        if os.getenv('MIRQAB_DSN')!=dsn:
+            raise DomainError('PROVIDER_UNAVAILABLE','MCP scope configuration mismatch')
+        from mcp_server.server import call_tool
+        return await call_tool(name,args)
+    return await session.call_tool(name,args)
 
 
 def render(results, trace, language):

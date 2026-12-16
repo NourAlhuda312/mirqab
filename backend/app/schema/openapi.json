@@ -3,7 +3,7 @@
   "info": {
     "title": "Mirqab API",
     "version": "0.1.0",
-    "description": "Design baseline; only health is implemented. Valid feature requests return 501."
+    "description": "Shared API; availability depends on runtime configuration and evidence readiness."
   },
   "servers": [
     {
@@ -32,11 +32,11 @@
     "/v1/datasets": {
       "get": {
         "operationId": "list_datasets",
-        "summary": "UNIMPLEMENTED: list_datasets",
-        "x-implementation-status": "unimplemented",
+        "summary": "list_datasets",
+        "x-implementation-status": "requires-configured-services",
         "responses": {
           "200": {
-            "description": "PLANNED success; never returned by scaffold",
+            "description": "Success when configured services and evidence are ready",
             "content": {
               "application/json": {
                 "schema": {
@@ -91,11 +91,11 @@
     "/v1/observations": {
       "post": {
         "operationId": "create_observation",
-        "summary": "UNIMPLEMENTED: create_observation",
-        "x-implementation-status": "unimplemented",
+        "summary": "create_observation",
+        "x-implementation-status": "requires-configured-services",
         "responses": {
           "200": {
-            "description": "PLANNED success; never returned by scaffold",
+            "description": "Success when configured services and evidence are ready",
             "content": {
               "application/json": {
                 "schema": {
@@ -160,11 +160,11 @@
     "/v1/assets/search": {
       "post": {
         "operationId": "search_assets",
-        "summary": "UNIMPLEMENTED: search_assets",
-        "x-implementation-status": "unimplemented",
+        "summary": "search_assets",
+        "x-implementation-status": "requires-configured-services",
         "responses": {
           "200": {
-            "description": "PLANNED success; never returned by scaffold",
+            "description": "Success when configured services and evidence are ready",
             "content": {
               "application/json": {
                 "schema": {
@@ -229,11 +229,11 @@
     "/v1/issues/nearby": {
       "post": {
         "operationId": "find_nearby_issues",
-        "summary": "UNIMPLEMENTED: find_nearby_issues",
-        "x-implementation-status": "unimplemented",
+        "summary": "find_nearby_issues",
+        "x-implementation-status": "requires-configured-services",
         "responses": {
           "200": {
-            "description": "PLANNED success; never returned by scaffold",
+            "description": "Success when configured services and evidence are ready",
             "content": {
               "application/json": {
                 "schema": {
@@ -298,11 +298,11 @@
     "/v1/analysis/priorities": {
       "post": {
         "operationId": "rank_maintenance",
-        "summary": "UNIMPLEMENTED: rank_maintenance",
-        "x-implementation-status": "unimplemented",
+        "summary": "rank_maintenance",
+        "x-implementation-status": "requires-configured-services",
         "responses": {
           "200": {
-            "description": "PLANNED success; never returned by scaffold",
+            "description": "Success when configured services and evidence are ready",
             "content": {
               "application/json": {
                 "schema": {
@@ -367,11 +367,11 @@
     "/v1/analysis/route": {
       "post": {
         "operationId": "compute_route",
-        "summary": "UNIMPLEMENTED: compute_route",
-        "x-implementation-status": "unimplemented",
+        "summary": "compute_route",
+        "x-implementation-status": "requires-configured-services",
         "responses": {
           "200": {
-            "description": "PLANNED success; never returned by scaffold",
+            "description": "Success when configured services and evidence are ready",
             "content": {
               "application/json": {
                 "schema": {
@@ -436,11 +436,11 @@
     "/v1/evidence/search": {
       "post": {
         "operationId": "retrieve_evidence",
-        "summary": "UNIMPLEMENTED: retrieve_evidence",
-        "x-implementation-status": "unimplemented",
+        "summary": "retrieve_evidence",
+        "x-implementation-status": "requires-configured-services",
         "responses": {
           "200": {
-            "description": "PLANNED success; never returned by scaffold",
+            "description": "Success when configured services and evidence are ready",
             "content": {
               "application/json": {
                 "schema": {
@@ -505,11 +505,11 @@
     "/v1/chat/query": {
       "post": {
         "operationId": "query_chat",
-        "summary": "UNIMPLEMENTED: query_chat",
-        "x-implementation-status": "unimplemented",
+        "summary": "query_chat",
+        "x-implementation-status": "requires-configured-services",
         "responses": {
           "200": {
-            "description": "PLANNED success; never returned by scaffold",
+            "description": "Success when configured services and evidence are ready",
             "content": {
               "application/json": {
                 "schema": {
@@ -570,6 +570,75 @@
           }
         }
       }
+    },
+    "/v1/workspace": {
+      "post": {
+        "operationId": "describe_workspace",
+        "summary": "describe_workspace",
+        "x-implementation-status": "requires-configured-services",
+        "responses": {
+          "200": {
+            "description": "Success when configured services and evidence are ready",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkspaceResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed JSON",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid arguments",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Feature unimplemented",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "PLANNED dependency/data not ready",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WorkspaceInput"
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -583,7 +652,8 @@
           "osm_mapped_attribute_not_field_verified",
           "verified_current",
           "unverified_osm_map_feedback_not_maintenance_observation",
-          "synthetic_test_only"
+          "synthetic_test_only",
+          "unreviewed_field_observation"
         ]
       },
       "Error": {
@@ -973,6 +1043,10 @@
           },
           "raw_payload": {
             "type": "object"
+          },
+          "dataset_version": {
+            "type": "string",
+            "minLength": 1
           }
         },
         "required": [
@@ -1083,7 +1157,8 @@
             "enum": [
               "verified_current",
               "historical_2018_network",
-              "historical_2024_sections"
+              "historical_2024_sections",
+              "synthetic_test_only"
             ]
           },
           "weights": {
@@ -1674,7 +1749,8 @@
                     "not_acquired",
                     "provisional",
                     "historical",
-                    "verified_current"
+                    "verified_current",
+                    "simulation"
                   ]
                 },
                 "record_count": {
@@ -1746,6 +1822,366 @@
           "status",
           "features_implemented",
           "contract_version"
+        ],
+        "additionalProperties": false
+      },
+      "WorkspaceInput": {
+        "type": "object",
+        "properties": {
+          "dataset_version": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "dataset_version"
+        ],
+        "additionalProperties": false
+      },
+      "WorkspaceResult": {
+        "type": "object",
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "dataset_id": {
+            "type": "string"
+          },
+          "dataset_version": {
+            "type": "string"
+          },
+          "areas": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "aoi_id": {
+                  "type": "string"
+                },
+                "version": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "bounds": {
+                  "type": "array",
+                  "minItems": 2,
+                  "maxItems": 2,
+                  "items": {
+                    "type": "array",
+                    "minItems": 2,
+                    "maxItems": 2,
+                    "items": {
+                      "type": "number"
+                    }
+                  }
+                }
+              },
+              "required": [
+                "aoi_id",
+                "version",
+                "label",
+                "bounds"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "networks": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "network_version": {
+                  "type": "string"
+                },
+                "modes": {
+                  "type": "array",
+                  "items": {
+                    "enum": [
+                      "pedestrian",
+                      "vehicle"
+                    ]
+                  }
+                },
+                "vertices": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "vertex_id": {
+                        "type": "integer",
+                        "minimum": 1
+                      },
+                      "latitude": {
+                        "type": "number"
+                      },
+                      "longitude": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "vertex_id",
+                      "latitude",
+                      "longitude"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "network_version",
+                "modes",
+                "vertices"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "observations": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "observation_id": {
+                  "type": "string"
+                },
+                "asset_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "source_id": {
+                  "type": "string"
+                },
+                "category_raw": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "severity": {
+                  "enum": [
+                    "low",
+                    "medium",
+                    "high",
+                    null
+                  ]
+                },
+                "verification_status": {
+                  "$ref": "#/components/schemas/EvidenceClass"
+                },
+                "latitude": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "longitude": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "source_station_raw": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "source_direction_raw": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "source_x": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "source_y": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "source_crs_raw": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "source_date_raw": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "observation_id",
+                "asset_id",
+                "source_id",
+                "category_raw",
+                "severity",
+                "verification_status",
+                "latitude",
+                "longitude",
+                "source_station_raw",
+                "source_direction_raw"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "counts": {
+            "type": "object",
+            "properties": {
+              "assets": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "observations": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "pending": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "historical_assessments": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "assets",
+              "observations",
+              "pending",
+              "historical_assessments"
+            ],
+            "additionalProperties": false
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "assessments": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "assessment_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "source_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "road_name_raw": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "source_direction_raw": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "source_station_raw": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "grain": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "method_version": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "source_locator": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "source_date_raw": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "chainage_start_m": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "chainage_end_m": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "pci": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "priority_index": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "assessment_id",
+                "source_id",
+                "road_name_raw",
+                "source_direction_raw",
+                "source_station_raw",
+                "grain",
+                "method_version",
+                "source_locator",
+                "source_date_raw",
+                "chainage_start_m",
+                "chainage_end_m",
+                "pci",
+                "priority_index"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "request_id",
+          "dataset_id",
+          "dataset_version",
+          "areas",
+          "networks",
+          "observations",
+          "counts",
+          "warnings"
         ],
         "additionalProperties": false
       }

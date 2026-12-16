@@ -1,5 +1,5 @@
-<mxfile host="app.diagrams.net" type="device" compressed="false">
-  <diagram id="gis-workflow" name="GIS workflow — evidence and readiness">
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile><diagram id="gis-workflow" name="GIS workflow — evidence and readiness">
     <mxGraphModel dx="1600" dy="1000" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1590" pageHeight="1690" math="0" shadow="0">
       <root>
         <mxCell id="0" />
@@ -195,10 +195,10 @@
             <mxPoint x="795" y="1570" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="title" value="Mirqab | Planned GIS and evidence workflow" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=Arial;fontSize=30;fontColor=#263b4b;" vertex="1" parent="1">
+        <mxCell id="title" value="Mirqab | Source evidence and simulation workflow" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=Arial;fontSize=30;fontColor=#263b4b;" vertex="1" parent="1">
           <mxGeometry x="20" y="15" width="1550" height="45" as="geometry" />
         </mxCell>
-        <mxCell id="state" value="DESIGN ONLY: real network, accepted AOI and current survey are not acquired." style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=Arial;fontSize=17;fontColor=#9b5c15;" vertex="1" parent="1">
+        <mxCell id="state" value="OSM geometry + historical rows acquired. Simulation is isolated. Current field survey and independent QGIS acceptance remain pending." style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=Arial;fontSize=17;fontColor=#9b5c15;" vertex="1" parent="1">
           <mxGeometry x="20" y="65" width="1550" height="30" as="geometry" />
         </mxCell>
         <mxCell id="no" value="No →" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=Arial;fontSize=16;fontColor=#aa4747;" vertex="1" parent="1">
@@ -210,4 +210,4 @@
       </root>
     </mxGraphModel>
   </diagram>
-</mxfile>
+  </mxfile>

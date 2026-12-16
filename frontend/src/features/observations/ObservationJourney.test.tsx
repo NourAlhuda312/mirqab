@@ -44,7 +44,7 @@ it('retains source wording, stages and unknowns when returning to edit', async (
 it('blocks field-note submission instead of assigning verified_current to a new report', async () => {
   const fetchImpl = vi.fn<typeof fetch>(); view(fetchImpl); await firstStop(); await evidence('field');
   await userEvent.click(screen.getByRole('button', { name: 'Continue' }));
-  expect(screen.getByText('Field-note submission is being prepared. You can review this draft without sending it.')).toBeTruthy();
+  expect(screen.getByText('Select the field-notes dataset for an actual visit.')).toBeTruthy();
   expect((screen.getByRole('button', { name: 'Send for review' }) as HTMLButtonElement).disabled).toBe(true);
   expect(fetchImpl).not.toHaveBeenCalled();
 });

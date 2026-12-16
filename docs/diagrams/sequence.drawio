@@ -1,5 +1,5 @@
-<mxfile host="app.diagrams.net" type="device" compressed="false">
-  <diagram id="sequence" name="Sequence — query, cache and tools">
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile><diagram id="sequence" name="Sequence — query, cache and tools">
     <mxGraphModel dx="1600" dy="1000" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1550" pageHeight="1440" math="0" shadow="0">
       <root>
         <mxCell id="0" />
@@ -25,7 +25,7 @@
         <mxCell id="db" value="PostgreSQL" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#e8f0fb;strokeColor=#527db5;strokeWidth=1.5;fontFamily=Arial;fontSize=16;spacing=10;" vertex="1" parent="1">
           <mxGeometry x="830" y="115" width="180" height="65" as="geometry" />
         </mxCell>
-        <mxCell id="groq" value="Groq" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f0eafd;strokeColor=#8b71b7;strokeWidth=1.5;fontFamily=Arial;fontSize=16;spacing=10;" vertex="1" parent="1">
+        <mxCell id="groq" value="Optional Groq / local selector" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f0eafd;strokeColor=#8b71b7;strokeWidth=1.5;fontFamily=Arial;fontSize=16;spacing=10;" vertex="1" parent="1">
           <mxGeometry x="1090" y="115" width="180" height="65" as="geometry" />
         </mxCell>
         <mxCell id="mcp" value="MCP / services" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f0eafd;strokeColor=#8b71b7;strokeWidth=1.5;fontFamily=Arial;fontSize=16;spacing=10;" vertex="1" parent="1">
@@ -187,10 +187,10 @@
             <mxPoint x="95" y="1380" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="title" value="Mirqab | Planned question sequence" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=Arial;fontSize=30;fontColor=#263b4b;" vertex="1" parent="1">
+        <mxCell id="title" value="Mirqab | Scoped question, MCP and cache sequence" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=Arial;fontSize=30;fontColor=#263b4b;" vertex="1" parent="1">
           <mxGeometry x="20" y="10" width="1510" height="50" as="geometry" />
         </mxCell>
-        <mxCell id="state" value="DESIGN ONLY: current valid feature requests return NOT_IMPLEMENTED." style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=Arial;fontSize=17;fontColor=#9b5c15;" vertex="1" parent="1">
+        <mxCell id="state" value="Configured runtime executes read-only tools. Local mode selects deterministic tools; Groq mode requires private credentials." style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=Arial;fontSize=17;fontColor=#9b5c15;" vertex="1" parent="1">
           <mxGeometry x="20" y="60" width="1510" height="35" as="geometry" />
         </mxCell>
         <mxCell id="label-m1" value="1. Ask / select dataset" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=Arial;fontSize=14;fontColor=#263b4b;" vertex="1" parent="1">
@@ -259,4 +259,4 @@
       </root>
     </mxGraphModel>
   </diagram>
-</mxfile>
+  </mxfile>

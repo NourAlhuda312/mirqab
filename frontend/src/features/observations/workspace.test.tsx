@@ -4,12 +4,12 @@ import { expect, it, vi } from 'vitest';
 import App from '../../App';
 import { LocaleProvider } from '../../i18n';
 import { reply } from '../../test/fixtures';
-import { catalog } from '../datasets/fixtures';
+import { catalog,workspace } from '../datasets/fixtures';
 import { dataset } from './fixtures';
 
 it('preserves the draft when visiting Settings to choose data and leaves the schematic issues untouched', async () => {
   localStorage.setItem('mirqab.language', 'en');
-  const fetchImpl = vi.fn<typeof fetch>().mockImplementation(async () => reply(catalog(dataset))); vi.stubGlobal('fetch', fetchImpl);
+  const fetchImpl = vi.fn<typeof fetch>().mockImplementation(async url => reply(String(url).endsWith('/v1/workspace')?workspace(dataset):catalog(dataset))); vi.stubGlobal('fetch', fetchImpl);
   render(<LocaleProvider><App/></LocaleProvider>);
   await userEvent.click(screen.getByRole('button', { name: 'Enter the workspace' }));
   await userEvent.click(screen.getByRole('button', { name: 'Add observation' }));
@@ -26,5 +26,5 @@ it('preserves the draft when visiting Settings to choose data and leaves the sch
   expect(screen.getByRole('heading', { name: 'Give your observation its context.' })).toBeTruthy();
   await userEvent.click(screen.getByRole('button', { name: 'Edit observation' }));
   expect((screen.getByLabelText('Road or place name') as HTMLInputElement).value).toBe('TEST_ONLY_RETAINED_DRAFT');
-  expect(fetchImpl).toHaveBeenCalledOnce();
+  expect(fetchImpl).toHaveBeenCalledTimes(2);
 });

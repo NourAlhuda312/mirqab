@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
-import { apiClient } from '../../api/client';
-import type { ApiClient } from '../../api/client';
+import { apiClient, ApiError } from '../../api/client';
+import type { ApiClient, OperationOutput } from '../../api/client';
+import type { ReviewedMapSelection, VerifiedBounds } from '../map/model';
 import { useApiRequest } from '../../hooks/useApiRequest';
 import { validateCatalog } from './model';
 import type { DatasetCatalog, DatasetRecord } from './model';
@@ -13,11 +14,26 @@ export function useDatasetSelection(client: ApiClient = apiClient) {
   const [version, setVersion] = useState('');
   const [includeHistorical, setIncludeHistorical] = useState(false);
   const [revision, setRevision] = useState(0);
+  const [aoiId,setAoiId]=useState('');
   const { run } = request;
   const records = 'data' in request.state ? request.state.data.datasets : empty;
   const datasetIds = [...new Set(records.map(record => record.dataset_id))];
   const versions = records.filter(record => record.dataset_id === datasetId).map(record => record.version);
   const selected = records.find(record => record.dataset_id === datasetId && record.version === version);
+  const metadata=useApiRequest<OperationOutput<'describe_workspace'>>(JSON.stringify([revision,datasetId,version,request.state.status]));
+  const {run:runMetadata}=metadata;
+  const workspace=metadata.state.status==='success' ? metadata.state.data : undefined;
+  const areas=workspace?.areas ?? [];
+  const area=areas.find(value=>value.aoi_id===aoiId);
+  useEffect(()=>{setAoiId('');},[datasetId,version,revision]);
+  useEffect(()=>{
+    if(!selected) return;
+    void runMetadata(async signal=>{
+      const value=await client.request('describe_workspace',{dataset_version:selected.version},{signal,cache:'no-store'});
+      if(value.dataset_id!==selected.dataset_id || value.dataset_version!==selected.version) throw new ApiError('INVALID_RESPONSE');
+      return value;
+    });
+  },[client,runMetadata,selected,revision]);
 
   const load = useCallback(() => {
     setRevision(value => value + 1);
@@ -38,10 +54,15 @@ export function useDatasetSelection(client: ApiClient = apiClient) {
   function chooseVersion(value: string) {
     setVersion(versions.includes(value) ? value : ''); setIncludeHistorical(false);
   }
-  const scope = JSON.stringify([revision, datasetId, version, selected?.state, includeHistorical, request.state.status]);
+  const ready=Boolean(selected && area && (selected.state!=='historical' || includeHistorical));
+  const mapSelection:ReviewedMapSelection|undefined=ready && area ? {
+    context:{dataset_version:version,aoi_id:area.aoi_id,include_historical:includeHistorical},
+    verifiedBounds:area.bounds as VerifiedBounds,
+  }:undefined;
+  const scope = JSON.stringify([revision, datasetId, version, selected?.state, includeHistorical, aoiId, area?.version, request.state.status]);
   return { state: request.state, load, datasetIds, versions, datasetId, version, selected, chooseDataset, chooseVersion, includeHistorical, setIncludeHistorical,
-    // No AOI service/model exists yet. Never manufacture a context from dataset metadata.
-    analysisReady: false as const, scope };
+    workspace,workspaceState:metadata.state,areas,aoiId,chooseArea:setAoiId,mapSelection,
+    chatContext:mapSelection?.context,analysisReady:ready,scope };
 }
 
 export type DatasetSelection = ReturnType<typeof useDatasetSelection>;

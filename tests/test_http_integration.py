@@ -32,6 +32,9 @@ def result_for(operation, arguments):
         }]}
     if operation == 'create_observation':
         return {'request_id': REQUEST_ID, 'observation_id': arguments['observation_id'], 'state': 'pending_review'}
+    if operation == 'describe_workspace':
+        return {'request_id':REQUEST_ID,'dataset_id':'TEST_ONLY_DATASET','dataset_version':arguments['dataset_version'],
+                'areas':[],'networks':[],'observations':[],'counts':dict(assets=0,observations=0,pending=0,historical_assessments=0),'warnings':[]}
     if operation in {'search_assets', 'find_nearby_issues'}:
         data = {'features': deepcopy(EMPTY_FEATURES), 'unlocated_record_ids': ['TEST_ONLY_UNLOCATED'], 'next_cursor': None}
     elif operation == 'rank_maintenance':

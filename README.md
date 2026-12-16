@@ -1,86 +1,83 @@
 # Mirqab | مرقاب
 
-Road and sidewalk maintenance workspace for the An-Najah old/new campus corridor in Nablus.
+Road and sidewalk maintenance course project for the An-Najah old/new campus
+area in Nablus. React/Vite, React Leaflet, FastAPI, PostgreSQL/PostGIS, pgRouting,
+pgvector, custom RAG, Python MCP SDK, optional Groq and Docker Compose.
 
-The interface opens with an interactive concept landing page and includes a dashboard, a schematic map, issue inspection, design previews and a chat panel. Arabic and English are separate interface modes with persistent language selection, RTL support, Cairo for Arabic and Montserrat for English. **Preview records and scores are illustrative, not verified campus observations.** The chat panel uses a validated API client; questions require an approved dataset/AOI selection. Until selection and the analysis service are implemented, it displays an explicit readiness state. See [frontend API client and checks](frontend/API_CLIENT.md).
+The connected application includes source/version/area selection, maps,
+observation submission, nearby search, maintenance priorities, route exploration,
+historical reports/CSV exports and a cited assistant with persistent caching.
+Arabic and English are separate modes with RTL, Cairo and Montserrat. The
+existing interactive landing page and forest/cream design are retained.
 
-## Stack
+**The demonstration uses real OSM geometry and historical research with a
+separate, visibly labelled simulator. No current field survey was collected.**
+The original design preview remains available before a service scope is selected.
 
-React, Vite, TypeScript, Tailwind CSS and React Leaflet; Python 3.12 and FastAPI; PostgreSQL with PostGIS, pgvector and pgRouting; Groq generation, custom RAG and the official Python MCP SDK; Docker Compose.
+See the [project runbook](docs/PROJECT_RUNBOOK.md) for the prepared local instance,
+complete test scenario, source hashes, simulation assumptions, reproduction,
+Groq activation and remaining verification limits.
 
-## Local development
+## Start the prepared instance
 
-Use Python **3.12** and Node **22.12+**. On Windows, with Python 3.12 installed:
+From `C:\Users\user\.codex\worktrees\mirqab-completion\mirqab`:
 
 ```powershell
-.\scripts\setup_windows.ps1
-.\.venv312\Scripts\python -m pytest
-.\.venv312\Scripts\python -m uvicorn backend.app.main:app --reload
+.\.venv312\Scripts\python -m scripts.run_project --runtime D:\temp-flutter\mirqab-completion-runtime-20261215
 ```
 
-The setup script requires an independent Python 3.12 base installation. It reuses a healthy .venv312, searches the launcher/common installation paths, and rejects application-managed runtimes that can disappear after updates. It never chains the earlier sibling project's virtual environment or substitutes Python 3.14. For a specific installation, pass `-PythonExe "C:\path\to\Python312\python.exe"`.
-
-If startup reports `No Python at ...`, close the old terminal and recreate the environment from an independent installation:
-
-```powershell
-.\scripts\setup_windows.ps1 -Repair -PythonExe "C:\path\to\Python312\python.exe"
-```
-
-Replace the path with the independent interpreter on your computer. Repair validates it before moving the old environment into an ignored `.venv312.backup-*` folder inside the project. The old files remain available; no global execution-policy change is needed to run Python directly. On the current development computer the independent base is `D:\Mirqab\Python312\python.exe`. This installation is local and is not part of the repository or release archive.
-
-Activation is optional: use `.\.venv312\Scripts\python` directly. If PowerShell blocks the setup script, permit only that setup process with `powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\setup_windows.ps1`; this does not change the machine or user policy. Dependencies are installed as prebuilt wheels without a download cache.
-
-In another terminal:
+Another terminal:
 
 ```powershell
 cd frontend
-npm ci
-npm run dev
+$env:VITE_API_BASE_URL="http://127.0.0.1:8036"
+npm run dev -- --port 5196 --strictPort
 ```
 
-Frontend: [localhost:5173](http://localhost:5173). API docs: [localhost:8000/docs](http://localhost:8000/docs). Liveness: [localhost:8000/healthz](http://localhost:8000/healthz). A healthy process does not imply data or analysis readiness. No Groq key is needed for the interface and explicit-error API shell. Browser configuration uses `VITE_API_BASE_URL`; credentials remain server-side.
+Open [the workspace](http://127.0.0.1:5196). Choose `simulation`, its version and
+the returned study area in Data selection to try all spatial operations. Choose
+`history` and explicitly include historical evidence to inspect the research.
 
-See [interface behavior and the UI checklist](docs/UI.md) for language, landing-page and assistant details.
+For a new checkout, use Python **3.12** and Node **22.12+**, run
+`scripts/setup_windows.ps1`, then `npm ci` in frontend. Windows activation is
+optional: call `.venv312\Scripts\python` directly. The independent Python base
+on the prepared computer is `D:\Mirqab\Python312\python.exe`. See the runbook
+before provisioning a new private DB and source snapshot.
 
-## Checks
+## Service entry points
+
+- Prepared demo: `python -m scripts.run_project --runtime <private-runtime>`.
+- Configured deployment: `uvicorn backend.app.runtime:create_runtime_app --factory`;
+  supply a restricted server-side `MIRQAB_DSN` and provider/corpus settings.
+- Legacy shell: `backend.app.main:app` deliberately stays unconfigured (501).
+- MCP: `python -m mcp_server.server`, with a server-side application DSN.
+- Readiness: `/readyz`; API documentation: `/docs`.
+
+Groq is optional at startup. The prepared assistant uses labelled local MCP tools;
+live Groq requires a private key and an available model. Vector retrieval works
+locally with the pinned multilingual embedding model. Exact-text fallback is a
+separate explicit mode.
+
+## Validation and review
 
 ```powershell
-.\.venv312\Scripts\python -m scripts.check_project
-.\.venv312\Scripts\python -m pytest
+python -m scripts.check_project
+python -m pytest
 ```
 
-Run `npm run build` from frontend. Generate API declarations with `python -m scripts.generate_api` after changing `backend/app/schema/definitions.json` or `operations.json`. API and MCP validate against the same models. A domain operation that is not implemented returns HTTP 501 / NOT_IMPLEMENTED; it does not fabricate results.
+Run `npm run check` in frontend. The opt-in real-service integration command is
+in the runbook. The new workspace contract is shared by the API/generated client;
+the five read-only MCP tools keep their names. Schema extensions and migration
+004 are explicit completion changes, applied only to the new private demo DB.
 
-## Project structure
+Editable [architecture, sequence, workflow and ERD](docs/diagrams/Mirqab.drawio)
+and their [preview gallery](docs/diagrams/index.html) are included. Earlier design
+and first-batch review documents remain as historical records; the runbook and
+current status describe the completion branch.
 
-```text
-frontend/        Workspace UI and chat panel
-backend/         FastAPI, shared request/response models and service interface
-shared/          Model loading and validation
-gis/             GIS services to implement
-routing/         Directed-network and pgRouting services to implement
-rag/             Source retrieval and embeddings to implement
-ai_engine/       Generation and orchestration services to implement
-mcp_server/      Official SDK stdio shell; tools currently return explicit errors
-database/        Extension initialization and review-only schema design
-data/            Source manifest and local-only data folders
-qgis/            Independent validation instructions
-tests/           API, validation and MCP boundary checks
-docs/            Current status, data notes, GIS checks and editable diagrams
-```
-
-## Data and spatial validation
-
-Read [data notes](docs/DATA.md) and [GIS validation](docs/GIS.md). Preserve source dates, native coordinates, station/chainage and direction. Historical records are not current defects. GeoMOLG is restricted. No real road network, final AOI or current survey is bundled. Do not replace the schematic preview with invented coordinates.
-
-Open [the four editable diagrams](docs/diagrams/Mirqab.drawio) in [diagrams.net](https://app.diagrams.net/), or use the [offline preview gallery](docs/diagrams/index.html).
-
-## Docker
-
-Copy .env.example to .env and set a local database password. Then run `docker compose config --quiet` and `docker compose up --build`. The database enables PostGIS, pgvector and pgRouting only. `database/design/001_schema.sql` is a review candidate and is not automatically applied. Docker runtime verification is still pending; these are development services bound to localhost.
-
-## Working together
-
-Use a branch per task and review changes through pull requests. Shared API models, database changes and spatial assumptions need joint review. Record the actual implementer, reviewer and verification evidence for each GIS change. Do not commit .env, environments, node_modules, raw restricted data, field photos with identifying information or local planning notes.
-
-See [current status](docs/STATUS.md). No public code license has been selected; original datasets and research documents retain their source terms.
+Keep credentials, raw research, model weights, environments and DB files outside
+Git. Historical observations retain dates, direction, native XY and chainage;
+unknown locations are not fabricated. OSM is © OpenStreetMap contributors under
+[ODbL](https://www.openstreetmap.org/copyright); tile usage follows the
+[provider policy](https://operations.osmfoundation.org/policies/tiles/).
+GeoMOLG is restricted. No public software license has been selected.

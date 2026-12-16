@@ -1,0 +1,35 @@
+"""Read only metadata needed to bind the existing UI to actual service scope."""
+from shared.domain import DomainError
+
+
+def describe(c,a):
+    dataset=c.execute('select dataset_id,version,state from geofix.dataset where version=%s',(a['dataset_version'],)).fetchone()
+    if not dataset:
+        raise DomainError('NOT_FOUND','Unknown dataset snapshot')
+    key=dataset['dataset_id']
+    areas=c.execute("""select aoi_id,version,coalesce(parameters->>'label',aoi_id) label,
+      json_build_array(json_build_array(ST_YMin(Box3D(geom)),ST_XMin(Box3D(geom))),
+                       json_build_array(ST_YMax(Box3D(geom)),ST_XMax(Box3D(geom)))) bounds
+      from geofix.study_area where dataset_id=%s and state='reviewed' order by aoi_id limit 20""",(key,)).fetchall()
+    networks=c.execute("""select network_version,array(select distinct mode from geofix.network_edge e
+      where e.network_version=r.network_version order by mode) modes
+      from geofix.network_review r where dataset_id=%s order by network_version limit 10""",(key,)).fetchall()
+    for network in networks:
+        network['vertices']=c.execute("""select vertex_id,ST_Y(geom) latitude,ST_X(geom) longitude
+          from geofix.network_vertex where dataset_id=%s and network_version=%s order by vertex_id limit 200""",(key,network['network_version'])).fetchall()
+    observations=c.execute("""select observation_id,asset_id,source_id,category_raw,severity,
+      verification_status,latitude,longitude,source_station_raw,source_direction_raw,
+      source_x,source_y,source_crs_raw,source_date_raw
+      from geofix.observation where dataset_id=%s order by observation_id limit 200""",(key,)).fetchall()
+    assessments=c.execute("""select assessment_id,source_id,road_name_raw,source_direction_raw,
+      source_station_raw,chainage_start_m::float8,chainage_end_m::float8,pci::float8,
+      priority_index::float8,grain,method_version,source_locator,source_date_raw
+      from geofix.historical_assessment where dataset_id=%s order by assessment_id limit 200""",(key,)).fetchall()
+    counts=c.execute("""select
+      (select count(*) from geofix.asset where dataset_id=%s) assets,
+      (select count(*) from geofix.observation where dataset_id=%s) observations,
+      (select count(*) from geofix.pending_observation where dataset_id=%s) pending,
+      (select count(*) from geofix.historical_assessment where dataset_id=%s) historical_assessments""",(key,key,key,key)).fetchone()
+    return dict(dataset_id=key,dataset_version=dataset['version'],areas=areas,
+                networks=networks,observations=observations,assessments=assessments,counts=counts,
+                warnings=['SIMULATION: generated conditions; no field survey.'] if dataset['state']=='simulation' else [])

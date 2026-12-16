@@ -7,7 +7,8 @@ export type EvidenceClass =
   | 'osm_mapped_attribute_not_field_verified'
   | 'verified_current'
   | 'unverified_osm_map_feedback_not_maintenance_observation'
-  | 'synthetic_test_only';
+  | 'synthetic_test_only'
+  | 'unreviewed_field_observation';
 
 export interface ApiSchemas {
   EvidenceClass: EvidenceClass;
@@ -30,6 +31,8 @@ export interface ApiSchemas {
   DatasetResult: DatasetResult;
   ObservationResult: ObservationResult;
   Health: Health;
+  WorkspaceInput: WorkspaceInput;
+  WorkspaceResult: WorkspaceResult;
 }
 export interface Error {
   error: {
@@ -114,6 +117,7 @@ export interface Observation {
   raw_payload: {
     [k: string]: unknown;
   };
+  dataset_version?: string;
 }
 export interface SearchInput {
   dataset_version: string;
@@ -131,7 +135,7 @@ export interface NearbyInput {
 export interface PriorityInput {
   dataset_version: string;
   aoi_id: string;
-  cohort: 'verified_current' | 'historical_2018_network' | 'historical_2024_sections';
+  cohort: 'verified_current' | 'historical_2018_network' | 'historical_2024_sections' | 'synthetic_test_only';
   weights: {
     condition: number;
     exposure: number;
@@ -243,7 +247,7 @@ export interface DatasetResult {
   datasets: {
     dataset_id: string;
     version: string;
-    state: 'not_acquired' | 'provisional' | 'historical' | 'verified_current';
+    state: 'not_acquired' | 'provisional' | 'historical' | 'verified_current' | 'simulation';
     record_count: number | null;
     source_ids: string[];
   }[];
@@ -257,4 +261,69 @@ export interface Health {
   status: 'scaffold_alive';
   features_implemented: false;
   contract_version: '0.1.0';
+}
+export interface WorkspaceInput {
+  dataset_version: string;
+}
+export interface WorkspaceResult {
+  request_id: string;
+  dataset_id: string;
+  dataset_version: string;
+  areas: {
+    aoi_id: string;
+    version: string;
+    label: string;
+    /**
+     * @minItems 2
+     * @maxItems 2
+     */
+    bounds: [[number, number], [number, number]];
+  }[];
+  networks: {
+    network_version: string;
+    modes: ('pedestrian' | 'vehicle')[];
+    vertices: {
+      vertex_id: number;
+      latitude: number;
+      longitude: number;
+    }[];
+  }[];
+  observations: {
+    observation_id: string;
+    asset_id: string | null;
+    source_id: string;
+    category_raw: string | null;
+    severity: 'low' | 'medium' | 'high' | null;
+    verification_status: EvidenceClass;
+    latitude: number | null;
+    longitude: number | null;
+    source_station_raw: string | null;
+    source_direction_raw: string | null;
+    source_x?: number | null;
+    source_y?: number | null;
+    source_crs_raw?: string | null;
+    source_date_raw?: string | null;
+  }[];
+  counts: {
+    assets: number;
+    observations: number;
+    pending: number;
+    historical_assessments: number;
+  };
+  warnings: string[];
+  assessments?: {
+    assessment_id: string | null;
+    source_id: string | null;
+    road_name_raw: string | null;
+    source_direction_raw: string | null;
+    source_station_raw: string | null;
+    grain: string | null;
+    method_version: string | null;
+    source_locator: string | null;
+    source_date_raw: string | null;
+    chainage_start_m: number | null;
+    chainage_end_m: number | null;
+    pci: number | null;
+    priority_index: number | null;
+  }[];
 }

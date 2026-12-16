@@ -80,5 +80,8 @@
     "reviewer": null,
     "reviewed_at": null,
     "raw_payload": {}
+  },
+  "describe_workspace": {
+    "dataset_version": "schema-test-only"
   }
 }

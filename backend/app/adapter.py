@@ -15,11 +15,13 @@ from rag.evidence import config, retrieve
 from routing.path import route
 from shared.domain import DomainError, check, operations
 from shared.validation import API_VERSION, validate
+from backend.app.workspace import describe
 
 
 # One association rule for catalogue display and submission. Pending submissions
 # never register a source; an empty dataset therefore cannot bootstrap itself.
-DATASET_SOURCES_SQL = """select source_id from geofix.staging_record where dataset_id=d.dataset_id
+DATASET_SOURCES_SQL = """select source_id from geofix.dataset_source where dataset_id=d.dataset_id
+      union select source_id from geofix.staging_record where dataset_id=d.dataset_id
       union select source_id from geofix.asset where dataset_id=d.dataset_id
       union select source_id from geofix.observation where dataset_id=d.dataset_id"""
 
@@ -27,7 +29,6 @@ DATASET_SOURCES_SQL = """select source_id from geofix.staging_record where datas
 def submit(c, a):
     for lo, hi in (
         ("latitude", "longitude"),
-        ("chainage_start_m", "chainage_end_m"),
         ("observed_period_start", "observed_period_end"),
         ("source_x", "source_y"),
     ):
@@ -36,7 +37,8 @@ def submit(c, a):
     if (
         (
             a["chainage_start_m"] is not None
-            and a["chainage_start_m"] >= a["chainage_end_m"]
+            and a["chainage_end_m"] is not None
+            and a["chainage_start_m"] > a["chainage_end_m"]
         )
         or (
             a["observed_period_start"]
@@ -45,18 +47,36 @@ def submit(c, a):
         or ((a["georeference_status"] == "unlocated") != (a["latitude"] is None))
     ):
         raise DomainError("INVALID_ARGUMENT", "Inconsistent observation")
+    expected_version = a.get('dataset_version') or a.get('raw_payload',{}).get('selected_dataset_version')
+    if expected_version is not None and not c.execute(
+        'select 1 from geofix.dataset where dataset_id=%s and version=%s',
+        (a['dataset_id'],expected_version),
+    ).fetchone():
+        raise DomainError('INVALID_ARGUMENT','Dataset version changed')
+    if a.get('asset_id') and not c.execute('select 1 from geofix.asset where dataset_id=%s and asset_id=%s',
+                                         (a['dataset_id'],a['asset_id'])).fetchone():
+        raise DomainError('INVALID_ARGUMENT','Asset does not belong to dataset')
+    existing = c.execute('select payload from geofix.pending_observation where observation_id=%s',
+                         (a['observation_id'],)).fetchone()
+    if existing:
+        if existing['payload'] == a:
+            return {'observation_id':a['observation_id'],'state':'pending_review'}
+        raise DomainError('INVALID_ARGUMENT','Submission ID already has different content')
     try:
         inserted = c.execute(
             f"""insert into geofix.pending_observation(observation_id,dataset_id,source_id,payload)
             select %s,%s,%s,%s where exists (
               select 1 from geofix.dataset d where d.dataset_id=%s
               and %s in ({DATASET_SOURCES_SQL})
-            )""",
+            ) on conflict(observation_id) do nothing""",
             (a["observation_id"], a["dataset_id"], a["source_id"], Jsonb(a),
              a["dataset_id"], a["source_id"]),
         ).rowcount
         if inserted != 1:
-            raise DomainError("INVALID_ARGUMENT", "Source is not registered for dataset")
+            existing = c.execute('select payload from geofix.pending_observation where observation_id=%s',
+                                 (a['observation_id'],)).fetchone()
+            if not existing or existing['payload'] != a:
+                raise DomainError("INVALID_ARGUMENT", "Source is not registered for dataset or ID conflicts")
     except psycopg.IntegrityError:
         raise DomainError(
             "INVALID_ARGUMENT", "Invalid reference or duplicate submission"
@@ -79,12 +99,14 @@ def scope(c, op, a):
     if not d:
         raise DomainError()
     if (
-        op == "find_nearby_issues"
+        (op == "find_nearby_issues" and d['state'] != 'simulation')
         or a.get("cohort") == "verified_current"
-        or (op == "query_chat" and not a["include_historical"])
+        or (op == "query_chat" and not a["include_historical"] and d['state'] != 'simulation')
     ) and d["state"] != "verified_current":
         raise DomainError()
     if a.get("cohort", "").startswith("historical") and d["state"] != "historical":
+        raise DomainError()
+    if a.get('cohort') == 'synthetic_test_only' and d['state'] != 'simulation':
         raise DomainError()
     area = None
     if "aoi_id" in a:
@@ -100,7 +122,7 @@ def scope(c, op, a):
     network = a.get("network_version")
     if op == "query_chat":
         network = os.getenv("MIRQAB_NETWORK")
-        if a["include_historical"]:
+        if a["include_historical"] and version == os.getenv('MIRQAB_CORPUS_DATASET'):
             corpus = os.getenv("MIRQAB_CORPUS")
     if op == "retrieve_evidence" or corpus:
         if (
@@ -109,7 +131,7 @@ def scope(c, op, a):
             or version != os.getenv("MIRQAB_CORPUS_DATASET")
         ):
             raise DomainError()
-        embedding = "/".join(map(str, config()))
+        embedding = 'postgres-fulltext-v1' if os.getenv('MIRQAB_RAG_MODE') == 'lexical' else "/".join(map(str, config()))
     return d["dataset_id"], {
         "dataset_version": version,
         "aoi_version": area,
@@ -147,6 +169,8 @@ class Services:
             return dict(**req, datasets=datasets(c))
         if op == "create_observation":
             return dict(**req, **submit(c, a))
+        if op == 'describe_workspace':
+            return dict(**req, **describe(c,a))
         dataset, versions = scope(c, op, a)
         citations, warnings = [], []
         if op == "compute_route":
@@ -169,7 +193,7 @@ class Services:
                 dataset=dataset,
                 arguments=a,
                 access=self.access,
-                model=os.getenv("GROQ_MODEL"),
+                model=os.getenv("GROQ_MODEL") if os.getenv('MIRQAB_CHAT_MODE') != 'local_tools' else 'local-tools-no-llm',
                 prompt="extract-v1",
                 schema=API_VERSION,
                 threshold=os.getenv("MIRQAB_MIN_SIMILARITY"),
@@ -194,6 +218,9 @@ class Services:
                 cache_hit=False,
             ),
         )
+        state=c.execute('select state from geofix.dataset where dataset_id=%s',(dataset,)).fetchone()
+        if state['state']=='simulation':
+            result['warnings'].insert(0,'SIMULATION: generated conditions and access assumptions; no field survey or verified real route.')
         if op == "query_chat":
             cache.store(c, context, result)
         return result

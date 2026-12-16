@@ -5,7 +5,7 @@ import type { DatasetRecord } from '../datasets/model';
 export type Observation = OperationInput<'create_observation'>;
 const textFields = ['category', 'roadName', 'sourceId', 'sourceLocator', 'sourceRow', 'sourceRecord', 'assetId', 'direction', 'station', 'chainageStart', 'chainageEnd', 'directionReference', 'day', 'month', 'periodStart', 'periodEnd', 'sourceDateRaw', 'reportYear', 'publicationYear', 'latitude', 'longitude', 'sourceX', 'sourceY', 'sourceCrs', 'gpsAccuracy', 'photoReference'] as const;
 export type Draft = Record<typeof textFields[number], string> & {
-  kind: '' | 'road' | 'sidewalk'; origin: '' | 'field' | 'historical_document';
+  kind: '' | 'road' | 'sidewalk'; origin: '' | 'field' | 'historical_document' | 'simulation';
   severity: '' | 'low' | 'medium' | 'high'; precision: Observation['date_precision'];
 };
 export type Field = keyof Draft;
@@ -59,17 +59,19 @@ export function validateDraft(d: Draft): DraftErrors {
 
 export function submissionBlocker(d: Draft, dataset?: DatasetRecord): string | null {
   if (!dataset || dataset.state === 'not_acquired') return 'Select an available dataset version in Settings before sending.';
-  if (d.origin === 'field') return 'Field-note submission is being prepared. You can review this draft without sending it.';
+  if (dataset.state === 'simulation' && d.origin !== 'simulation') return 'Choose simulation evidence for the simulation dataset.';
+  if (dataset.state !== 'simulation' && d.origin === 'simulation') return 'Select the simulation dataset for generated observations.';
+  if (d.origin === 'field' && dataset.dataset_id !== 'field-notes') return 'Select the field-notes dataset for an actual visit.';
   if (!dataset.source_ids.includes(d.sourceId) || !d.sourceId.trim() || d.sourceId.trim() === 'unconfigured') return 'Choose a registered source from the selected dataset before sending.';
   return null;
 }
 
 export function buildObservation(d: Draft, dataset: DatasetRecord, observationId: string): Observation {
-  if (Object.keys(validateDraft(d)).length || submissionBlocker(d, dataset) || d.origin !== 'historical_document' || !observationId.trim()) throw new Error('Draft is not ready');
+  if (Object.keys(validateDraft(d)).length || submissionBlocker(d, dataset) || !observationId.trim()) throw new Error('Draft is not ready');
   const located = !!d.latitude.trim() && !!d.longitude.trim();
   const nativeXY = !!d.sourceX.trim() && !!d.sourceY.trim();
   const value: Observation = {
-    observation_id: observationId, dataset_id: dataset.dataset_id, source_id: d.sourceId, source_locator: d.sourceLocator,
+    observation_id: observationId, dataset_id: dataset.dataset_id, dataset_version: dataset.version, source_id: d.sourceId, source_locator: d.sourceLocator,
     source_row_order: number(d.sourceRow), source_record_id: optional(d.sourceRecord), asset_id: optional(d.assetId),
     road_name_raw: optional(d.roadName), category_raw: optional(d.category), severity: d.severity || null,
     source_direction_raw: optional(d.direction), source_station_raw: optional(d.station), direction_reference: optional(d.directionReference),
@@ -80,7 +82,7 @@ export function buildObservation(d: Draft, dataset: DatasetRecord, observationId
     report_year: number(d.reportYear), publication_year: number(d.publicationYear),
     latitude: number(d.latitude), longitude: number(d.longitude), source_x: number(d.sourceX), source_y: number(d.sourceY), source_crs_raw: optional(d.sourceCrs),
     georeference_status: located ? 'candidate' : 'unlocated',
-    verification_status: located ? 'historical_documented_provisional_georeference' : nativeXY ? 'historical_documented_crs_unconfirmed' : 'historical_documented_unmatched',
+    verification_status: dataset.state === 'simulation' ? 'synthetic_test_only' : d.origin === 'field' ? 'unreviewed_field_observation' : located ? 'historical_documented_provisional_georeference' : nativeXY ? 'historical_documented_crs_unconfirmed' : 'historical_documented_unmatched',
     gps_accuracy_m: number(d.gpsAccuracy), photo_reference: optional(d.photoReference), reviewer: null, reviewed_at: null,
     // Preserve entered text and the selected version without extending the shared HTTP model.
     raw_payload: { entry_kind: d.kind, evidence_origin: d.origin, selected_dataset_version: dataset.version, entered_values: { ...d } },

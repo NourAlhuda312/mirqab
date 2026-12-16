@@ -62,5 +62,13 @@
     "input": "ChatInput",
     "output": "ChatResult",
     "mcp": null
+  },
+  {
+    "id": "describe_workspace",
+    "method": "POST",
+    "path": "/v1/workspace",
+    "input": "WorkspaceInput",
+    "output": "WorkspaceResult",
+    "mcp": null
   }
 ]
