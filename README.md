@@ -91,3 +91,8 @@ duplicate checks, priority factors and reviewer/date history. Approved reports
 are distinct from simulation and field verification. See
 [review setup and workflow](docs/REVIEW_WORKFLOW.md) and
 [Groq configuration and remaining generation work](docs/GROQ_SETUP.md).
+
+Approved-report multi-stop planning is available on the public map. See
+[maintenance tours](docs/MAINTENANCE_TOURS.md) for priority/shortest-distance modes
+and graph limits, and [visual assistant answers](docs/ASSISTANT_PRESENTATION.md)
+for compact status/score cards and contextual follow-up questions.

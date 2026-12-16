@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='utf-8'?>
 <mxfile><diagram id="gis-workflow" name="GIS workflow — evidence and readiness">
-    <mxGraphModel dx="1600" dy="1000" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1590" pageHeight="1875.0" math="0" shadow="0">
+    <mxGraphModel dx="1600" dy="1000" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1590" pageHeight="2095.0" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
@@ -207,7 +207,7 @@
         <mxCell id="yes" value="Yes →" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=Arial;fontSize=16;fontColor=#37785e;" vertex="1" parent="1">
           <mxGeometry x="470" y="786" width="200" height="35" as="geometry" />
         </mxCell>
-      <mxCell id="review-extension" value="Administrative report review cohort&lt;br&gt;Original point → optional reviewed point → evidence reference → 30 m candidate check → factors&lt;br&gt;Approve/reject + reviewer + server time. Approved reports ranked separately from simulation.&lt;br&gt;Administrative approval is not a current field-survey certificate." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#edf3ec;strokeColor=#496653;fontColor=#243b32;fontSize=15;" vertex="1" parent="1"><mxGeometry x="40" y="1695.0" width="1510.0" height="140" as="geometry" /></mxCell></root>
+      <mxCell id="review-extension" value="Administrative report review cohort&lt;br&gt;Original point → optional reviewed point → evidence reference → 30 m candidate check → factors&lt;br&gt;Approve/reject + reviewer + server time. Approved reports ranked separately from simulation.&lt;br&gt;Administrative approval is not a current field-survey certificate." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#edf3ec;strokeColor=#496653;fontColor=#243b32;fontSize=15;" vertex="1" parent="1"><mxGeometry x="40" y="1695.0" width="1510.0" height="140" as="geometry" /></mxCell><mxCell id="tour-presentation-extension" value="OSM tour pipeline (implemented, provisional access)&lt;br&gt;Original ways + shared node IDs → supported mode/access/oneway profile → separate immutable graph → approved report points → nearest eligible junction ≤75m&lt;br&gt;Priority-first or exact minimum network distance; dashed offsets excluded. No closures / barriers / turn-restriction certification; no invented field evidence." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#edf3ec;strokeColor=#496653;fontColor=#243b32;fontSize=15;" vertex="1" parent="1"><mxGeometry as="geometry" x="40" y="1895.0" width="1510.0" height="150" /></mxCell></root>
     </mxGraphModel>
   </diagram>
   </mxfile>

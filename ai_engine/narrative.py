@@ -16,8 +16,8 @@ from jsonschema import validate
 from gis.services import rank
 
 WEIGHTS={'condition':.5,'exposure':.25,'accessibility':.25}
-FOLLOWUP=('فسر','فسّر','وضح','وضّح','اشرح','اكثر','أكثر','explain more','more detail','why exactly')
-PRIORITY=('priorit','أولو','اولو','رتب','رتّب','ليش','why','score','درجة')
+FOLLOWUP=('فسر','فسّر','وضح','وضّح','اشرح','اكثر','أكثر','explain more','more detail','why exactly','انحسب','الحساب','calculation','calculated','computed')
+PRIORITY=('priorit','أولو','اولو','رتب','رتّب','ليش','why','score','درجة','قارن','compare')
 
 def intent(a):
     question=a['question'].lower()
@@ -112,13 +112,50 @@ def packet(rows,a):
     if priority:
         mandatory+=['report','score','reason','comparison','factor_origin'] if current else ['missing']
         if current and followup:mandatory.append('calculation')
+    evidence_question=any(word in a['question'].lower() for word in ('موثق','دليل','الأدلة','evidence','basis','documented'))
+    if evidence_question and selected:mandatory.append('review_basis' if 'review_basis' in blocks else 'checks')
     if identity and 'identity' in blocks:mandatory.append('identity')
     default=(['report'] if selected else ['scope'])+(['identity'] if identity and 'identity' in blocks else [])
     if priority and current:default+=['reason','score']+(['calculation'] if followup else [])+['comparison','factor_origin']
     elif selected:default+=['checks'] if any(w in a['question'].lower() for w in ('check','اعتماد','نفحص')) else []
     else:default+=['scope_limit']
     default+=mandatory
-    return {'blocks':blocks,'topics':topics,'mandatory':list(dict.fromkeys(mandatory)),
+    kind='identity' if identity else 'priority' if priority and current else 'status' if selected else 'scope'
+    status_kind=('pending' if selected['evidence_class']=='unreviewed_field_observation' else 'reviewed' if selected['evidence_class']=='reviewed_report_not_field_verified' else 'simulation') if selected else 'scope'
+    status_label=({'pending':'قيد المراجعة','reviewed':'معتمد إداريًا','simulation':'محاكاة','scope':'نتائج النطاق'} if ar else {'pending':'Pending review','reviewed':'Administratively approved','simulation':'Simulation','scope':'Scoped results'})[status_kind]
+    metrics=[];factors=[]
+    if kind=='priority':
+        summary=(f"{labels[top]} هي أكبر مساهمة في الدرجة." if ar else f"{labels[top].capitalize()} makes the largest contribution to the score.")
+        if followup:
+            summary=('الحساب خطوة بخطوة: ' if ar else 'The calculation, step by step: ')+' + '.join(f'{parts[k]*100:.1f}' for k in WEIGHTS)+f' ≈ {score:.1f}/100.'
+        metrics=[{'label':'الدرجة' if ar else 'Score','value':f"{score:.1f}/100"},{'label':'الترتيب ضمن المجموعة' if ar else 'Rank within cohort','value':f"{current['rank']}/{len(ranked)}"}]
+        factors=[{'label':labels[k],'value':float(record[k]),'weight':w,'contribution':parts[k]*100} for k,w in WEIGHTS.items()]
+        caveat=('المقارنة تشمل ملاحظة واحدة فقط؛ لا تثبت أنها الأعلى أولوية في المدينة.' if ar else 'Only one eligible observation is compared; this does not establish city-wide highest urgency.') if len(ranked)==1 else ('الترتيب ضمن الفلاتر والمجموعة المحددة فقط.' if ar else 'Ranking covers only the selected filters and evidence cohort.')
+        caveat+=' '+('العوامل تقديرات المراجع، وليست تحققًا ميدانيًا مستقلًا.' if ar else 'Factors are reviewer assessments, not independent field verification.') if cohort=='reviewed_report_not_field_verified' else ' '+('العوامل مولّدة للمحاكاة.' if ar else 'Factors are generated for simulation.')
+        questions=['كيف انحسبت الدرجة؟','شو الموثق عن سبب التقييم؟','كيف بنقارنه مع بقية البلاغات؟'] if ar else ['How is the score calculated?','What evidence supports the assessment?','How does it compare with other reports?']
+    elif kind=='identity':
+        summary='الاسم مرتبط بمفتاح المراجعة المحلي؛ نفس المفتاح يعطي نفس الاسم لأي مستخدم.' if ar else 'The name is linked to the local review key; anyone using that key gets the same recorded name.'
+        caveat='تأكيد هوية كل مراجع يحتاج حساب دخول مستقل.' if ar else 'Individual reviewer identity requires separate accounts.'
+        questions=['شو حالة هذا البلاغ؟','شو الموثق عن سبب التقييم؟','ليش هاي الأولوية؟'] if ar else ['What is the status of this report?','What evidence supports the assessment?','Why this priority?']
+    elif kind=='status':
+        summary=('البلاغ بانتظار فحص الموقع والأدلة وعوامل التقييم.' if ar else 'The report awaits location, evidence and assessment checks.') if status_kind=='pending' else ('القرار مسجّل، والاعتماد لا يعني تنفيذ الإصلاح أو إجراء مسح ميداني.' if ar else 'The decision is recorded; approval does not mean a repair or field survey was completed.') if status_kind=='reviewed' else ('هذه ملاحظة تمثيلية لاختبار المنهجية.' if ar else 'This observation is simulated to demonstrate the method.')
+        caveat='لا توجد أولوية إصلاح محسوبة للبلاغات قيد المراجعة.' if ar and status_kind=='pending' else 'Pending reports have no calculated repair priority.' if status_kind=='pending' else 'المرجع الكامل وحالة الأدلة موجودان بالأسفل.' if ar else 'Full references and evidence classification remain available below.'
+        questions=['شو لازم نفحص قبل اعتماد البلاغ؟','شو الموثق عن سبب التقييم؟','ليش هاي الأولوية؟'] if ar else ['What needs checking before approval?','What evidence supports the assessment?','Why this priority?']
+    else:
+        summary='الخلاصة حسب المنطقة والفلاتر اللي حددتها على الخريطة.' if ar else 'A summary of the area and filters selected on the map.'
+        metrics=[{'label':'قيد المراجعة' if ar else 'Pending review','value':str(len(pending))},{'label':'معتمدة' if ar else 'Approved','value':str(len(approved))},{'label':'تمثيلية' if ar else 'Simulated','value':str(len(rows)-len(pending)-len(approved))}]
+        caveat='بلاغات المحاكاة والبلاغات المعتمدة مجموعتان منفصلتان.' if ar else 'Simulated observations and approved reports remain separate cohorts.'
+        questions=['شو أعلى أولوية بهاي المنطقة؟','كم بلاغ قيد المراجعة؟','كيف بتنحسب الأولوية؟'] if ar else ['What has the highest priority in this area?','How many reports are pending review?','How is priority calculated?']
+    if evidence_question and selected:
+        if record.get('evidence_summary'):
+            quote=record['evidence_summary'][:180]+('…' if len(record['evidence_summary'])>180 else '')
+            summary=('مرجع الأدلة المسجّل: ' if ar else 'Recorded evidence reference: ')+quote
+        else:summary='لا يوجد مرجع أدلة مراجع مسجّل لهذا البلاغ حتى الآن.' if ar else 'No reviewed evidence reference is recorded for this report yet.'
+        caveat='المرجع يعكس ما سجّله المراجع، وليس تحققًا مستقلًا من الدليل.' if ar else 'This reference reflects the reviewer record, not independent evidence verification.'
+    seen={q.strip().casefold() for q in [a['question'],*a.get('previous_questions',[])]}
+    questions=[q for q in questions if q.strip().casefold() not in seen]
+    presentation={'kind':kind,'summary':summary,'status_kind':status_kind,'status_label':status_label,'metrics':metrics,'factors':factors,'caveat':caveat,'suggested_questions':questions}
+    return {'presentation':presentation,'blocks':blocks,'topics':topics,'mandatory':list(dict.fromkeys(mandatory)),
             'default_ids':list(dict.fromkeys(k for k in default if k in blocks)),
             'detail':'expanded' if followup else 'plain','priority':priority,'followup':followup}
 
@@ -155,6 +192,7 @@ async def explain(rows,a,base,planner=None):
     result=deepcopy(base);p=packet(rows,a)
     local_plan={'paragraph_ids':p['default_ids'][:8] or ['scope'],'detail':p['detail']}
     result[1]['answer']=render(local_plan,p)
+    result[1]['presentation']=p['presentation']
     result[1]['answer_mode']='local'
     result[1]['generation_model']=None
     # Independent grounded calculation/status stays available even for a short reply.

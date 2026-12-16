@@ -179,6 +179,9 @@ class Services:
         if op in {'list_report_reviews','get_report_review','decide_report_review'}:
             from backend.app.reviews import execute
             return execute(c,op,a)
+        if op=='plan_maintenance_tour':
+            from routing.tour import plan
+            return plan(c,a)
         if op == 'describe_workspace':
             return dict(**req, **describe(c,a))
         dataset, versions = scope(c, op, a)

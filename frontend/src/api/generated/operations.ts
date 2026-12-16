@@ -14,6 +14,7 @@ export interface OperationMap {
   list_report_reviews: { input: ApiSchemas['ReviewQueueInput']; output: ApiSchemas['ReviewQueueResult'] };
   get_report_review: { input: ApiSchemas['ReviewDetailInput']; output: ApiSchemas['ReviewDetailResult'] };
   decide_report_review: { input: ApiSchemas['ReviewDecisionInput']; output: ApiSchemas['ReviewResult'] };
+  plan_maintenance_tour: { input: ApiSchemas['TourInput']; output: ApiSchemas['TourResult'] };
 }
 export type OperationId = keyof OperationMap;
 export type OperationInput<K extends OperationId> = OperationMap[K]['input'];

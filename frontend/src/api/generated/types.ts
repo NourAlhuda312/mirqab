@@ -43,6 +43,8 @@ export interface ApiSchemas {
   ReviewDetailInput: ReviewDetailInput;
   ReviewResult: ReviewResult;
   ReviewDetailResult: ReviewDetailResult;
+  TourInput: TourInput;
+  TourResult: TourResult;
 }
 export interface Error {
   error: {
@@ -1154,6 +1156,117 @@ export interface ChatResult {
             text: string;
           }
         ];
+    presentation?: {
+      kind: 'priority' | 'status' | 'scope' | 'identity';
+      summary: string;
+      status_label: string;
+      status_kind: 'pending' | 'reviewed' | 'simulation' | 'scope';
+      /**
+       * @maxItems 4
+       */
+      metrics:
+        | []
+        | [
+            {
+              label: string;
+              value: string;
+            }
+          ]
+        | [
+            {
+              label: string;
+              value: string;
+            },
+            {
+              label: string;
+              value: string;
+            }
+          ]
+        | [
+            {
+              label: string;
+              value: string;
+            },
+            {
+              label: string;
+              value: string;
+            },
+            {
+              label: string;
+              value: string;
+            }
+          ]
+        | [
+            {
+              label: string;
+              value: string;
+            },
+            {
+              label: string;
+              value: string;
+            },
+            {
+              label: string;
+              value: string;
+            },
+            {
+              label: string;
+              value: string;
+            }
+          ];
+      /**
+       * @maxItems 3
+       */
+      factors:
+        | []
+        | [
+            {
+              label: string;
+              value: number;
+              weight: number;
+              contribution: number;
+            }
+          ]
+        | [
+            {
+              label: string;
+              value: number;
+              weight: number;
+              contribution: number;
+            },
+            {
+              label: string;
+              value: number;
+              weight: number;
+              contribution: number;
+            }
+          ]
+        | [
+            {
+              label: string;
+              value: number;
+              weight: number;
+              contribution: number;
+            },
+            {
+              label: string;
+              value: number;
+              weight: number;
+              contribution: number;
+            },
+            {
+              label: string;
+              value: number;
+              weight: number;
+              contribution: number;
+            }
+          ];
+      caveat: string;
+      /**
+       * @maxItems 3
+       */
+      suggested_questions: [] | [string] | [string, string] | [string, string, string];
+    };
   };
   citations: Citation[];
   warnings: string[];
@@ -1337,4 +1450,736 @@ export interface ReviewDetailResult {
     submitted_at: string;
   }[];
   bounds: [[number, number], [number, number]] | null;
+}
+export interface TourInput {
+  dataset_version: string;
+  aoi_id: string;
+  network_version: string;
+  /**
+   * @minItems 2
+   * @maxItems 8
+   */
+  observation_ids:
+    | [string, string]
+    | [string, string, string]
+    | [string, string, string, string]
+    | [string, string, string, string, string]
+    | [string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string];
+  start_observation_id: string;
+  objective: 'priority' | 'distance';
+  mode: 'pedestrian' | 'vehicle';
+  return_to_start: boolean;
+}
+export interface TourResult {
+  request_id: string;
+  status: 'completed' | 'no_path';
+  data: {
+    objective: 'priority' | 'distance';
+    mode: 'pedestrian' | 'vehicle';
+    return_to_start: boolean;
+    algorithm: 'fixed-priority-order' | 'exact-directed-held-karp';
+    /**
+     * @maxItems 8
+     */
+    ordered_stops:
+      | []
+      | [
+          {
+            observation_id: string;
+            review_decision_id: string;
+            category: string;
+            street: string | null;
+            latitude: number;
+            longitude: number;
+            vertex_id: number;
+            network_latitude: number;
+            network_longitude: number;
+            connection_distance_m: number;
+            score: number;
+          }
+        ]
+      | [
+          {
+            observation_id: string;
+            review_decision_id: string;
+            category: string;
+            street: string | null;
+            latitude: number;
+            longitude: number;
+            vertex_id: number;
+            network_latitude: number;
+            network_longitude: number;
+            connection_distance_m: number;
+            score: number;
+          },
+          {
+            observation_id: string;
+            review_decision_id: string;
+            category: string;
+            street: string | null;
+            latitude: number;
+            longitude: number;
+            vertex_id: number;
+            network_latitude: number;
+            network_longitude: number;
+            connection_distance_m: number;
+            score: number;
+          }
+        ]
+      | [
+          {
+            observation_id: string;
+            review_decision_id: string;
+            category: string;
+            street: string | null;
+            latitude: number;
+            longitude: number;
+            vertex_id: number;
+            network_latitude: number;
+            network_longitude: number;
+            connection_distance_m: number;
+            score: number;
+          },
+          {
+            observation_id: string;
+            review_decision_id: string;
+            category: string;
+            street: string | null;
+            latitude: number;
+            longitude: number;
+            vertex_id: number;
+            network_latitude: number;
+            network_longitude: number;
+            connection_distance_m: number;
+            score: number;
+          },
+          {
+            observation_id: string;
+            review_decision_id: string;
+            category: string;
+            street: string | null;
+            latitude: number;
+            longitude: number;
+            vertex_id: number;
+            network_latitude: number;
+            network_longitude: number;
+            connection_distance_m: number;
+            score: number;
+          }
+        ]
+      | [
+          {
+            observation_id: string;
+            review_decision_id: string;
+            category: string;
+            street: string | null;
+            latitude: number;
+            longitude: number;
+            vertex_id: number;
+            network_latitude: number;
+            network_longitude: number;
+            connection_distance_m: number;
+            score: number;
+          },
+          {
+            observation_id: string;
+            review_decision_id: string;
+            category: string;
+            street: string | null;
+            latitude: number;
+            longitude: number;
+            vertex_id: number;
+            network_latitude: number;
+            network_longitude: number;
+            connection_distance_m: number;
+            score: number;
+          },
+          {
+            observation_id: string;
+            review_decision_id: string;
+            category: string;
+            street: string | null;
+            latitude: number;
+            longitude: number;
+            vertex_id: number;
+            network_latitude: number;
+            network_longitude: number;
+            connection_distance_m: number;
+            score: number;
+          },
+          {
+            observation_id: string;
+            review_decision_id: string;
+            category: string;
+            street: string | null;
+            latitude: number;
+            longitude: number;
+            vertex_id: number;
+            network_latitude: number;
+            network_longitude: number;
+            connection_distance_m: number;
+            score: number;
+          }
+        ]
+      | [
+          {
+            observation_id: string;
+            review_decision_id: string;
+            category: string;
+            street: string | null;
+            latitude: number;
+            longitude: number;
+            vertex_id: number;
+            network_latitude: number;
+            network_longitude: number;
+            connection_distance_m: number;
+            score: number;
+          },
+          {
+            observation_id: string;
+            review_decision_id: string;
+            category: string;
+            street: string | null;
+            latitude: number;
+            longitude: number;
+            vertex_id: number;
+            network_latitude: number;
+            network_longitude: number;
+            connection_distance_m: number;
+            score: number;
+          },
+          {
+            observation_id: string;
+            review_decision_id: string;
+            category: string;
+            street: string | null;
+            latitude: number;
+            longitude: number;
+            vertex_id: number;
+            network_latitude: number;
+            network_longitude: number;
+            connection_distance_m: number;
+            score: number;
+          },
+          {
+            observation_id: string;
+            review_decision_id: string;
+            category: string;
+            street: string | null;
+            latitude: number;
+            longitude: number;
+            vertex_id: number;
+            network_latitude: number;
+            network_longitude: number;
+            connection_distance_m: number;
+            score: number;
+          },
+          {
+            observation_id: string;
+            review_decision_id: string;
+            category: string;
+            street: string | null;
+            latitude: number;
+            longitude: number;
+            vertex_id: number;
+            network_latitude: number;
+            network_longitude: number;
+            connection_distance_m: number;
+            score: number;
+          }
+        ]
+      | [
+          {
+            observation_id: string;
+            review_decision_id: string;
+            category: string;
+            street: string | null;
+            latitude: number;
+            longitude: number;
+            vertex_id: number;
+            network_latitude: number;
+            network_longitude: number;
+            connection_distance_m: number;
+            score: number;
+          },
+          {
+            observation_id: string;
+            review_decision_id: string;
+            category: string;
+            street: string | null;
+            latitude: number;
+            longitude: number;
+            vertex_id: number;
+            network_latitude: number;
+            network_longitude: number;
+            connection_distance_m: number;
+            score: number;
+          },
+          {
+            observation_id: string;
+            review_decision_id: string;
+            category: string;
+            street: string | null;
+            latitude: number;
+            longitude: number;
+            vertex_id: number;
+            network_latitude: number;
+            network_longitude: number;
+            connection_distance_m: number;
+            score: number;
+          },
+          {
+            observation_id: string;
+            review_decision_id: string;
+            category: string;
+            street: string | null;
+            latitude: number;
+            longitude: number;
+            vertex_id: number;
+            network_latitude: number;
+            network_longitude: number;
+            connection_distance_m: number;
+            score: number;
+          },
+          {
+            observation_id: string;
+            review_decision_id: string;
+            category: string;
+            street: string | null;
+            latitude: number;
+            longitude: number;
+            vertex_id: number;
+            network_latitude: number;
+            network_longitude: number;
+            connection_distance_m: number;
+            score: number;
+          },
+          {
+            observation_id: string;
+            review_decision_id: string;
+            category: string;
+            street: string | null;
+            latitude: number;
+            longitude: number;
+            vertex_id: number;
+            network_latitude: number;
+            network_longitude: number;
+            connection_distance_m: number;
+            score: number;
+          }
+        ]
+      | [
+          {
+            observation_id: string;
+            review_decision_id: string;
+            category: string;
+            street: string | null;
+            latitude: number;
+            longitude: number;
+            vertex_id: number;
+            network_latitude: number;
+            network_longitude: number;
+            connection_distance_m: number;
+            score: number;
+          },
+          {
+            observation_id: string;
+            review_decision_id: string;
+            category: string;
+            street: string | null;
+            latitude: number;
+            longitude: number;
+            vertex_id: number;
+            network_latitude: number;
+            network_longitude: number;
+            connection_distance_m: number;
+            score: number;
+          },
+          {
+            observation_id: string;
+            review_decision_id: string;
+            category: string;
+            street: string | null;
+            latitude: number;
+            longitude: number;
+            vertex_id: number;
+            network_latitude: number;
+            network_longitude: number;
+            connection_distance_m: number;
+            score: number;
+          },
+          {
+            observation_id: string;
+            review_decision_id: string;
+            category: string;
+            street: string | null;
+            latitude: number;
+            longitude: number;
+            vertex_id: number;
+            network_latitude: number;
+            network_longitude: number;
+            connection_distance_m: number;
+            score: number;
+          },
+          {
+            observation_id: string;
+            review_decision_id: string;
+            category: string;
+            street: string | null;
+            latitude: number;
+            longitude: number;
+            vertex_id: number;
+            network_latitude: number;
+            network_longitude: number;
+            connection_distance_m: number;
+            score: number;
+          },
+          {
+            observation_id: string;
+            review_decision_id: string;
+            category: string;
+            street: string | null;
+            latitude: number;
+            longitude: number;
+            vertex_id: number;
+            network_latitude: number;
+            network_longitude: number;
+            connection_distance_m: number;
+            score: number;
+          },
+          {
+            observation_id: string;
+            review_decision_id: string;
+            category: string;
+            street: string | null;
+            latitude: number;
+            longitude: number;
+            vertex_id: number;
+            network_latitude: number;
+            network_longitude: number;
+            connection_distance_m: number;
+            score: number;
+          }
+        ]
+      | [
+          {
+            observation_id: string;
+            review_decision_id: string;
+            category: string;
+            street: string | null;
+            latitude: number;
+            longitude: number;
+            vertex_id: number;
+            network_latitude: number;
+            network_longitude: number;
+            connection_distance_m: number;
+            score: number;
+          },
+          {
+            observation_id: string;
+            review_decision_id: string;
+            category: string;
+            street: string | null;
+            latitude: number;
+            longitude: number;
+            vertex_id: number;
+            network_latitude: number;
+            network_longitude: number;
+            connection_distance_m: number;
+            score: number;
+          },
+          {
+            observation_id: string;
+            review_decision_id: string;
+            category: string;
+            street: string | null;
+            latitude: number;
+            longitude: number;
+            vertex_id: number;
+            network_latitude: number;
+            network_longitude: number;
+            connection_distance_m: number;
+            score: number;
+          },
+          {
+            observation_id: string;
+            review_decision_id: string;
+            category: string;
+            street: string | null;
+            latitude: number;
+            longitude: number;
+            vertex_id: number;
+            network_latitude: number;
+            network_longitude: number;
+            connection_distance_m: number;
+            score: number;
+          },
+          {
+            observation_id: string;
+            review_decision_id: string;
+            category: string;
+            street: string | null;
+            latitude: number;
+            longitude: number;
+            vertex_id: number;
+            network_latitude: number;
+            network_longitude: number;
+            connection_distance_m: number;
+            score: number;
+          },
+          {
+            observation_id: string;
+            review_decision_id: string;
+            category: string;
+            street: string | null;
+            latitude: number;
+            longitude: number;
+            vertex_id: number;
+            network_latitude: number;
+            network_longitude: number;
+            connection_distance_m: number;
+            score: number;
+          },
+          {
+            observation_id: string;
+            review_decision_id: string;
+            category: string;
+            street: string | null;
+            latitude: number;
+            longitude: number;
+            vertex_id: number;
+            network_latitude: number;
+            network_longitude: number;
+            connection_distance_m: number;
+            score: number;
+          },
+          {
+            observation_id: string;
+            review_decision_id: string;
+            category: string;
+            street: string | null;
+            latitude: number;
+            longitude: number;
+            vertex_id: number;
+            network_latitude: number;
+            network_longitude: number;
+            connection_distance_m: number;
+            score: number;
+          }
+        ];
+    /**
+     * @maxItems 8
+     */
+    legs:
+      | []
+      | [
+          {
+            from_observation_id: string;
+            to_observation_id: string;
+            distance_m: number;
+          }
+        ]
+      | [
+          {
+            from_observation_id: string;
+            to_observation_id: string;
+            distance_m: number;
+          },
+          {
+            from_observation_id: string;
+            to_observation_id: string;
+            distance_m: number;
+          }
+        ]
+      | [
+          {
+            from_observation_id: string;
+            to_observation_id: string;
+            distance_m: number;
+          },
+          {
+            from_observation_id: string;
+            to_observation_id: string;
+            distance_m: number;
+          },
+          {
+            from_observation_id: string;
+            to_observation_id: string;
+            distance_m: number;
+          }
+        ]
+      | [
+          {
+            from_observation_id: string;
+            to_observation_id: string;
+            distance_m: number;
+          },
+          {
+            from_observation_id: string;
+            to_observation_id: string;
+            distance_m: number;
+          },
+          {
+            from_observation_id: string;
+            to_observation_id: string;
+            distance_m: number;
+          },
+          {
+            from_observation_id: string;
+            to_observation_id: string;
+            distance_m: number;
+          }
+        ]
+      | [
+          {
+            from_observation_id: string;
+            to_observation_id: string;
+            distance_m: number;
+          },
+          {
+            from_observation_id: string;
+            to_observation_id: string;
+            distance_m: number;
+          },
+          {
+            from_observation_id: string;
+            to_observation_id: string;
+            distance_m: number;
+          },
+          {
+            from_observation_id: string;
+            to_observation_id: string;
+            distance_m: number;
+          },
+          {
+            from_observation_id: string;
+            to_observation_id: string;
+            distance_m: number;
+          }
+        ]
+      | [
+          {
+            from_observation_id: string;
+            to_observation_id: string;
+            distance_m: number;
+          },
+          {
+            from_observation_id: string;
+            to_observation_id: string;
+            distance_m: number;
+          },
+          {
+            from_observation_id: string;
+            to_observation_id: string;
+            distance_m: number;
+          },
+          {
+            from_observation_id: string;
+            to_observation_id: string;
+            distance_m: number;
+          },
+          {
+            from_observation_id: string;
+            to_observation_id: string;
+            distance_m: number;
+          },
+          {
+            from_observation_id: string;
+            to_observation_id: string;
+            distance_m: number;
+          }
+        ]
+      | [
+          {
+            from_observation_id: string;
+            to_observation_id: string;
+            distance_m: number;
+          },
+          {
+            from_observation_id: string;
+            to_observation_id: string;
+            distance_m: number;
+          },
+          {
+            from_observation_id: string;
+            to_observation_id: string;
+            distance_m: number;
+          },
+          {
+            from_observation_id: string;
+            to_observation_id: string;
+            distance_m: number;
+          },
+          {
+            from_observation_id: string;
+            to_observation_id: string;
+            distance_m: number;
+          },
+          {
+            from_observation_id: string;
+            to_observation_id: string;
+            distance_m: number;
+          },
+          {
+            from_observation_id: string;
+            to_observation_id: string;
+            distance_m: number;
+          }
+        ]
+      | [
+          {
+            from_observation_id: string;
+            to_observation_id: string;
+            distance_m: number;
+          },
+          {
+            from_observation_id: string;
+            to_observation_id: string;
+            distance_m: number;
+          },
+          {
+            from_observation_id: string;
+            to_observation_id: string;
+            distance_m: number;
+          },
+          {
+            from_observation_id: string;
+            to_observation_id: string;
+            distance_m: number;
+          },
+          {
+            from_observation_id: string;
+            to_observation_id: string;
+            distance_m: number;
+          },
+          {
+            from_observation_id: string;
+            to_observation_id: string;
+            distance_m: number;
+          },
+          {
+            from_observation_id: string;
+            to_observation_id: string;
+            distance_m: number;
+          },
+          {
+            from_observation_id: string;
+            to_observation_id: string;
+            distance_m: number;
+          }
+        ];
+    excluded: {
+      observation_id: string;
+      reason: 'no_nearby_network' | 'no_permitted_tour';
+      distance_m: number | null;
+    }[];
+    total_distance_m: number | null;
+    connection_distance_m: number;
+    features: FeatureCollection;
+  };
+  citations: Citation[];
+  warnings: string[];
+  provenance: Provenance;
 }

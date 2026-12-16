@@ -30,6 +30,8 @@ def reviewer_test_settings(monkeypatch):
 
 def result_for(operation, arguments):
     """Minimal synthetic envelopes for testing dispatch/validation, not analysis."""
+    if operation=='plan_maintenance_tour':
+        return {'request_id':REQUEST_ID,'status':'no_path','data':{'objective':arguments['objective'],'mode':arguments['mode'],'return_to_start':arguments['return_to_start'],'algorithm':'exact-directed-held-karp','ordered_stops':[],'legs':[],'excluded':[],'total_distance_m':None,'connection_distance_m':0,'features':deepcopy(EMPTY_FEATURES)},'citations':[],'warnings':[],'provenance':deepcopy(PROVENANCE)}
     if operation == 'list_report_reviews':
         return {'request_id':REQUEST_ID,'reviewer_name':'TEST_ONLY_REVIEWER','reports':[],'has_more':False}
     if operation in {'get_report_review','decide_report_review'}:

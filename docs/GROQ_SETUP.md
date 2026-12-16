@@ -95,8 +95,9 @@ required. See [Groq structured-output documentation](https://console.groq.com/do
 The UI distinguishes these; `generation_model` is set only for a validated plan.
 Context answers remain uncached because review data can change.
 
-181 frontend tests, 155 normal Python tests (2 opt-in DB tests skipped) and 28 real
-HTTP/database integration checks passed. SDK transport tests cover valid/invalid
+184 frontend tests, 169 normal Python tests (2 opt-in DB tests skipped) and 28 earlier real
+HTTP/database integration checks passed; three additional tour integration checks
+passed on the new graph. SDK transport tests cover valid/invalid
 JSON and rate limits; other tests cover changed numbers/status, unknown claim IDs,
 omitted mandatory caveats, pending scoring, source-envelope preservation, secret
 redaction, follow-up expansion and scope reset. Build/schema/integrity checks and
@@ -105,3 +106,5 @@ browser check. Community raster tiles were blocked in automation.
 
 The live provider check passed; see [GROQ_LIVE_CHECK.md](GROQ_LIVE_CHECK.md).
 Docker and independent QGIS acceptance limits from the runbook remain unchanged.
+
+[Visual answer cards and follow-up actions](ASSISTANT_PRESENTATION.md) are now implemented.

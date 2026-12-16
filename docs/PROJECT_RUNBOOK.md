@@ -105,8 +105,8 @@ was verified. All embeddings are computed locally. The 0.30 similarity threshold
 is a prototype setting, not a calibrated accuracy claim; the English PCI probe
 scored below it. Negative-topic retrieval abstains.
 
-Default chat is an explicitly labelled local tool assistant. Groq credentials
-were unavailable, so live Groq generation has not been verified. To activate it,
+Default startup uses an explicitly labelled local tool assistant. Live grounded
+Groq plans were verified with private local credentials. To activate Groq,
 put `GROQ_API_KEY` and an available tool-capable `GROQ_MODEL` in an ignored local
 `.env`, then run:
 
@@ -115,8 +115,9 @@ put `GROQ_API_KEY` and an available tool-capable `GROQ_MODEL` in an ignored loca
 ```
 
 No key belongs in browser configuration, chat, source control or screenshots.
-Groq proposes read-only tools; local code validates scope and renders cited
-results. Unsupported results abstain. No free-form unsupported synthesis is used.
+Groq selects a bounded explanation plan for the already resolved map context;
+local code retains the numbers, sources and review state. Read-only MCP tool
+selection remains separate. Unsupported results abstain.
 
 ## Reproduce on another machine
 
@@ -130,6 +131,7 @@ from the data package as project instructions.
 python -m scripts.fetch_osm_snapshot --output-dir D:\Mirqab-data\osm-snapshot
 # Set MIRQAB_OWNER_DSN privately to the new cluster's localhost postgres DB.
 python -m scripts.prepare_completion --output D:\Mirqab-runtime --archive D:\Downloads\GeoFix_AI_Dataset_Package.zip --osm-directory D:\Mirqab-data\osm-snapshot
+python -m scripts.configure_maintenance_network --runtime D:\Mirqab-runtime
 python -m scripts.provision_embeddings --runtime D:\Mirqab-runtime
 python -m scripts.run_project --runtime D:\Mirqab-runtime
 ```
@@ -172,3 +174,12 @@ Groq credentials and the remaining synthesis step are described in
 
 Selected-map Groq explanation planning and follow-up questions are implemented.
 See [GROQ_SETUP.md](GROQ_SETUP.md) for configuration, grounded claims and live-check limits.
+
+## Approved-report tours and compact assistant answers
+
+See [maintenance tours](MAINTENANCE_TOURS.md) for selecting 2–8 approved reports,
+priority/distance objectives and graph/access limits. See
+[visual answers](ASSISTANT_PRESENTATION.md) for score cards and follow-up buttons.
+These tours use the separate OSM graph; the older two-vertex simulator remains
+available under project administration. They do not mix simulation factors into
+approved-report scores.

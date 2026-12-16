@@ -1101,6 +1101,95 @@
           }
         }
       }
+    },
+    "/v1/maintenance/tour": {
+      "post": {
+        "operationId": "plan_maintenance_tour",
+        "summary": "plan_maintenance_tour",
+        "x-implementation-status": "requires-configured-services",
+        "responses": {
+          "200": {
+            "description": "Success when configured services and evidence are ready",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TourResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed JSON",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Reviewer authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "A different final decision exists",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid arguments",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Feature unimplemented",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "PLANNED dependency/data not ready",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TourInput"
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -2199,6 +2288,109 @@
                   ],
                   "additionalProperties": false
                 }
+              },
+              "presentation": {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "priority",
+                      "status",
+                      "scope",
+                      "identity"
+                    ]
+                  },
+                  "summary": {
+                    "type": "string"
+                  },
+                  "status_label": {
+                    "type": "string"
+                  },
+                  "status_kind": {
+                    "enum": [
+                      "pending",
+                      "reviewed",
+                      "simulation",
+                      "scope"
+                    ]
+                  },
+                  "metrics": {
+                    "type": "array",
+                    "maxItems": 4,
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "label": {
+                          "type": "string"
+                        },
+                        "value": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "label",
+                        "value"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "factors": {
+                    "type": "array",
+                    "maxItems": 3,
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "label": {
+                          "type": "string"
+                        },
+                        "value": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 1
+                        },
+                        "weight": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 1
+                        },
+                        "contribution": {
+                          "type": "number",
+                          "minimum": 0
+                        }
+                      },
+                      "required": [
+                        "label",
+                        "value",
+                        "weight",
+                        "contribution"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "caveat": {
+                    "type": "string"
+                  },
+                  "suggested_questions": {
+                    "type": "array",
+                    "maxItems": 3,
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 500
+                    }
+                  }
+                },
+                "required": [
+                  "kind",
+                  "summary",
+                  "status_label",
+                  "status_kind",
+                  "metrics",
+                  "factors",
+                  "caveat",
+                  "suggested_questions"
+                ],
+                "additionalProperties": false
               }
             },
             "required": [
@@ -3309,6 +3501,272 @@
           "report",
           "duplicate_candidates",
           "bounds"
+        ],
+        "additionalProperties": false
+      },
+      "TourInput": {
+        "type": "object",
+        "properties": {
+          "dataset_version": {
+            "type": "string"
+          },
+          "aoi_id": {
+            "type": "string"
+          },
+          "network_version": {
+            "type": "string"
+          },
+          "observation_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "minItems": 2,
+            "maxItems": 8,
+            "uniqueItems": true
+          },
+          "start_observation_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "objective": {
+            "enum": [
+              "priority",
+              "distance"
+            ]
+          },
+          "mode": {
+            "enum": [
+              "pedestrian",
+              "vehicle"
+            ]
+          },
+          "return_to_start": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "dataset_version",
+          "aoi_id",
+          "network_version",
+          "observation_ids",
+          "start_observation_id",
+          "objective",
+          "mode",
+          "return_to_start"
+        ],
+        "additionalProperties": false
+      },
+      "TourResult": {
+        "type": "object",
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "enum": [
+              "completed",
+              "no_path"
+            ]
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "objective": {
+                "enum": [
+                  "priority",
+                  "distance"
+                ]
+              },
+              "mode": {
+                "enum": [
+                  "pedestrian",
+                  "vehicle"
+                ]
+              },
+              "return_to_start": {
+                "type": "boolean"
+              },
+              "algorithm": {
+                "enum": [
+                  "fixed-priority-order",
+                  "exact-directed-held-karp"
+                ]
+              },
+              "ordered_stops": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "observation_id": {
+                      "type": "string"
+                    },
+                    "review_decision_id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "category": {
+                      "type": "string"
+                    },
+                    "street": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "latitude": {
+                      "type": "number"
+                    },
+                    "longitude": {
+                      "type": "number"
+                    },
+                    "vertex_id": {
+                      "type": "integer"
+                    },
+                    "network_latitude": {
+                      "type": "number"
+                    },
+                    "network_longitude": {
+                      "type": "number"
+                    },
+                    "connection_distance_m": {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "score": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    }
+                  },
+                  "required": [
+                    "observation_id",
+                    "review_decision_id",
+                    "category",
+                    "street",
+                    "latitude",
+                    "longitude",
+                    "vertex_id",
+                    "network_latitude",
+                    "network_longitude",
+                    "connection_distance_m",
+                    "score"
+                  ],
+                  "additionalProperties": false
+                },
+                "maxItems": 8
+              },
+              "legs": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "from_observation_id": {
+                      "type": "string"
+                    },
+                    "to_observation_id": {
+                      "type": "string"
+                    },
+                    "distance_m": {
+                      "type": "number",
+                      "minimum": 0
+                    }
+                  },
+                  "required": [
+                    "from_observation_id",
+                    "to_observation_id",
+                    "distance_m"
+                  ],
+                  "additionalProperties": false
+                },
+                "maxItems": 8
+              },
+              "excluded": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "observation_id": {
+                      "type": "string"
+                    },
+                    "reason": {
+                      "enum": [
+                        "no_nearby_network",
+                        "no_permitted_tour"
+                      ]
+                    },
+                    "distance_m": {
+                      "type": [
+                        "number",
+                        "null"
+                      ],
+                      "minimum": 0
+                    }
+                  },
+                  "required": [
+                    "observation_id",
+                    "reason",
+                    "distance_m"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "total_distance_m": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0
+              },
+              "connection_distance_m": {
+                "type": "number",
+                "minimum": 0
+              },
+              "features": {
+                "$ref": "#/components/schemas/FeatureCollection"
+              }
+            },
+            "required": [
+              "objective",
+              "mode",
+              "return_to_start",
+              "algorithm",
+              "ordered_stops",
+              "legs",
+              "excluded",
+              "total_distance_m",
+              "connection_distance_m",
+              "features"
+            ],
+            "additionalProperties": false
+          },
+          "citations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Citation"
+            }
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "provenance": {
+            "$ref": "#/components/schemas/Provenance"
+          }
+        },
+        "required": [
+          "request_id",
+          "status",
+          "data",
+          "citations",
+          "warnings",
+          "provenance"
         ],
         "additionalProperties": false
       }

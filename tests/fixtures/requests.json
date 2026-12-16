@@ -106,5 +106,18 @@
     "condition": null,
     "exposure": null,
     "accessibility": null
+  },
+  "plan_maintenance_tour": {
+    "dataset_version": "TEST_OSM",
+    "aoi_id": "TEST_AREA",
+    "network_version": "TEST_NETWORK",
+    "observation_ids": [
+      "TEST_A",
+      "TEST_B"
+    ],
+    "start_observation_id": "TEST_A",
+    "objective": "distance",
+    "mode": "pedestrian",
+    "return_to_start": false
   }
 }

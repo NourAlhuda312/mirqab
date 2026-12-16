@@ -94,5 +94,13 @@
     "input": "ReviewDecisionInput",
     "output": "ReviewResult",
     "mcp": null
+  },
+  {
+    "id": "plan_maintenance_tour",
+    "method": "POST",
+    "path": "/v1/maintenance/tour",
+    "input": "TourInput",
+    "output": "TourResult",
+    "mcp": null
   }
 ]

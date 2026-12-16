@@ -9,6 +9,20 @@ from psycopg.conninfo import conninfo_to_dict
 import uvicorn
 
 
+
+def configure_reviewer_environment(runtime):
+    token=os.getenv('MIRQAB_REVIEW_TOKEN','').strip()
+    name=os.getenv('MIRQAB_REVIEWER_NAME','').strip()
+    if bool(token)!=bool(name):
+        raise ValueError('Configure reviewer token and name together')
+    review_file=runtime/'reviewer.private.json'
+    if not token and review_file.exists():
+        review=json.loads(review_file.read_text(encoding='utf-8'))
+        if len(review['token'])<32 or not review['reviewer_name'].strip():
+            raise ValueError('Invalid local reviewer configuration')
+        os.environ.update(MIRQAB_REVIEW_TOKEN=review['token'],MIRQAB_REVIEWER_NAME=review['reviewer_name'])
+
+
 def main():
     parser=argparse.ArgumentParser()
     parser.add_argument('--runtime',type=Path,required=True)
@@ -52,11 +66,7 @@ def main():
               'API_ORIGIN':options.ui_origin,'MIRQAB_CHAT_MODE':options.chat_mode,'MIRQAB_RAG_MODE':state['rag_mode'],
               'MIRQAB_CORPUS':state['corpus_version'],'MIRQAB_CORPUS_DATASET':state['corpus_dataset'],
               'MIRQAB_NETWORK':state['network_version']}
-    review_file=options.runtime/'reviewer.private.json'
-    if review_file.exists():
-        review=json.loads(review_file.read_text(encoding='utf-8'))
-        os.environ.setdefault('MIRQAB_REVIEW_TOKEN',review['token'])
-        os.environ.setdefault('MIRQAB_REVIEWER_NAME',review['reviewer_name'])
+    configure_reviewer_environment(options.runtime)
     os.environ.update(settings)
     if state.get('embedding_model'):
         os.environ.update(EMBEDDING_MODEL=state['embedding_model'],EMBEDDING_REVISION=state['embedding_revision'],
