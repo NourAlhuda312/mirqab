@@ -48,6 +48,17 @@ it('shows actual service failure and supports retry without preview fallback', a
   await screen.findByText('No records were returned for this selection.'); expect(fetchImpl).toHaveBeenCalledTimes(2);
 });
 
+it('displays the domain partial-result warning even when no cursor is available', async () => {
+  const result = mapResult();
+  const warning = 'Partial search result: additional matching assets were omitted by the limit. Loading further pages is not available yet.';
+  result.data.next_cursor = null; result.warnings = [warning];
+  view(vi.fn<typeof fetch>().mockResolvedValue(reply(result)));
+  await userEvent.click(screen.getByRole('button', { name: 'Load mapped records' }));
+  await screen.findByText(warning);
+  expect(screen.getByTestId('geometry-layer')).toBeTruthy();
+  expect(screen.getByRole('heading', { name: 'Source warnings' })).toBeTruthy();
+});
+
 it('displays unlocated-only results without calling them an empty corridor', async () => {
   view(vi.fn<typeof fetch>().mockResolvedValue(reply(mapResult([feature('TEST_ONLY_NULL', null)]))));
   await userEvent.click(screen.getByRole('button', { name: 'Load mapped records' }));
