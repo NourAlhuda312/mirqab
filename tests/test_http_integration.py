@@ -23,8 +23,21 @@ EMPTY_FEATURES = {'type': 'FeatureCollection', 'features': []}
 POST_OPERATIONS = [op for op in OPERATIONS if op['input']]
 
 
+@pytest.fixture(autouse=True)
+def reviewer_test_settings(monkeypatch):
+    monkeypatch.setenv('MIRQAB_REVIEW_TOKEN','TEST_ONLY_REVIEW_TOKEN_0000000000000000')
+    monkeypatch.setenv('MIRQAB_REVIEWER_NAME','TEST_ONLY_REVIEWER')
+
 def result_for(operation, arguments):
     """Minimal synthetic envelopes for testing dispatch/validation, not analysis."""
+    if operation=='plan_maintenance_tour':
+        return {'request_id':REQUEST_ID,'status':'no_path','data':{'objective':arguments['objective'],'mode':arguments['mode'],'return_to_start':arguments['return_to_start'],'algorithm':'exact-directed-held-karp','ordered_stops':[],'legs':[],'excluded':[],'total_distance_m':None,'connection_distance_m':0,'features':deepcopy(EMPTY_FEATURES)},'citations':[],'warnings':[],'provenance':deepcopy(PROVENANCE)}
+    if operation == 'list_report_reviews':
+        return {'request_id':REQUEST_ID,'reviewer_name':'TEST_ONLY_REVIEWER','reports':[],'has_more':False}
+    if operation in {'get_report_review','decide_report_review'}:
+        value={'request_id':REQUEST_ID,'reviewer_name':'TEST_ONLY_REVIEWER','report':{'observation_id':'TEST_REVIEW_REPORT','source_id':'FIELD-NOTES','category':'Other','street':None,'latitude':None,'longitude':None,'description':None,'landmark':None,'source_locator':None,'submitted_at':'2026-12-16T00:00:00Z','state':'pending_review','review':None}}
+        if operation=='get_report_review':value.update(duplicate_candidates=[],bounds=None)
+        return value
     if operation == 'list_datasets':
         return {'request_id': REQUEST_ID, 'datasets': [{
             'dataset_id': 'TEST_ONLY_DATASET', 'version': 'TEST_ONLY_V1',
@@ -32,6 +45,9 @@ def result_for(operation, arguments):
         }]}
     if operation == 'create_observation':
         return {'request_id': REQUEST_ID, 'observation_id': arguments['observation_id'], 'state': 'pending_review'}
+    if operation == 'describe_workspace':
+        return {'request_id':REQUEST_ID,'dataset_id':'TEST_ONLY_DATASET','dataset_version':arguments['dataset_version'],
+                'areas':[],'networks':[],'observations':[],'counts':dict(assets=0,observations=0,pending=0,historical_assessments=0),'warnings':[]}
     if operation in {'search_assets', 'find_nearby_issues'}:
         data = {'features': deepcopy(EMPTY_FEATURES), 'unlocated_record_ids': ['TEST_ONLY_UNLOCATED'], 'next_cursor': None}
     elif operation == 'rank_maintenance':
@@ -63,7 +79,7 @@ class RecordingServices:
 
 def send(client, operation, payload=None):
     arguments = deepcopy(EXAMPLES[operation['id']]) if operation['input'] else None
-    return client.request(operation['method'], operation['path'], json=arguments if payload is None else payload)
+    return client.request(operation['method'], operation['path'], json=arguments if payload is None else payload,headers={'Authorization':'Bearer TEST_ONLY_REVIEW_TOKEN_0000000000000000'})
 
 
 def assert_error(response, status, code):

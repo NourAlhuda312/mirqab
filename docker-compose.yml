@@ -21,10 +21,24 @@ services:
     build:
       context: .
       dockerfile: backend/Dockerfile
+      args:
+        INSTALL_RAG: ${INSTALL_RAG:-0}
     environment:
       API_ORIGIN: ${API_ORIGIN:-http://localhost:5173}
       GROQ_API_KEY: ${GROQ_API_KEY:-}
       GROQ_MODEL: ${GROQ_MODEL:-}
+      MIRQAB_REVIEWER_NAME: ${MIRQAB_REVIEWER_NAME:-}
+      MIRQAB_REVIEW_TOKEN: ${MIRQAB_REVIEW_TOKEN:-}
+      MIRQAB_DSN: ${MIRQAB_DSN:-}
+      MIRQAB_CHAT_MODE: ${MIRQAB_CHAT_MODE:-local_tools}
+      MIRQAB_RAG_MODE: ${MIRQAB_RAG_MODE:-lexical}
+      MIRQAB_CORPUS: ${MIRQAB_CORPUS:-}
+      MIRQAB_CORPUS_DATASET: ${MIRQAB_CORPUS_DATASET:-}
+      MIRQAB_NETWORK: ${MIRQAB_NETWORK:-}
+      EMBEDDING_MODEL: ${EMBEDDING_MODEL:-}
+      EMBEDDING_REVISION: ${EMBEDDING_REVISION:-}
+      EMBEDDING_DIMENSIONS: ${EMBEDDING_DIMENSIONS:-}
+      MIRQAB_MIN_SIMILARITY: ${MIRQAB_MIN_SIMILARITY:-0.30}
     ports: ["127.0.0.1:8000:8000"]
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/healthz')"]
@@ -43,6 +57,17 @@ services:
     build:
       context: .
       dockerfile: backend/Dockerfile
+      args:
+        INSTALL_RAG: ${INSTALL_RAG:-0}
+    environment:
+      MIRQAB_DSN: ${MIRQAB_DSN:-}
+      MIRQAB_RAG_MODE: ${MIRQAB_RAG_MODE:-lexical}
+      MIRQAB_CORPUS: ${MIRQAB_CORPUS:-}
+      MIRQAB_CORPUS_DATASET: ${MIRQAB_CORPUS_DATASET:-}
+      EMBEDDING_MODEL: ${EMBEDDING_MODEL:-}
+      EMBEDDING_REVISION: ${EMBEDDING_REVISION:-}
+      EMBEDDING_DIMENSIONS: ${EMBEDDING_DIMENSIONS:-}
+      MIRQAB_MIN_SIMILARITY: ${MIRQAB_MIN_SIMILARITY:-0.30}
     command: ["python", "-m", "mcp_server.server"]
     stdin_open: true
     tty: false

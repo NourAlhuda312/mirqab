@@ -17,6 +17,7 @@ export function validateCatalog(value: DatasetCatalog): DatasetCatalog {
 
 export const evidenceLabel: Record<DatasetRecord['state'], string> = {
   not_acquired: 'Not acquired', provisional: 'Provisional', historical: 'Historical', verified_current: 'Verified current',
+  simulation: 'Simulation · no field survey',
 };
 
 /** Metadata alone cannot approve a spatial extent or create an analysis context. */

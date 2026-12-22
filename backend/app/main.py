@@ -13,6 +13,7 @@ from fastapi.responses import JSONResponse
 from fastapi.routing import APIRoute
 from jsonschema import ValidationError
 
+from backend.app.review_identity import REVIEW_OPERATIONS, authenticate, reviewer_identity
 from backend.app.dependencies import get_services
 from backend.app.errors import ERROR_POLICY, ServiceFailure
 from backend.app.services import MirqabServices
@@ -74,9 +75,12 @@ def operation_endpoint(operation):
                 validate(operation['input'], arguments)
             except ValidationError:
                 return error('INVALID_ARGUMENT', 'Arguments do not match the API schema.', request_id, 422)
+        identity_token=None
         try:
             if services is None:
                 raise NotImplementedError
+            if operation['id'] in REVIEW_OPERATIONS:
+                identity_token=reviewer_identity.set(authenticate(request.headers.get('authorization','')))
             # Cancellation is cooperative. It is not a guarantee of transaction rollback.
             async with asyncio.timeout(request.app.state.service_timeout_seconds):
                 result = await services.execute(operation['id'], arguments)
@@ -86,6 +90,8 @@ def operation_endpoint(operation):
             return JSONResponse(content=result)
         except Exception as exc:
             return failure_response(exc, request_id, operation['id'])
+        finally:
+            if identity_token is not None:reviewer_identity.reset(identity_token)
     return endpoint
 
 
@@ -104,7 +110,7 @@ def create_app(services: MirqabServices | None = None, *, service_timeout_second
     application = FastAPI(title='Mirqab - scaffold', version=API_VERSION)
     application.state.mirqab_services = services
     application.state.service_timeout_seconds = service_timeout_seconds
-    application.add_middleware(CORSMiddleware, allow_origins=[os.getenv('API_ORIGIN', 'http://localhost:5173')], allow_methods=['GET', 'POST'], allow_headers=['Content-Type'], allow_credentials=False)
+    application.add_middleware(CORSMiddleware, allow_origins=[os.getenv('API_ORIGIN', 'http://localhost:5173')], allow_methods=['GET', 'POST'], allow_headers=['Content-Type','Authorization'], allow_credentials=False)
 
     @application.get('/healthz')
     async def healthz():

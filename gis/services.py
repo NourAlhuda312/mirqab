@@ -34,7 +34,7 @@ def spatial(c, op, a, dataset):
         if a["method_version"] != "weighted-v1":
             raise DomainError("INVALID_ARGUMENT", "Unsupported method")
         rows = c.execute(
-            f"""select r.*, {source_fields},case when cohort='verified_current' then cohort else 'historical_documented_unmatched' end evidence_class,
+            f"""select r.*, {source_fields},case when cohort in ('verified_current','synthetic_test_only') then cohort else 'historical_documented_unmatched' end evidence_class,
         ST_AsGeoJSON(x.geom)::json geom from geofix.screening r join geofix.asset x using(dataset_id,asset_id)
         join geofix.study_area b on b.dataset_id=r.dataset_id join geofix.source_document s on s.source_id=r.source_id
         where r.dataset_id=%s and b.aoi_id=%s and cohort=%s and x.geometry_state='verified'
@@ -59,8 +59,9 @@ def spatial(c, op, a, dataset):
             rows = c.execute(
                 f"""select asset_id id,ST_AsGeoJSON(x.geom)::json geom,
             json_build_object('name',name_raw,'type',asset_type) props,{source_fields},
-            asset_id locator,'osm_mapped_attribute_not_field_verified' evidence_class
+            asset_id locator,case when d.state='simulation' then 'synthetic_test_only' else 'osm_mapped_attribute_not_field_verified' end evidence_class
             from geofix.asset x join geofix.study_area b using(dataset_id) join geofix.source_document s using(source_id)
+            join geofix.dataset d on d.dataset_id=x.dataset_id
             where x.dataset_id=%s and b.aoi_id=%s and x.geometry_state='verified'
             and ST_Intersects(b.geom,x.geom) order by asset_id limit %s""",
                 (*scope, a["limit"] + 1),
@@ -75,7 +76,7 @@ def spatial(c, op, a, dataset):
             anchor = c.execute(
                 """select observation_id from geofix.observation x join geofix.study_area b using(dataset_id)
             where x.dataset_id=%s and b.aoi_id=%s and x.observation_id=%s and x.georeference_status='verified'
-            and x.verification_status='verified_current' and ST_Covers(b.geom,x.geom)""",
+            and (x.verification_status='verified_current' or (x.verification_status='synthetic_test_only' and exists(select 1 from geofix.dataset d where d.dataset_id=x.dataset_id and d.state='simulation'))) and ST_Covers(b.geom,x.geom)""",
                 (*scope, a["observation_id"]),
             ).fetchone()
             if not anchor:
@@ -87,7 +88,7 @@ def spatial(c, op, a, dataset):
             from geofix.observation x join geofix.study_area b using(dataset_id)
             join geofix.observation p on p.dataset_id=x.dataset_id join geofix.source_document s on s.source_id=x.source_id
             where x.dataset_id=%s and b.aoi_id=%s and p.observation_id=%s and x.observation_id<>p.observation_id
-            and x.georeference_status='verified' and x.verification_status='verified_current'
+            and x.georeference_status='verified' and (x.verification_status='verified_current' or (x.verification_status='synthetic_test_only' and exists(select 1 from geofix.dataset d where d.dataset_id=x.dataset_id and d.state='simulation')))
             and ST_Covers(b.geom,x.geom) and ST_DWithin(x.geom::geography,p.geom::geography,%s)
             order by ST_Distance(x.geom::geography,p.geom::geography),x.observation_id limit 200""",
                 (*scope, a["observation_id"], a["radius_m"]),
