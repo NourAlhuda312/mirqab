@@ -31,9 +31,15 @@ def submit(c, a):
     if raw.get('entry_mode') == 'public_report':
         test_only = raw.get('test_only') is True
         expected_status = 'synthetic_test_only' if test_only else 'unreviewed_field_observation'
-        if a['dataset_id'] != 'field-notes' or a['verification_status'] != expected_status or a['latitude'] is None or a['longitude'] is None:
-            raise DomainError('INVALID_ARGUMENT','A public report needs a location and unreviewed field channel')
-        if not c.execute("""select 1 from geofix.study_area where dataset_id='osm'
+        if a['dataset_id'] != 'field-notes' or a['verification_status'] != expected_status or a['source_id'] != 'FIELD-NOTES':
+            raise DomainError('INVALID_ARGUMENT','Invalid public reporting channel')
+        if raw.get('location_method') == 'text':
+            location = [a.get('road_name_raw'), raw.get('nearby_landmark')]
+            if (a['latitude'] is not None or a['longitude'] is not None
+                    or not any(isinstance(v, str) and len(v.strip()) >= 3 for v in location)
+                    or not isinstance(raw.get('description'), str) or not raw['description'].strip()):
+                raise DomainError('INVALID_ARGUMENT','Describe the place and damage without a point')
+        elif a['latitude'] is None or a['longitude'] is None or not c.execute("""select 1 from geofix.study_area where dataset_id='osm'
           and state='reviewed' and ST_Covers(geom,ST_SetSRID(ST_Point(%s,%s),4326))""",
           (a['longitude'],a['latitude'])).fetchone():
             raise DomainError('INVALID_ARGUMENT','Report is outside the project area')

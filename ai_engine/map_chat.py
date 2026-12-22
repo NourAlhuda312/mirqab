@@ -105,6 +105,7 @@ def answer(rows, a):
                  f"Within the active map filters: {len(rows)} observations; {len(pending)} pending review and {len(reviewed)} approved and {len(rows)-len(pending)-len(reviewed)} simulated."))
     if priority and reviewed:
         text.append('أولويات البلاغات المعتمدة تُقارن مع بعضها؛ المحاكاة تبقى مجموعة منفصلة.' if ar else 'Approved reports are compared within their own cohort; simulations remain separate.')
+    item = None
     used = [selected] if selected else rows[:10]
     if priority and not (selected and selected in pending):
         item = next((i for i in ranked if selected and i['asset_id'] == selected['asset_id']), None) if selected else next(iter(ranked), None)
@@ -144,7 +145,9 @@ def answer(rows, a):
     return ('completed' if rows else 'insufficient_evidence', {
         'answer': '\n'.join(text),
         'features': collection(feature(r['id'], {'type':'Point','coordinates':[r['longitude'],r['latitude']]},
-                                       category=r['category'],state=r['evidence_class']) for r in used),
+                                       category=r['category'],state=r['evidence_class'],
+                                       **({'priority_rank':item['rank'],'priority_score':round(100*item['score'],1)}
+                                          if item and r['id']==record['id'] else {})) for r in used),
         'unlocated_record_ids': [],
         'tool_trace': [{'tool':'map_report_context','status':'completed' if rows else 'insufficient_evidence','duration_ms':0}],
     }, [citation(r) for r in used], warnings)

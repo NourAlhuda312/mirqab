@@ -10,8 +10,8 @@ from psycopg.types.json import Jsonb
 from scripts.intake import digest, intake, manifest, osm, raw, save
 
 
-def load(c):
-    tables = intake()
+def load(c, bundle=None):
+    tables = intake() if bundle is None else bundle["history"]
     records = (
         tables["historical_road_assessments"]
         + tables["historical_distress_observations"]
@@ -29,7 +29,7 @@ def load(c):
         ["3/10/2020", manifest["historical_2024_report_survey_period_raw"], None],
     ):
         files = [
-            p for p in raw.glob(source["id"] + "-*") if p.suffix in (".pdf", ".pptx")
+            p for p in (() if bundle else raw.glob(source["id"] + "-*")) if p.suffix in (".pdf", ".pptx")
         ]
         sha = digest(files[0].read_bytes()) if len(files) == 1 else None
         retrieved = (
@@ -64,7 +64,8 @@ def load(c):
                 Jsonb(metadata),
             ),
         )
-    save("research.json", register)
+    if bundle is None:
+        save("research.json", register)
     for n, r in enumerate(records):
         point = "issue_id" in r
         key = r.get("issue_id") or r["assessment_id"]
@@ -121,10 +122,18 @@ def load(c):
                     else None,
                 ),
             )
-    if not (raw / "map.json").exists():
+    if bundle is None and not (raw / "map.json").exists():
         return
-    features = osm()
-    sha = digest((raw / "map.json").read_bytes())
+    if bundle is None:
+        features = osm()
+        sha = digest((raw / "map.json").read_bytes())
+        url = (raw / "map.url").read_text().strip()
+        retrieved = datetime.fromtimestamp((raw / "map.json").stat().st_mtime, UTC)
+    else:
+        features = bundle["roads"]["features"]
+        info = bundle["osm"]
+        sha, url = info["sha256"], info["url"]
+        retrieved = datetime.fromisoformat(info["retrieved_at"])
     c.execute(
         "INSERT INTO geofix.dataset VALUES('osm',%s,'OpenStreetMap','provisional',%s,%s)",
         (sha, sha, len(features)),
@@ -132,9 +141,7 @@ def load(c):
     c.execute(
         """INSERT INTO geofix.source_document VALUES('OSM','OpenStreetMap contributors',%s,%s,'osm','ODbL 1.0',NULL,%s)""",
         (
-            (raw / "map.url").read_text().strip(),
-            sha,
-            datetime.fromtimestamp((raw / "map.json").stat().st_mtime, UTC),
+            url, sha, retrieved,
         ),
     )
     with c.cursor() as cur:

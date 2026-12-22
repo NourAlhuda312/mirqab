@@ -60,7 +60,7 @@ reload. There is no reopening/editing operation in this version.
   Exact authenticated retries return the same decision/time; different final
   decisions return HTTP 409. The runtime role has SELECT/INSERT on decisions,
   without UPDATE/DELETE. Database owners can administer/clean their test fixtures.
-- Approved reports appear green on the public map. Pending reports stay dashed;
+- Approved reports show a check mark on the public map. Pending reports stay dashed;
   rejected reports leave the public map and remain in the reviewer queue/history.
   Database status overrides an old optimistic pending marker. A successful review
   refreshes the public map data without needing a full page reload.

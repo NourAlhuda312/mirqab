@@ -34,3 +34,7 @@ rag/corpus/*
 qgis/*.qgz
 qgis/*.gpkg
 qgis/*.qgd
+
+.mirqab/
+*.private.json
+*.dump

@@ -9,3 +9,7 @@ data/processed
 data/field_survey
 data/historical
 rag/corpus
+
+.mirqab/
+*.private.json
+*.dump

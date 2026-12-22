@@ -3,9 +3,9 @@ import type { CSSProperties } from 'react';
 import { Brand, LanguageToggle, useLocale } from '../i18n';
 
 const steps = [
-  { number: '01', label: 'Observe', title: 'Every street leaves a trace.', body: 'A crack, a worn surface, a difficult crossing. Begin with an observation and its source.', tag: 'Field observation', color: '#d6a777', x: 31, y: 61 },
-  { number: '02', label: 'Understand', title: 'Put the observation in context.', body: 'Read the road, the evidence and the date together. Historical records keep their own place in time.', tag: 'Spatial context', color: '#a5bea5', x: 55, y: 43 },
-  { number: '03', label: 'Prioritize', title: 'Make the next step clearer.', body: 'Compare what needs attention, inspect the evidence and prepare a maintenance decision for review.', tag: 'Maintenance review', color: '#d7c988', x: 76, y: 28 },
+  { number: '01', label: 'Observe', title: 'Every street leaves a trace.', body: 'A crack, a worn surface, a difficult crossing. Begin with an observation and its source.', tag: 'Field observation', color: 'var(--color-priority)', x: 31, y: 61 },
+  { number: '02', label: 'Understand', title: 'Put the observation in context.', body: 'Read the road, the evidence and the date together. Historical records keep their own place in time.', tag: 'Spatial context', color: 'var(--color-distance)', x: 55, y: 43 },
+  { number: '03', label: 'Prioritize', title: 'Make the next step clearer.', body: 'Compare what needs attention, inspect the evidence and prepare a maintenance decision for review.', tag: 'Maintenance review', color: '#BBB2FF', x: 76, y: 28 },
 ];
 
 function Arrow() { return <svg aria-hidden="true" className="direction-arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M4 12h16m-6-6 6 6-6 6"/></svg>; }
@@ -20,7 +20,7 @@ export function LandingPage({ onEnter, onAsk }: { onEnter: () => void; onAsk: ()
   const active = steps[step];
   return <div className="landing-shell">
     <header className="landing-header">
-      <a href="#" className="text-forest" aria-label={t('Mirqab home')}><Brand/></a>
+      <a href="#" className="text-mist" aria-label={t('Mirqab home')}><Brand/></a>
       <a className="landing-nav-link" href="#explore">{t('Explore the idea')} <span aria-hidden="true">↙</span></a>
       <div className="flex items-center gap-2 sm:gap-5"><LanguageToggle/><button className="landing-header-cta" onClick={onEnter}>{t('Open workspace')} <Arrow/></button></div>
     </header>
@@ -37,13 +37,13 @@ export function LandingPage({ onEnter, onAsk }: { onEnter: () => void; onAsk: ()
           <div className="scene-topline"><span className="scene-live"><i/> {t('Explore the layers')}</span><span className="scene-number" aria-hidden="true">{active.number} / 03</span></div>
           <div className="scene-map" style={{ '--reveal': `${reveal}%` } as CSSProperties}>
             <svg aria-hidden="true" className="scene-svg" viewBox="0 0 700 570" fill="none">
-              <defs><pattern id="scene-grid" width="42" height="42" patternUnits="userSpaceOnUse"><path d="M42 0H0V42" stroke="#9ab29c" strokeOpacity=".12"/></pattern><linearGradient id="scene-road" x1="90" y1="440" x2="600" y2="150" gradientUnits="userSpaceOnUse"><stop stopColor="#c7ba8e"/><stop offset="1" stopColor="#ece4c9"/></linearGradient></defs>
+              <defs><pattern id="scene-grid" width="42" height="42" patternUnits="userSpaceOnUse"><path d="M42 0H0V42" stroke="#A49CEA" strokeOpacity=".12"/></pattern><linearGradient id="scene-road" x1="90" y1="440" x2="600" y2="150" gradientUnits="userSpaceOnUse"><stop stopColor="#7061DE"/><stop offset="1" stopColor="#D6D3FF"/></linearGradient></defs>
               <rect width="700" height="570" fill="url(#scene-grid)"/>
-              <g stroke="#799a7b" strokeWidth="1" opacity=".23">{Array.from({ length: 12 }, (_, i) => <path key={i} d={`M${-80+i*9} 0C${90+i*14} ${75+i*8} ${-60+i*12} 200 ${100+i*14} 270S${450+i*5} 230 ${460+i*15} 570`}/>)}</g>
-              <g fill="#66876c" fillOpacity=".20" stroke="#b4c5a7" strokeOpacity=".14">{Array.from({ length: 45 }, (_, i) => { const x=80+(i%9)*62,y=100+Math.floor(i/9)*80;return <rect key={i} x={x} y={y} width={25+i%3*8} height={25+i%4*5} rx="3" transform={`rotate(-23 ${x} ${y})`}/>; })}</g>
-              <g className={roads ? 'scene-layer' : 'scene-layer is-hidden'}><path d="M-30 482C139 465 104 338 289 307S424 209 730 146" stroke="#142c25" strokeWidth="40"/><path d="M-30 482C139 465 104 338 289 307S424 209 730 146" stroke="url(#scene-road)" strokeWidth="27"/><path d="M-30 482C139 465 104 338 289 307S424 209 730 146" stroke="#4b5e49" strokeWidth="1" strokeDasharray="7 10"/><path d="M179 0C200 146 242 192 289 307S382 428 395 600" stroke="#142c25" strokeWidth="27"/><path d="M179 0C200 146 242 192 289 307S382 428 395 600" stroke="#81927a" strokeWidth="16"/></g>
-              <g className={sidewalks ? 'scene-layer' : 'scene-layer is-hidden'} stroke="#d5a978" strokeWidth="3" strokeDasharray="2 8" strokeLinecap="round"><path d="M-30 506C152 489 125 359 293 329S442 232 730 170"/><path d="M155 0C176 145 223 206 267 312S360 433 371 600"/></g>
-              <g className={evidence ? 'scene-layer' : 'scene-layer is-hidden'}><circle cx="217" cy="350" r="28" stroke="#dcad7a" strokeDasharray="3 5"/><circle cx="217" cy="350" r="8" fill="#dcad7a"/><circle cx="386" cy="246" r="22" stroke="#a5bea5"/><circle cx="386" cy="246" r="6" fill="#a5bea5"/><circle cx="532" cy="160" r="22" stroke="#d7c988"/><circle cx="532" cy="160" r="6" fill="#d7c988"/></g>
+              <g stroke="#9690DF" strokeWidth="1" opacity=".23">{Array.from({ length: 12 }, (_, i) => <path key={i} d={`M${-80+i*9} 0C${90+i*14} ${75+i*8} ${-60+i*12} 200 ${100+i*14} 270S${450+i*5} 230 ${460+i*15} 570`}/>)}</g>
+              <g fill="#9082DD" fillOpacity=".20" stroke="#AAA1EA" strokeOpacity=".14">{Array.from({ length: 45 }, (_, i) => { const x=80+(i%9)*62,y=100+Math.floor(i/9)*80;return <rect key={i} x={x} y={y} width={25+i%3*8} height={25+i%4*5} rx="3" transform={`rotate(-23 ${x} ${y})`}/>; })}</g>
+              <g className={roads ? 'scene-layer' : 'scene-layer is-hidden'}><path d="M-30 482C139 465 104 338 289 307S424 209 730 146" stroke="var(--color-night)" strokeWidth="40"/><path d="M-30 482C139 465 104 338 289 307S424 209 730 146" stroke="url(#scene-road)" strokeWidth="27"/><path d="M-30 482C139 465 104 338 289 307S424 209 730 146" stroke="#252346" strokeWidth="1" strokeDasharray="7 10"/><path d="M179 0C200 146 242 192 289 307S382 428 395 600" stroke="var(--color-night)" strokeWidth="27"/><path d="M179 0C200 146 242 192 289 307S382 428 395 600" stroke="#5B5886" strokeWidth="16"/></g>
+              <g className={sidewalks ? 'scene-layer' : 'scene-layer is-hidden'} stroke="var(--color-priority)" strokeWidth="3" strokeDasharray="2 8" strokeLinecap="round"><path d="M-30 506C152 489 125 359 293 329S442 232 730 170"/><path d="M155 0C176 145 223 206 267 312S360 433 371 600"/></g>
+              <g className={evidence ? 'scene-layer' : 'scene-layer is-hidden'}><circle cx="217" cy="350" r="28" stroke="var(--color-priority)" strokeDasharray="3 5"/><circle cx="217" cy="350" r="8" fill="var(--color-priority)"/><circle cx="386" cy="246" r="22" stroke="var(--color-distance)"/><circle cx="386" cy="246" r="6" fill="var(--color-distance)"/><circle cx="532" cy="160" r="22" stroke="#BBB2FF"/><circle cx="532" cy="160" r="6" fill="#BBB2FF"/></g>
             </svg>
             <div className="scene-scan" aria-hidden="true"/>
             {steps.map((item, index) => <button key={item.number} className={`scene-point ${step === index ? 'is-active' : ''}`} style={{left:`${item.x}%`,top:`${item.y}%`,'--point-color':item.color} as CSSProperties} aria-label={t(item.label)} aria-pressed={step === index} onClick={()=>setStep(index)}><span>{item.number}</span></button>)}

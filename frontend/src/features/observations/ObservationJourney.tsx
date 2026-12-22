@@ -18,10 +18,10 @@ type Props = { dataset?: DatasetRecord; selectionScope: string; active: boolean;
 
 function Scene({ kind }: { kind: Draft['kind'] }) {
   return <svg aria-hidden="true" viewBox="0 0 150 100" className="journey-scene">
-    <path d="M-8 82C33 15 81 91 160 12" stroke="#8ea88c" strokeWidth="31" fill="none"/>
-    <path d="M-8 82C33 15 81 91 160 12" stroke="#d8c9a8" strokeWidth="1.5" strokeDasharray="6 7" fill="none"/>
-    <circle cx={kind === 'sidewalk' ? 101 : 47} cy={kind === 'sidewalk' ? 52 : 49} r="12" fill="#faf9f5"/>
-    <circle cx={kind === 'sidewalk' ? 101 : 47} cy={kind === 'sidewalk' ? 52 : 49} r="4" fill="#ad573d"/>
+    <path d="M-8 82C33 15 81 91 160 12" stroke="#5EE7F2" strokeWidth="31" fill="none"/>
+    <path d="M-8 82C33 15 81 91 160 12" stroke="#FFBC63" strokeWidth="1.5" strokeDasharray="6 7" fill="none"/>
+    <circle cx={kind === 'sidewalk' ? 101 : 47} cy={kind === 'sidewalk' ? 52 : 49} r="12" fill="#F6F5FA"/>
+    <circle cx={kind === 'sidewalk' ? 101 : 47} cy={kind === 'sidewalk' ? 52 : 49} r="4" fill="var(--color-priority)"/>
   </svg>;
 }
 

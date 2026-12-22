@@ -2,21 +2,21 @@
 export const severity = {
   High: {
     label: 'High priority',
-    color: '#ad573d',
-    fill: '#faeae2',
-    ink: '#803922'
+    color: '#D94C6A',
+    fill: '#FFEAF0',
+    ink: '#912344'
   },
   Scheduled: {
     label: 'Scheduled',
-    color: '#c79843',
-    fill: '#f8efda',
-    ink: '#705018'
+    color: '#E49133',
+    fill: '#FFF3DB',
+    ink: '#724410'
   },
   Routine: {
     label: 'Routine',
-    color: '#85728c',
-    fill: '#eee8f0',
-    ink: '#5c4564'
+    color: '#857BCD',
+    fill: '#ECEAFF',
+    ink: '#453A86'
   }
 };
 export type Level = keyof typeof severity;

@@ -1,6 +1,6 @@
 import React from 'react'
 import ReactDOM from 'react-dom/client'
-import App from './App'
+import App from './Console'
 import {LocaleProvider} from './i18n'
 import './index.css'
 

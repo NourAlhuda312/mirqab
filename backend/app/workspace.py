@@ -38,8 +38,10 @@ def describe(c,a):
       payload#>>'{raw_payload,nearby_landmark}' landmark,
       coalesce(payload->>'verification_status'='synthetic_test_only',false) test_only
       from geofix.pending_observation p left join geofix.report_review r using(observation_id) where p.dataset_id=%s
-      and payload->>'latitude' is not null and payload->>'longitude' is not null
-      order by observation_id limit 500""",(key,)).fetchall()
+      and coalesce(r.latitude,(payload->>'latitude')::float8) is not null
+      and coalesce(r.longitude,(payload->>'longitude')::float8) is not null
+      and r.decision is distinct from 'rejected'
+      order by p.submitted_at desc, p.observation_id limit 500""",(key,)).fetchall()
     streets=[row['name_raw'] for row in c.execute("""select distinct name_raw from geofix.asset
       where dataset_id='osm' and asset_type in ('road','sidewalk') and name_raw is not null
       and btrim(name_raw)<>'' order by name_raw limit 300""").fetchall()]

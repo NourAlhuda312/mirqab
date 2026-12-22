@@ -45,6 +45,17 @@ def run():
     for extension in ('postgis', 'vector', 'pgrouting'):
         assert f'CREATE EXTENSION IF NOT EXISTS {extension};' in init
     compose = yaml.safe_load((ROOT / 'docker-compose.yml').read_text(encoding='utf-8'))
+    assert set(compose['services']) == {'db', 'setup', 'app'}
+    assert 'ports' not in compose['services']['db']
+    assert compose['services']['app']['ports'][0].startswith('127.0.0.1:')
+    assert compose['services']['app']['depends_on']['setup']['condition']=='service_completed_successfully'
+    assert all('admin' not in v for v in compose['services']['app']['volumes'])
+    from demo.seed import data
+    bundle=data()
+    assert len(bundle['roads']['features']) == 962
+    assert len(bundle['history']['historical_road_assessments']) == 130
+    assert len(bundle['history']['historical_distress_observations']) == 16
+    compose = yaml.safe_load((ROOT / 'compose.advanced.yml').read_text(encoding='utf-8'))
     assert set(compose['services']) == {'db', 'api', 'frontend', 'mcp'}
     mounts = compose['services']['db']['volumes']
     assert any('./database/init:' in v for v in mounts)
@@ -56,7 +67,7 @@ def run():
             assert port.startswith('127.0.0.1:')
     assert not any(k.startswith('GROQ') for k in compose['services']['frontend'].get('environment', {}))
     for path in ROOT.rglob('*.py'):
-        if any(part in {'.git', 'node_modules'} or part.startswith('.venv') for part in path.parts):
+        if any(part in {'.git', 'node_modules', '.mirqab'} or part.startswith('.venv') for part in path.parts):
             continue
         ast.parse(path.read_text(encoding='utf-8'), filename=str(path))
     if (ROOT / '.git').exists():

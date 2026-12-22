@@ -1,6 +1,6 @@
 # Observation journey
 
-Open **Add observation** in the workspace navigation. This three-stop form uses the existing forest/cream visual style, bundled Cairo/Montserrat fonts and Arabic/English language modes. Road/sidewalk choices, category suggestions and severity controls update a live observation card. On mobile the card appears at the review stop; optional source details stay collapsed until needed. Motion is disabled when reduced motion is requested.
+Open **Add observation** in the workspace navigation. This three-stop form uses the existing midnight indigo and mist visual style, bundled Cairo/Montserrat fonts and Arabic/English language modes. Road/sidewalk choices, category suggestions and severity controls update a live observation card. On mobile the card appears at the review stop; optional source details stay collapsed until needed. Motion is disabled when reduced motion is requested.
 
 ## What works
 

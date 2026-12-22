@@ -1,8 +1,8 @@
 # Maintenance tours
 
-Select approved green reports on the public map and use **Add to maintenance
+Select approved reports marked with a check on the public map and use **Add to maintenance
 tour**. Choose 2–8 distinct stops, a fixed starting report, walking/vehicle mode,
-and an open tour or return to the starting report. The forest/cream panel shows
+and an open tour or return to the starting report. The indigo panel shows
 the network distance, numbered visit order, source references and graph limits.
 Changing the selection or settings clears the previous result; stale requests
 cannot replace a newer selection. Filtering a selected report out removes it

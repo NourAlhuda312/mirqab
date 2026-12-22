@@ -12,9 +12,9 @@ function SourceCitation({ citation }: { citation: Citation }) {
   const title = citation.source_title.trim() ? citation.source_title : t('Untitled source');
   return <li className="min-w-0 border-t border-line py-2 first:border-t-0">
     <p dir="auto" className={`${sourceText} text-xs font-semibold`}>
-      {href ? <a href={href} target="_blank" rel="noopener noreferrer" className="underline decoration-[#8ca594] underline-offset-2">{title}</a> : title}
+      {href ? <a href={href} target="_blank" rel="noopener noreferrer" className="underline decoration-action underline-offset-2">{title}</a> : title}
     </p>
-    <p className="mt-1 text-[11px] leading-5 text-[#695329]">{t(evidenceLabels[citation.evidence_class])}</p>
+    <p className="mt-1 text-[11px] leading-5 text-caution-ink">{t(evidenceLabels[citation.evidence_class])}</p>
     <dl className={metadata}>
       <dt className="text-muted">{t('Source identifier')}</dt><dd dir="auto" className={sourceText}>{citation.source_id.trim() ? citation.source_id : unknown}</dd>
       <dt className="text-muted">{t('Source location')}</dt><dd dir="auto" className={sourceText}>{citation.locator.trim() ? citation.locator : unknown}</dd>
@@ -42,7 +42,7 @@ export function ChatEvidence({ result }: { result: ChatResult }) {
       <h3 className="text-xs font-bold">{t('Sources')}</h3>
       {result.citations.length ? <ol aria-label={t('Cited evidence')} className="mt-1 min-w-0">{result.citations.map((citation, index) => <SourceCitation key={index} citation={citation}/>)}</ol>
         : <p className="mt-1 text-xs leading-6 text-muted">{t('No source references were returned. This answer cannot be checked against cited evidence.')}</p>}
-      {historical && <p className="mt-2 rounded-lg bg-[#fbf4e2] px-2 py-1.5 text-[11px] leading-5 text-[#695329]">{t('Historical evidence does not establish current conditions. Publication year is separate from observation time.')}</p>}
+      {historical && <p className="mt-2 rounded-lg bg-caution px-2 py-1.5 text-[11px] leading-5 text-caution-ink">{t('Historical evidence does not establish current conditions. Publication year is separate from observation time.')}</p>}
     </section></details>
     {result.warnings.length > 0 && <section aria-label={t('Source warnings')} className="mt-3 border-t border-line pt-2">
       <h3 className="text-xs font-bold">{t('Source warnings')}</h3><ul className="mt-1 space-y-1">{[...new Set(result.warnings)].map((warning, index) => <li key={index} dir="auto" className={`${sourceText} text-xs leading-6 text-muted`}>{warning}</li>)}</ul>

@@ -19,7 +19,8 @@ export class ApiError extends Error {
 export type RequestOptions = { signal?: AbortSignal; timeoutMs?: number; cache?: RequestCache; reviewerToken?: string };
 type ClientOptions = { baseUrl?: string; timeoutMs?: number; fetchImpl?: typeof fetch };
 type DefinitionName = keyof ApiSchemas;
-const defaultBase = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000';
+const configuredBase = import.meta.env.VITE_API_BASE_URL;
+const defaultBase = configuredBase === 'same-origin' ? window.location.origin : configuredBase || 'http://localhost:8000';
 
 function timeoutValue(value: number) {
   if (!Number.isFinite(value) || value <= 0 || value > 2_147_483_647) throw new RangeError('timeoutMs must be a positive finite timer duration');

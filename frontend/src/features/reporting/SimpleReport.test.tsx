@@ -39,3 +39,20 @@ it('does not announce or display saved data when the service fails',async()=>{
  await waitFor(()=>expect((screen.getByRole('button',{name:'Send report'}) as HTMLButtonElement).disabled).toBe(false));
  expect(saved).not.toHaveBeenCalled();
 });
+
+it('submits a free-text location in another language without inventing a point',async()=>{
+ const fetchImpl=vi.fn<typeof fetch>().mockImplementation(async(_url,init)=>reply({request_id:requestId,observation_id:JSON.parse(String(init?.body)).observation_id,state:'pending_review'}));
+ const saved=view(fetchImpl);
+ await userEvent.click(screen.getByRole('button',{name:'Describe the place'}));
+ expect((screen.getByRole('button',{name:'Continue'}) as HTMLButtonElement).disabled).toBe(true);
+ await userEvent.type(screen.getByLabelText('Street or neighbourhood'),'رفيديا قرب المدخل');
+ await userEvent.click(screen.getByRole('button',{name:'Continue'}));
+ await userEvent.click(screen.getByRole('button',{name:'Pothole'}));
+ expect((screen.getByRole('button',{name:'Continue'}) as HTMLButtonElement).disabled).toBe(true);
+ await userEvent.type(screen.getByLabelText('Describe the problem'),'Test description');
+ await userEvent.click(screen.getByRole('button',{name:'Continue'}));
+ await userEvent.click(screen.getByRole('button',{name:'Send report'}));
+ await waitFor(()=>expect(fetchImpl).toHaveBeenCalledOnce());
+ expect(JSON.parse(String(fetchImpl.mock.calls[0][1]?.body))).toMatchObject({latitude:null,longitude:null,georeference_status:'unlocated',road_name_raw:'رفيديا قرب المدخل',raw_payload:{location_method:'text'}});
+ expect(saved).not.toHaveBeenCalled();
+});

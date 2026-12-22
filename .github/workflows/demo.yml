@@ -1,0 +1,23 @@
+name: Clean download
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  demo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose config --quiet
+      - run: docker compose build
+      - run: docker compose up -d
+      - name: Check dataset, permissions, evidence and routes
+        run: |
+          curl --retry 60 --retry-delay 3 --retry-all-errors --fail http://127.0.0.1:5197/readyz
+          docker compose exec -T app python -m demo.check
+          docker compose run --rm --no-deps setup
+          docker compose exec -T app python -m demo.check
+      - if: failure()
+        run: docker compose logs --tail 40 app setup
+      - if: always()
+        run: docker compose down

@@ -1,1 +1,1 @@
-See docs/GIS.md for the independent spatial validation checklist. A real QGIS project requires reviewed input layers and a configured database connection.
+[Prepared GeoJSON layers and Arabic instructions](demo/README.md) accompany the local demo. Use the snapshot for inspection without a database connection. See [GIS validation](../docs/GIS.md) for the broader verification checklist.

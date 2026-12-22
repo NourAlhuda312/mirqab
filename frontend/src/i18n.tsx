@@ -62,7 +62,7 @@ export function LanguageToggle() {
 
 export function Brand() {
   const { language } = useLocale();
-  return <span className="inline-flex min-w-0 items-center gap-3"><span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[#365247] text-[#e9e6ce]">
-    <svg aria-hidden="true" width="31" height="31" viewBox="0 0 40 40" fill="none" stroke="currentColor"><circle cx="20" cy="20" r="13"/><circle cx="20" cy="20" r="9"/><path d="M20 2v13m0 10v13M2 20h13m10 0h13M8 8l5 5m14 14 5 5m0-24-5 5M13 27l-5 5"/><circle cx="20" cy="20" r="3" fill="currentColor"/></svg>
+  return <span className="inline-flex min-w-0 items-center gap-3"><span className="grid size-10 shrink-0 place-items-center rounded-xl bg-panel text-distance">
+    <svg aria-hidden="true" width="31" height="31" viewBox="0 0 40 40" fill="none" stroke="currentColor"><circle cx="20" cy="20" r="13"/><circle cx="20" cy="20" r="9"/><path d="M20 2v13m0 10v13M2 20h13m10 0h13M8 8l5 5m14 14 5 5m0-24-5 5M13 27l-5 5"/><circle cx="20" cy="20" r="3" fill="var(--color-priority)" stroke="none"/></svg>
   </span><b className="brand-word text-[22px] leading-none">{language === 'ar' ? 'مرقاب' : 'MIRQAB'}</b></span>;
 }

@@ -135,6 +135,9 @@ def packet(rows,a):
         summary=(f"{labels[top]} هي أكبر مساهمة في الدرجة." if ar else f"{labels[top].capitalize()} makes the largest contribution to the score.")
         if followup:
             summary=('الحساب خطوة بخطوة: ' if ar else 'The calculation, step by step: ')+' + '.join(f'{parts[k]*100:.1f}' for k in WEIGHTS)+f' ≈ {score:.1f}/100.'
+        if not selected:
+            summary=(f"الأولوية ضمن التحديد · {category} — {place}. " if ar else f"First in this area · {category} — {place}. ")+summary
+            status_label=(('أولوية تجريبية' if ar else 'Simulation priority') if cohort=='synthetic_test_only' else ('أولوية البلاغات المعتمدة' if ar else 'Reviewed priority'))
         metrics=[{'label':'الدرجة' if ar else 'Score','value':f"{score:.1f}/100"},{'label':'الترتيب ضمن المجموعة' if ar else 'Rank within cohort','value':f"{current['rank']}/{len(ranked)}"}]
         factors=[{'label':labels[k],'value':float(record[k]),'weight':w,'contribution':parts[k]*100} for k,w in WEIGHTS.items()]
         caveat=('المقارنة تشمل ملاحظة واحدة فقط؛ لا تثبت أنها الأعلى أولوية في المدينة.' if ar else 'Only one eligible observation is compared; this does not establish city-wide highest urgency.') if len(ranked)==1 else ('الترتيب ضمن الفلاتر والمجموعة المحددة فقط.' if ar else 'Ranking covers only the selected filters and evidence cohort.')

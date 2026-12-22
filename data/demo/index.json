@@ -1,0 +1,18 @@
+{
+  "files": {
+    "roads.geojson": "63547ef020e99c4dcfa805b851277c16b36460731d46f66bc87df35f45580317",
+    "history.json": "f0bfd668ed138425a32f20744438fa808424e750f236253bd430002821d1af7e"
+  },
+  "osm": {
+    "url": "https://api.openstreetmap.org/api/0.6/map.json?bbox=35.210,32.210,35.258,32.240",
+    "retrieved_at": "2026-12-15T10:04:26.662402+00:00",
+    "sha256": "9cd6704bd9c53294726f7376a3bcc9687aa21b7706f6e3ddd0672ce14c63999c",
+    "elements": 25576,
+    "attribution": "\u00a9 OpenStreetMap contributors",
+    "license": "ODbL 1.0",
+    "license_url": "https://www.openstreetmap.org/copyright",
+    "extent_role": "acquisition bounding box, not an approved study corridor",
+    "field_verified": false
+  },
+  "history_version": "67344a8b2dd0200cb4027ee333c071b42d46ce71e3ef36e24e6f484dab1995ef"
+}

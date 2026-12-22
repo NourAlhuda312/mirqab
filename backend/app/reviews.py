@@ -62,7 +62,7 @@ def execute(c,op,a):
     if op=='list_report_reviews':
         condition='' if a['state']=='all' else " and coalesce(r.decision,'pending_review')=%s"
         params=() if a['state']=='all' else (a['state'],)
-        rows=c.execute(RECORD_SQL+condition+' order by p.submitted_at,p.observation_id limit %s',params+(a['limit']+1,)).fetchall()
+        rows=c.execute(RECORD_SQL+condition+' order by p.submitted_at desc,p.observation_id limit %s',params+(a['limit']+1,)).fetchall()
         return dict(**result,reports=[record(r) for r in rows[:a['limit']]],has_more=len(rows)>a['limit'])
     if op=='decide_report_review':
         return dict(**result,report=decide(c,a,name))

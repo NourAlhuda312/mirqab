@@ -1,5 +1,27 @@
 # Mirqab | مرقاب
 
+## العرض التقديمي · Behind the Pin
+
+[![معاينة العرض التفاعلي لمرقاب](docs/media/mirqab-presentation.jpg)](https://mirqab1.netlify.app/)
+
+[افتح العرض التفاعلي على Netlify](https://mirqab1.netlify.app/)
+
+آخر تحديثات مرقاب والعرض من شغل **بدري** ([badrikh](https://github.com/badrikh)) و**نور الهدى** ([NourAlhuda312](https://github.com/NourAlhuda312)) بالتعاون.
+
+**Windows 10/11 x64** · Download ZIP → Extract all → double-click **Start-Mirqab.cmd**. Wait for [the local map](http://127.0.0.1:5197/). Keep the console open. No system Python, Node, PostgreSQL, API key or Docker setup required for this option.
+
+**على ويندوز** · فك الضغط كاملًا وشغّل **Start-Mirqab.cmd**. للبلدية شغّل **Copy-Reviewer-Key.cmd** والصق المفتاح في شاشة الدخول. التشغيل الأول يحتاج إنترنت ومساحة متاحة بحدود 3 غيغابايت أو أكثر. البيانات محفوظة على جهازك داخل مجلد خاص لا ترفعه.
+
+**Linux / macOS / Docker** · `docker compose up --build -d` then open [the same address](http://127.0.0.1:5197/). Read [the setup, verification and troubleshooting guide](docs/DOWNLOAD.md) for the review key, ports and restart instructions.
+
+This local course demo includes the React UI, FastAPI, PostGIS, pgRouting, local MCP tools, lexical retrieval, the campus street extract, historical data, 18 simulated observations and eight synthetic examples (six test approvals including three tour stops, two pending). It does not contain a new field survey. [Sources and limitations](data/demo/README.md).
+
+If port 5197 is already in use on Windows, this copy tries [5207](http://127.0.0.1:5207/). Use the address printed in the window. [Arabic rehearsal guide](docs/DOCTOR_DEMO_AR.md).
+
+## Development and earlier research environment
+
+The following paths refer only to the original development machine. They are not required to run the GitHub download.
+
 Road and sidewalk maintenance course project for the An-Najah old/new campus
 area in Nablus. React/Vite, React Leaflet, FastAPI, PostgreSQL/PostGIS, pgRouting,
 pgvector, custom RAG, Python MCP SDK, optional Groq and Docker Compose.
@@ -7,12 +29,25 @@ pgvector, custom RAG, Python MCP SDK, optional Groq and Docker Compose.
 The connected application includes source/version/area selection, maps,
 observation submission, nearby search, maintenance priorities, route exploration,
 historical reports/CSV exports and a cited assistant with persistent caching.
-Arabic and English are separate modes with RTL, Cairo and Montserrat. The
-existing interactive landing page and forest/cream design are retained.
+Arabic and English are separate modes with RTL, Cairo and Montserrat. The map opens first. The appearance switch stores the chosen theme locally.
 
 **The demonstration uses real OSM geometry and historical research with a
 separate, visibly labelled simulator. No current field survey was collected.**
-The original design preview remains available before a service scope is selected.
+Start in Citizen mode. Type a street or a landmark and describe the issue if
+GPS is unavailable. A location-free report waits in the restricted queue
+until an officer validates a point inside the project boundary. Never guess a point.
+
+Select Municipality from the role menu and sign in with the local reviewer
+key (see docs/REVIEW_WORKFLOW.md). The browser keeps the key in memory only.
+The bell polls the latest 100 records every 20 seconds. Read status lasts
+for this session. The dashboard separates demo submissions. Choose Maintenance
+Plans and use the A/B/C shortcut when the three prepared demo reports exist.
+
+Review guidance reflects the form at the moment you ask. It never approves reports.
+Chat history is session-only by default. Optional storage retains up to 25 conversations,
+each with the last 16 messages, on that browser profile. Do not enable this option on
+a shared device. Switch it off to erase the stored copy. Repeated questions are
+suggested in matching contexts. This does not train a language model.
 
 See the [project runbook](docs/PROJECT_RUNBOOK.md) for the prepared local instance,
 complete test scenario, source hashes, simulation assumptions, reproduction,
@@ -36,7 +71,7 @@ npm run dev -- --port 5196 --strictPort
 
 Open [the workspace](http://127.0.0.1:5196): the project map opens automatically.
 Use **Report a problem** for location, problem type, review and sending. Saved
-reports appear as pending review and persist after refresh. Research data choices
+reports with coordinates appear as pending review and persist after refresh. Research data choices
 and advanced source entry are under **Project administration**. See the
 [map-first user flow](docs/USER_FLOW.md).
 

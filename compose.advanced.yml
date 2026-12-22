@@ -1,0 +1,75 @@
+name: geofix-ai
+services:
+  db:
+    build:
+      context: .
+      dockerfile: database/Dockerfile
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-geofix}
+      POSTGRES_USER: ${POSTGRES_USER:-geofix}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    ports: ["127.0.0.1:5432:5432"]
+    volumes:
+      - geofix_pgdata:/var/lib/postgresql/data
+      - ./database/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+  api:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+      args:
+        INSTALL_RAG: ${INSTALL_RAG:-0}
+    environment:
+      API_ORIGIN: ${API_ORIGIN:-http://localhost:5173}
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      GROQ_MODEL: ${GROQ_MODEL:-}
+      MIRQAB_REVIEWER_NAME: ${MIRQAB_REVIEWER_NAME:-}
+      MIRQAB_REVIEW_TOKEN: ${MIRQAB_REVIEW_TOKEN:-}
+      MIRQAB_DSN: ${MIRQAB_DSN:-}
+      MIRQAB_CHAT_MODE: ${MIRQAB_CHAT_MODE:-local_tools}
+      MIRQAB_RAG_MODE: ${MIRQAB_RAG_MODE:-lexical}
+      MIRQAB_CORPUS: ${MIRQAB_CORPUS:-}
+      MIRQAB_CORPUS_DATASET: ${MIRQAB_CORPUS_DATASET:-}
+      MIRQAB_NETWORK: ${MIRQAB_NETWORK:-}
+      EMBEDDING_MODEL: ${EMBEDDING_MODEL:-}
+      EMBEDDING_REVISION: ${EMBEDDING_REVISION:-}
+      EMBEDDING_DIMENSIONS: ${EMBEDDING_DIMENSIONS:-}
+      MIRQAB_MIN_SIMILARITY: ${MIRQAB_MIN_SIMILARITY:-0.30}
+    ports: ["127.0.0.1:8000:8000"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/healthz')"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    environment:
+      VITE_API_BASE_URL: ${VITE_API_BASE_URL:-http://localhost:8000}
+    ports: ["127.0.0.1:5173:5173"]
+  mcp:
+    profiles: ["tools"]
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+      args:
+        INSTALL_RAG: ${INSTALL_RAG:-0}
+    environment:
+      MIRQAB_DSN: ${MIRQAB_DSN:-}
+      MIRQAB_RAG_MODE: ${MIRQAB_RAG_MODE:-lexical}
+      MIRQAB_CORPUS: ${MIRQAB_CORPUS:-}
+      MIRQAB_CORPUS_DATASET: ${MIRQAB_CORPUS_DATASET:-}
+      EMBEDDING_MODEL: ${EMBEDDING_MODEL:-}
+      EMBEDDING_REVISION: ${EMBEDDING_REVISION:-}
+      EMBEDDING_DIMENSIONS: ${EMBEDDING_DIMENSIONS:-}
+      MIRQAB_MIN_SIMILARITY: ${MIRQAB_MIN_SIMILARITY:-0.30}
+    command: ["python", "-m", "mcp_server.server"]
+    stdin_open: true
+    tty: false
+volumes:
+  geofix_pgdata:
