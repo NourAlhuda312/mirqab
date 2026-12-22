@@ -18,7 +18,7 @@
 
 This local course demo includes the React UI, FastAPI, PostGIS, pgRouting, local MCP tools, lexical retrieval, the campus street extract, historical data, 18 simulated observations and eight synthetic examples (six test approvals including three tour stops, two pending). It does not contain a new field survey. [Sources and limitations](data/demo/README.md).
 
-If port 5197 is already in use on Windows, this copy tries [5207](http://127.0.0.1:5207/). Use the address printed in the window. [Arabic rehearsal guide](docs/DOCTOR_DEMO_AR.md).
+If port 5197 is already in use on Windows, this copy tries [5207](http://127.0.0.1:5207/). Use the address printed in the window.
 
 ## Development and earlier research environment
 
