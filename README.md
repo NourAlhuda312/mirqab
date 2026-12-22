@@ -1,10 +1,12 @@
 # Mirqab | مرقاب
 
-## العرض التقديمي · Behind the Pin
+## العرض التفاعلي وفيديو الديمو
 
-[![معاينة العرض التفاعلي لمرقاب](docs/media/mirqab-presentation.jpg)](https://mirqab1.netlify.app/)
+| [Behind the Pin · العرض التفاعلي](https://mirqab1.netlify.app/) | [▶ شاهد الديمو بالعربية · 02:12](https://htmlpreview.github.io/?https://raw.githubusercontent.com/NourAlhuda312/mirqab/main/docs/media/watch.html) |
+| :---: | :---: |
+| [![افتح عرض مرقاب التفاعلي](docs/media/mirqab-presentation.jpg)](https://mirqab1.netlify.app/) | [![شاهد رحلة البلاغ من الرصيف إلى جولة الصيانة](docs/media/mirqab-demo.jpg)](https://htmlpreview.github.io/?https://raw.githubusercontent.com/NourAlhuda312/mirqab/main/docs/media/watch.html) |
 
-[افتح العرض التفاعلي على Netlify](https://mirqab1.netlify.app/)
+الفيديو يوضّح كيف تراجع البلدية بلاغًا، وكيف يشرح مرقاب الأولوية ويقارن مسارين على شبكة طرق نابلس ببيانات تجريبية. [تنزيل الفيديو مباشرة من GitHub ‏(MP4، 22 MB)](https://github.com/NourAlhuda312/mirqab/raw/refs/heads/main/docs/media/Mirqab-Demo-AR.mp4)
 
 آخر تحديثات مرقاب والعرض من شغل **بدري** ([badrikh](https://github.com/badrikh)) و**نور الهدى** ([NourAlhuda312](https://github.com/NourAlhuda312)) بالتعاون.
 
